@@ -19,9 +19,9 @@ OK   TW 環宇廣播  ←  環宇廣播電台  https://n06.rcs.revma.com/srn5f9k
 OK   TW 佳音電台  ←  佳音經典音樂網  https://stream.ginnet.cloud/live0119lo-p4rb/_definst_/classic/playlist.m3u8
 OK   US NPR  ←  NPR 24 Hour Program Stream  http://npr-ice.streamguys1.com/live.mp3
 OK   US WNYC 紐約  ←  WNYC 93.9 FM  http://fm939.wnyc.org/wnycfm.aac
-OK   US KQED 舊金山  ←  KQED 88.5FM NPR - San Francisco, CA (128 AAC)  https://hls.kqed.org/hls/kqed_app/playlist.m3u8
+OK   US KQED 舊金山  ←  KQED 88.5  - NPR San Francisco, CA (New Stream)  http://streams.kqed.org/
 OK   US KEXP 西雅圖  ←  KEXP  https://kexp.streamguys1.com/kexp160.aac?listenerid=f4bcb5c771d830fbdd4195088a946ea6&awparams=companionAds%3Atrue
-OK   US KCRW 洛杉磯  ←  KCRW NEWS24  https://streams.kcrw.com/news24_mp3
+OK   US KCRW 洛杉磯  ←  KCRW Live 89.9 FM (AAC)  https://streams.kcrw.com/kcrw_aac
 OK   US Jazz24  ←  Jazz24  https://knkx-live-a.edge.audiocdn.com/6285_256k
 OK   US WBGO 爵士  ←  WBGO Jazz 88.3 FM  https://ais-sa8.cdnstream1.com/3629_128.mp3
 OK   US WQXR 古典  ←  WQXR  https://stream.wqxr.org/wqxr-web?nyprBrowserId=32c67956bf1d5600
@@ -29,7 +29,7 @@ OK   US KUSC 古典  ←  KUSC  https://playerservices.streamtheworld.com/api/li
 OK   US SomaFM Groove Salad  ←  Soma FM Groove Salad 320K AAC HLS  https://hls.somafm.com/hls/groovesalad/320k/program.m3u8
 MISS US SomaFM Secret Agent  （找到 8 個網址，都播不出來）
 OK   US WSM 鄉村  ←  WSM 650 Nashville, TN  http://stream01048.westreamradio.com/wsm-am-mp3
-OK   US 181.fm 鄉村  ←  181.FM - Kickin' Country  https://listen.181fm.com/181-kickincountry_128k.mp3
+OK   US 181.fm 鄉村  ←  Kickin' Country  https://listen.181fm.com/181-kickincountry_128k.mp3
 OK   US 181.fm 80 年代  ←  181.FM - Awesome 80's  https://listen.181fm.com/181-awesome80s_128k.mp3
 OK   US 181.fm 老歌  ←  181.FM - Good Time Oldies Radio  http://listen.181fm.com/181-goodtime_128k.mp3
 OK   US WFMU  ←  WFMU  http://stream0.wfmu.org/freeform-high.aac
@@ -44,7 +44,7 @@ OK   GB Heart  ←  Heart  http://media-the.musicradio.com/HeartNorthLancsCumbri
 OK   GB Capital  ←  CAPITAL - The UK's No.1 Hit Music Station  https://media-ssl.musicradio.com/CapitalUK
 OK   GB Absolute Radio  ←  Absolute Radio  https://stream-ar.hellorayo.co.uk/absoluteradio.aac?aw_0_1st.skey=1602676850&direct=true&rp_source=1
 OK   GB Smooth Radio  ←  Smooth Radio (London, UK) 48k aac+  http://media-the.musicradio.com/SmoothLondon
-MISS KR KBS Cool FM  （找到 12 個網址，都播不出來）
+OK   KR KBS Cool FM  ←  kbs해피fm  https://2radio-bora.gscdn.kbs.co.kr/2radio-bora-01/2radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8ycmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMnJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjAxMjUxNH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=UtYQz8DnKZ3T2gQSZumb1lpgc~pY6htD2quYL7cnNR1kUM-ILjdnU36nnjDxhQTkBoswff3tJ1hWtG5cqF5e~G-fI3Wmi18LYe5yb~-Sjybq1gUsg9rqc4YS0LRDq2~kdt0fby94dbx3nm1TKrJwsp-8qdxzB0tCgiz3dV-OlUhat78KsjAtoGMcORMOsXgSjUPdCrLnbJOKqUjAD8Wtfm-wSVqBW73MCzos4zEmQ0pVUVQzTT5Pz9iBDm4A9fZ7lQ2uuNByRbKp24CzWnhNA74Xg8HJf75HciQShqdIZmAZUO8AVu2guRBON2KHdSY0b0Fvtew7dEbvEYEPg039mA__
 MISS KR KBS Classic FM  （找到 6 個網址，都播不出來）
 OK   KR MBC FM4U  ←  MBC Munhwa Bangsong FM 4U  http://211.33.246.4:32954/radio_fm/myStream.sdp/playlist.m3u8
 MISS KR SBS Power FM  （找到 4 個網址，都播不出來）
@@ -60,7 +60,7 @@ MISS JP InterFM  （找到 0 個網址，都播不出來）
 OK   HK 香港電台第一台  ←  香港電台第一台  https://rthkradio1-live.akamaized.net/hls/live/2035313/radio1/index_64_a.m3u8
 OK   HK 香港電台第二台  ←  RTHK radio 2  https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/index_56_a-p.m3u8
 OK   HK 香港電台第四台  ←  香港電台第四台  https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/index_64_a.m3u8
-OK   HK 香港電台第五台  ←  香港電台第五台  https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8
+OK   HK 香港電台第五台  ←  RTHK Radio 5  https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/master.m3u8
 MISS HK 香港電台普通話台  （找到 0 個網址，都播不出來）
 MISS HK 商業電台  （找到 0 個網址，都播不出來）
-OK   HK 新城電台  ←  香港新城电台财经台  https://1716664847.rsc.cdn77.org/1716664847/tracks-a1/mono.ts.m3u8
+OK   HK 新城電台  ←  香港新城电台知讯台  https://1603884249.rsc.cdn77.org/1603884249/index.m3u8

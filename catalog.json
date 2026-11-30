@@ -885,17 +885,17 @@
    },
    {
     "name": "KQED 舊金山",
-    "rbName": "KQED 88.5FM NPR - San Francisco, CA (128 AAC)",
-    "url": "https://hls.kqed.org/hls/kqed_app/playlist.m3u8",
+    "rbName": "KQED 88.5  - NPR San Francisco, CA (New Stream)",
+    "url": "http://streams.kqed.org/",
     "favicon": "https://asset.brandfetch.io/idQPhN-lSw/idojwfAi5K.png",
-    "homepage": "https://www.kqed.org/radio",
-    "tags": "cultural news,documentary,local news,news,news talk",
+    "homepage": "https://www.kqed.org/radio/",
+    "tags": "talk & speech",
     "language": "",
-    "codec": "AAC",
-    "bitrate": 128,
-    "hls": true,
-    "state": "California",
-    "uuid": "56032d64-d678-49e0-bb2b-457a96317dd9"
+    "codec": "MP3",
+    "bitrate": 32,
+    "hls": false,
+    "state": "",
+    "uuid": "94390c8e-ed79-4d9c-8656-74b06b1b29d7"
    },
    {
     "name": "KEXP 西雅圖",
@@ -913,17 +913,17 @@
    },
    {
     "name": "KCRW 洛杉磯",
-    "rbName": "KCRW NEWS24",
-    "url": "https://streams.kcrw.com/news24_mp3",
+    "rbName": "KCRW Live 89.9 FM (AAC)",
+    "url": "https://streams.kcrw.com/kcrw_aac",
     "favicon": "https://www.kcrw.com/++theme++kcrw.theme/icons/apple-touch-icon.png",
-    "homepage": "https://www.kcrw.com/news",
-    "tags": "news",
-    "language": "",
-    "codec": "MP3",
-    "bitrate": 192,
+    "homepage": "https://www.kcrw.com/",
+    "tags": "culture,los angeles,music,news,npr",
+    "language": "english",
+    "codec": "AAC",
+    "bitrate": 256,
     "hls": false,
     "state": "California",
-    "uuid": "60e8f7d3-affd-44ea-8860-08317c5d04b5"
+    "uuid": "8dab6197-8529-4ae7-9fa3-01bfa4f8a25a"
    },
    {
     "name": "Jazz24",
@@ -1011,17 +1011,17 @@
    },
    {
     "name": "181.fm 鄉村",
-    "rbName": "181.FM - Kickin' Country",
+    "rbName": "Kickin' Country",
     "url": "https://listen.181fm.com/181-kickincountry_128k.mp3",
     "favicon": "",
-    "homepage": "http://www.181.fm/",
-    "tags": "country,pop,rock,waynesboro",
-    "language": "english",
+    "homepage": "",
+    "tags": "",
+    "language": "",
     "codec": "MP3",
     "bitrate": 128,
     "hls": false,
-    "state": "Virginia",
-    "uuid": "960d4bdc-0601-11e8-ae97-52543be04c81"
+    "state": "",
+    "uuid": "d142e976-eb1a-4861-9e00-4d2c9fbd9e32"
    },
    {
     "name": "181.fm 80 年代",
@@ -1224,6 +1224,20 @@
   ],
   "KR": [
    {
+    "name": "KBS Cool FM",
+    "rbName": "kbs해피fm",
+    "url": "https://2radio-bora.gscdn.kbs.co.kr/2radio-bora-01/2radio-bora-01_hd.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8ycmFkaW8tYm9yYS5nc2Nkbi5rYnMuY28ua3IvMnJhZGlvLWJvcmEtMDEvKiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5NjAxMjUxNH19fV19&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=UtYQz8DnKZ3T2gQSZumb1lpgc~pY6htD2quYL7cnNR1kUM-ILjdnU36nnjDxhQTkBoswff3tJ1hWtG5cqF5e~G-fI3Wmi18LYe5yb~-Sjybq1gUsg9rqc4YS0LRDq2~kdt0fby94dbx3nm1TKrJwsp-8qdxzB0tCgiz3dV-OlUhat78KsjAtoGMcORMOsXgSjUPdCrLnbJOKqUjAD8Wtfm-wSVqBW73MCzos4zEmQ0pVUVQzTT5Pz9iBDm4A9fZ7lQ2uuNByRbKp24CzWnhNA74Xg8HJf75HciQShqdIZmAZUO8AVu2guRBON2KHdSY0b0Fvtew7dEbvEYEPg039mA__",
+    "favicon": "",
+    "homepage": "",
+    "tags": "country",
+    "language": "",
+    "codec": "UNKNOWN",
+    "bitrate": 0,
+    "hls": true,
+    "state": "",
+    "uuid": "8dc941a6-c866-4552-9fea-541c137cfb5d"
+   },
+   {
     "name": "MBC FM4U",
     "rbName": "MBC Munhwa Bangsong FM 4U",
     "url": "http://211.33.246.4:32954/radio_fm/myStream.sdp/playlist.m3u8",
@@ -1232,7 +1246,7 @@
     "tags": "classic hits,entertainment,k-pop,pop music",
     "language": "korean",
     "codec": "AAC",
-    "bitrate": 138,
+    "bitrate": 132,
     "hls": true,
     "state": "",
     "uuid": "c6526df4-0e1f-4f95-baea-3483f8ca7bf1"
@@ -1246,7 +1260,7 @@
     "tags": "",
     "language": "",
     "codec": "AAC",
-    "bitrate": 97,
+    "bitrate": 96,
     "hls": true,
     "state": "",
     "uuid": "3043d560-4358-4583-9e29-9fce6777a09c"
@@ -1383,33 +1397,33 @@
    },
    {
     "name": "香港電台第五台",
-    "rbName": "香港電台第五台",
-    "url": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8",
-    "favicon": "https://webstatic.rthk.hk/img/radio_icon/Player_Logo/R5_cNam_01.svg",
-    "homepage": "https://www.rthk.hk/",
-    "tags": "culture",
+    "rbName": "RTHK Radio 5",
+    "url": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/master.m3u8",
+    "favicon": "",
+    "homepage": "http://www.rthk.org.hk/",
+    "tags": "am783,education,educational,information,public radio",
     "language": "cantonese",
-    "codec": "UNKNOWN",
-    "bitrate": 0,
+    "codec": "AAC",
+    "bitrate": 70,
     "hls": true,
-    "state": "Hong Kong",
-    "uuid": "5c270835-4ed3-43cb-9e93-05f574f12b19"
+    "state": "",
+    "uuid": "140cbc06-7365-40c8-b81e-564f55e7f290"
    },
    {
     "name": "新城電台",
-    "rbName": "香港新城电台财经台",
-    "url": "https://1716664847.rsc.cdn77.org/1716664847/tracks-a1/mono.ts.m3u8",
+    "rbName": "香港新城电台知讯台",
+    "url": "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8",
     "favicon": "https://sao.fm/wp-content/uploads/20220401142443934-150x150.jpeg",
-    "homepage": "https://www.metroradio.com.hk/superhome/LiveMF.aspx",
-    "tags": "culture,economics",
+    "homepage": "https://www.metroradio.com.hk/superhome/",
+    "tags": "culture,music,news,news talk",
     "language": "cantonese",
-    "codec": "UNKNOWN",
-    "bitrate": 0,
+    "codec": "AAC",
+    "bitrate": 100,
     "hls": true,
     "state": "Hong Kong",
-    "uuid": "c174f4fc-6bca-4389-a8f0-a97badd2374a"
+    "uuid": "c11e8296-758d-4ece-a891-cad8236f8c09"
    }
   ]
  },
- "featuredChecked": "2026-11-25"
+ "featuredChecked": "2026-11-30"
 }
