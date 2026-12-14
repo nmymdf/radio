@@ -659,17 +659,17 @@
    },
    {
     "name": "中廣流行網",
-    "rbName": "中廣流行網",
-    "url": "https://n03.rcs.revma.com/aw9uqyxy2tzuv",
-    "favicon": "https://www.bcc.com.tw/images/lg2.jpg",
-    "homepage": "https://www.bcc.com.tw/",
-    "tags": "music",
+    "rbName": "i like radio",
+    "url": "https://n02-eu1.rcs.revma.com/s1zttsg3qtzuv",
+    "favicon": "https://www.bcc.com.tw/images/no-p/2.jpg",
+    "homepage": "https://www.bcc.com.tw/news2_index.asp",
+    "tags": "pop music",
     "language": "chinese",
     "codec": "AAC",
     "bitrate": 0,
     "hls": false,
     "state": "",
-    "uuid": "c96c5fd7-87f3-46fb-9a92-1500fabafc24"
+    "uuid": "02de7db3-406a-4d19-a3ac-2c5141ec60de"
    },
    {
     "name": "中廣新聞網",
@@ -715,8 +715,8 @@
    },
    {
     "name": "漢聲廣播電台",
-    "rbName": "漢聲中波",
-    "url": "http://202.39.43.67:1935/live/RA000074/chunklist.m3u8",
+    "rbName": "漢聲調頻",
+    "url": "http://202.39.43.67:1935/live/RA000076/chunklist.m3u8",
     "favicon": "https://cooltv.top/logo/voh.webp",
     "homepage": "https://audio.voh.com.tw/TW/Program/ugC_Program.aspx?Show=B",
     "tags": "",
@@ -725,7 +725,7 @@
     "bitrate": 0,
     "hls": true,
     "state": "",
-    "uuid": "93a9c4da-0149-44ad-b433-ca4bbdb71d52"
+    "uuid": "516662ee-f7db-43a5-a7cf-be537b56f3f1"
    },
    {
     "name": "亞洲電台",
@@ -848,7 +848,7 @@
     "tags": "chirstian,classical",
     "language": "chinese",
     "codec": "AAC",
-    "bitrate": 66,
+    "bitrate": 65,
     "hls": true,
     "state": "",
     "uuid": "7a27042e-94ef-46aa-835d-dfa408bcca04"
@@ -885,17 +885,17 @@
    },
    {
     "name": "KQED 舊金山",
-    "rbName": "KQED 88.5  - NPR San Francisco, CA (New Stream)",
-    "url": "http://streams.kqed.org/",
+    "rbName": "KQED 88.5FM NPR - San Francisco, CA (128 AAC)",
+    "url": "https://hls.kqed.org/hls/kqed_app/playlist.m3u8",
     "favicon": "https://asset.brandfetch.io/idQPhN-lSw/idojwfAi5K.png",
-    "homepage": "https://www.kqed.org/radio/",
-    "tags": "talk & speech",
+    "homepage": "https://www.kqed.org/radio",
+    "tags": "cultural news,documentary,local news,news,news talk",
     "language": "",
-    "codec": "MP3",
-    "bitrate": 32,
-    "hls": false,
-    "state": "",
-    "uuid": "94390c8e-ed79-4d9c-8656-74b06b1b29d7"
+    "codec": "AAC",
+    "bitrate": 127,
+    "hls": true,
+    "state": "California",
+    "uuid": "56032d64-d678-49e0-bb2b-457a96317dd9"
    },
    {
     "name": "KEXP 西雅圖",
@@ -936,7 +936,7 @@
     "codec": "AAC",
     "bitrate": 256,
     "hls": false,
-    "state": "Tacoma, Washington",
+    "state": "Washington",
     "uuid": "1d730b8a-49e2-403d-870c-07b1e27be7fd"
    },
    {
@@ -997,45 +997,45 @@
    },
    {
     "name": "WSM 鄉村",
-    "rbName": "WSM Radio",
-    "url": "https://ais-sa8.cdnstream1.com/3666_96.aac",
-    "favicon": "https://wsmradio.com/wp-content/uploads/sites/10/2025/05/WSM-MediaPlayer-Streams-01.jpg",
-    "homepage": "https://wsmradio.com/",
-    "tags": "classic country,country",
+    "rbName": "WSM 650 Nashville, TN",
+    "url": "http://stream01048.westreamradio.com/wsm-am-mp3",
+    "favicon": "",
+    "homepage": "http://www.wsm650online.com/",
+    "tags": "country,grand ole opry,nashville",
     "language": "english",
-    "codec": "AAC",
-    "bitrate": 96,
+    "codec": "MP3",
+    "bitrate": 64,
     "hls": false,
-    "state": "",
-    "uuid": "bcea8170-f532-4c0e-990b-fc9eea6c9e0e"
+    "state": "Tennessee",
+    "uuid": "96107c68-0601-11e8-ae97-52543be04c81"
    },
    {
     "name": "181.fm 鄉村",
-    "rbName": "Kickin Country 104.9",
-    "url": "https://ice24.securenetsystems.net/WWKC?playSessionID=426A3439-F802-AB34-B26FD241D2991F78&type=.mp3&autoPlay=true",
+    "rbName": "Kickin' Country",
+    "url": "https://listen.181fm.com/181-kickincountry_128k.mp3",
     "favicon": "",
-    "homepage": "https://yourradioplace.com/wwkc-fm-kc105/",
+    "homepage": "",
     "tags": "",
     "language": "",
-    "codec": "AAC",
-    "bitrate": 32,
+    "codec": "MP3",
+    "bitrate": 128,
     "hls": false,
-    "state": "Ohio",
-    "uuid": "59581046-3a1b-4978-91e8-d114036c0869"
+    "state": "",
+    "uuid": "d142e976-eb1a-4861-9e00-4d2c9fbd9e32"
    },
    {
     "name": "181.fm 80 年代",
-    "rbName": "181.FM - Awesome 80's",
-    "url": "http://listen.181fm.com/181-awesome80s_128k.mp3",
-    "favicon": "http://www.181.fm/favicon.ico",
-    "homepage": "http://www.181.fm/",
-    "tags": "80s,waynesboro",
+    "rbName": "Awesome 80s",
+    "url": "https://streaming.live365.com/a71055",
+    "favicon": "https://thasis.com/pictures/Logo_1776260318.webp",
+    "homepage": "https://thasis.com/stations/awesome80s/",
+    "tags": "classic 80s",
     "language": "english",
     "codec": "MP3",
     "bitrate": 128,
     "hls": false,
-    "state": "Virginia",
-    "uuid": "960ddb70-0601-11e8-ae97-52543be04c81"
+    "state": "",
+    "uuid": "2b57d7d1-9a8c-45ad-90c0-2fe08db5a2ed"
    },
    {
     "name": "181.fm 老歌",
@@ -1054,7 +1054,7 @@
    {
     "name": "WFMU",
     "rbName": "WFMU",
-    "url": "http://stream0.wfmu.org/freeform-high.aac",
+    "url": "http://stream2.wfmu.org/freeform-high.aac",
     "favicon": "https://wfmu.org/images/wfmu_logo_94.gif",
     "homepage": "https://wfmu.org/",
     "tags": "freeform",
@@ -1190,7 +1190,7 @@
     "codec": "AAC",
     "bitrate": 48,
     "hls": false,
-    "state": "United Kingdom",
+    "state": "",
     "uuid": "6bbe76d6-2f69-4f8c-92d4-87d8f7a980f6"
    },
    {
@@ -1209,20 +1209,48 @@
    },
    {
     "name": "Smooth Radio",
-    "rbName": "Smooth Radio (London, UK) 48k aac+",
-    "url": "http://media-the.musicradio.com/SmoothLondon",
-    "favicon": "https://www.smoothradio.com/assets_v4r/smooth/img/favicon-196x196.png",
-    "homepage": "https://www.smoothradio.com/london",
-    "tags": "easy listening",
+    "rbName": "Smooth",
+    "url": "https://media-ssl.musicradio.com/SmoothLondonMP3",
+    "favicon": "https://ui-avatars.com/api/?name=Smooth&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true",
+    "homepage": "https://media-ssl.musicradio.com/",
+    "tags": "gb,united-kingdom,western-europe",
     "language": "english",
-    "codec": "AAC",
-    "bitrate": 48,
+    "codec": "MP3",
+    "bitrate": 128,
     "hls": false,
     "state": "",
-    "uuid": "f7986bb3-8584-4aae-933b-2d6ccf8369e1"
+    "uuid": "97dc4713-20dd-4e6a-b62b-003e618ce97d"
    }
   ],
   "KR": [
+   {
+    "name": "KBS Cool FM",
+    "rbName": "KBS Classic FM",
+    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNDc5ODF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=FCEi8nui87dFdOhQPVEp2TgyUIwuPjQNwnCJDhSOY4R3zVZNtdsCJhn9gGaUIHP18tU3is~I0DQlKTSTZ87F7BGVxLhd0546gxasXdverGAYJhbQ2g49wfp5qYsGCf-RUmpS1cZvCxZT3NNBfYImoVUpbr6BqjoDRp33gcwdoqy1FRr6cvUSQHNJmBESnlkYaMMgK60al0KWG6Q5Le0rr0350fDp9PMDhEWWUbwTWbHyzO702GnGEDL-JjXyYmPVRxRo~OHiCrecnOQHjRNTFGAzHOtQBryP0WpaPRTAn2ZAxZGiE2GshQSSmwtGF-WAbkPtDBh7u9-uLllcTc4JPA__",
+    "favicon": "http://www.kbs.co.kr//resources/images/favorite/favorite.png",
+    "homepage": "http://www.kbs.co.kr/",
+    "tags": "classical",
+    "language": "korean",
+    "codec": "UNKNOWN",
+    "bitrate": 0,
+    "hls": true,
+    "state": "Seoul-teukbyeolsi",
+    "uuid": "c038a859-7be1-11e9-aa30-52543be04c81"
+   },
+   {
+    "name": "KBS Classic FM",
+    "rbName": "KBS Classic FM",
+    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNjg5ODR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lLhl~tm2xQdJLKWaEvqUPUnPflt1SIRbjV4vC9hBPYupId9EPkobuzg1pK2KZgdA6oQcU-rVuhGYOtPfBwz9wUx3nnrd9KZr5hmPREm61XRATMRL5vFi9sr31GTpquHup7hfyo7OUvTmaSPfdGf3r4z7h30z1pngUIo4S490b7gAvu-d0DjJdD7Ugb45FrEWk1frbrxk23~IYid6Y~pH6a2RcOv28h0q-dBUWbF4vmQmYD82a-GvsaFBXcIML0xjTXIhpTM-jrBuGOQWZsf83FKuuwaGeyEqrIV46r7XeXKLlyBblApvRTRMg16hl4wppDEajafIwTl94JpQ-rikrg__",
+    "favicon": "",
+    "homepage": "",
+    "tags": "",
+    "language": "",
+    "codec": "UNKNOWN",
+    "bitrate": 0,
+    "hls": true,
+    "state": "",
+    "uuid": "e0df5138-3057-4f08-b1e9-1a6b72e0f4ad"
+   },
    {
     "name": "MBC FM4U",
     "rbName": "MBC Munhwa Bangsong FM 4U",
@@ -1232,7 +1260,7 @@
     "tags": "classic hits,entertainment,k-pop,pop music",
     "language": "korean",
     "codec": "AAC",
-    "bitrate": 138,
+    "bitrate": 136,
     "hls": true,
     "state": "",
     "uuid": "c6526df4-0e1f-4f95-baea-3483f8ca7bf1"
@@ -1276,7 +1304,7 @@
     "codec": "AAC",
     "bitrate": 414,
     "hls": true,
-    "state": "South Korea",
+    "state": "",
     "uuid": "cd7512bf-adfb-455a-b982-ce2cd55244bf"
    }
   ],
@@ -1292,7 +1320,7 @@
     "codec": "UNKNOWN",
     "bitrate": 0,
     "hls": true,
-    "state": "tokyo",
+    "state": "Tokyo",
     "uuid": "a6d3e86c-0d17-4dd5-a587-5b30f31fd837"
    },
    {
@@ -1350,7 +1378,7 @@
     "codec": "UNKNOWN",
     "bitrate": 0,
     "hls": true,
-    "state": "Hong Kong",
+    "state": "Hong Kong SAR",
     "uuid": "98f1beba-b3eb-43d9-81f9-8bb09098f184"
    },
    {
@@ -1369,31 +1397,31 @@
    },
    {
     "name": "香港電台第四台",
-    "rbName": "RTHK Radio 4",
-    "url": "https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/master.m3u8",
-    "favicon": "",
-    "homepage": "http://www.rthk.org.hk/",
-    "tags": "97.6,97.6 fm,classical",
-    "language": "cantonese,english",
-    "codec": "AAC",
-    "bitrate": 70,
+    "rbName": "香港電台第四台",
+    "url": "https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/index_64_a.m3u8",
+    "favicon": "https://webstatic.rthk.hk/img/radio_icon/Player_Logo/R4_cNam_01.svg",
+    "homepage": "https://www.rthk.hk/",
+    "tags": "music",
+    "language": "cantonese",
+    "codec": "UNKNOWN",
+    "bitrate": 0,
     "hls": true,
-    "state": "",
-    "uuid": "ff98b8d3-f26a-4801-8c02-6759c15f0003"
+    "state": "Hong Kong SAR",
+    "uuid": "4e9a60c7-3c7d-437d-81b0-c1bd148097ce"
    },
    {
     "name": "香港電台第五台",
-    "rbName": "RTHK Radio 5",
-    "url": "https://rthkaudio5-lh.akamaihd.net/i/radio5_1@355868/index_56_a-p.m3u8",
-    "favicon": "https://static.wikia.nocookie.net/hkradio/images/f/f8/RTHKRadio5_logo.gif/revision/latest?cb=20131022130417&path-prefix=zh",
-    "homepage": "https://news.rthk.hk/rthk/en/",
-    "tags": "education,educational,news,public radio",
+    "rbName": "香港電台第五台",
+    "url": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8",
+    "favicon": "https://webstatic.rthk.hk/img/radio_icon/Player_Logo/R5_cNam_01.svg",
+    "homepage": "https://www.rthk.hk/",
+    "tags": "culture",
     "language": "cantonese",
-    "codec": "AAC",
-    "bitrate": 70,
+    "codec": "UNKNOWN",
+    "bitrate": 0,
     "hls": true,
-    "state": "",
-    "uuid": "f27f962c-b42a-4674-9b50-30216165b108"
+    "state": "Hong Kong SAR",
+    "uuid": "5c270835-4ed3-43cb-9e93-05f574f12b19"
    },
    {
     "name": "新城電台",
@@ -1406,10 +1434,10 @@
     "codec": "UNKNOWN",
     "bitrate": 0,
     "hls": true,
-    "state": "Hong Kong",
+    "state": "Hong Kong SAR",
     "uuid": "c174f4fc-6bca-4389-a8f0-a97badd2374a"
    }
   ]
  },
- "featuredChecked": "2026-12-07"
+ "featuredChecked": "2026-12-14"
 }
