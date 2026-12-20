@@ -29,10 +29,10 @@ OK   US KUSC 古典  ←  KUSC  https://playerservices.streamtheworld.com/api/li
 OK   US SomaFM Groove Salad  ←  SomaFM Groove Salad (HLS FLAC)  https://hls.somafm.com/hls/groovesalad/FLAC/program.m3u8
 MISS US SomaFM Secret Agent  （找到 8 個網址，都播不出來）
 OK   US WSM 鄉村  ←  WSM 650 Nashville, TN  http://stream01048.westreamradio.com/wsm-am-mp3
-OK   US 181.fm 鄉村  ←  Kickin' Country  https://listen.181fm.com/181-kickincountry_128k.mp3
+OK   US 181.fm 鄉村  ←  Kickin Country 104.9  https://ice24.securenetsystems.net/WWKC?playSessionID=426A3439-F802-AB34-B26FD241D2991F78&type=.mp3&autoPlay=true
 OK   US 181.fm 80 年代  ←  Awesome 80s  https://streaming.live365.com/a71055
 OK   US 181.fm 老歌  ←  181.FM - Good Time Oldies Radio  http://listen.181fm.com/181-goodtime_128k.mp3
-OK   US WFMU  ←  WFMU  http://stream2.wfmu.org/freeform-high.aac
+OK   US WFMU  ←  WFMU  http://stream0.wfmu.org/freeform-high.aac
 OK   GB BBC World Service  ←  BBC World Service  https://stream.live.vc.bbcmedia.co.uk/bbc_world_service
 OK   GB BBC Radio 1  ←  BBC Radio 1  http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/ak/bbc_radio_one.m3u8
 OK   GB BBC Radio 2  ←  BBC Radio 2  http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/cf/bbc_radio_two.m3u8
@@ -43,9 +43,9 @@ OK   GB LBC  ←  Lbc  http://media-ice.musicradio.com/LBCLondon
 OK   GB Heart  ←  Heart  http://media-the.musicradio.com/HeartNorthLancsCumbria
 OK   GB Capital  ←  Capital FM  https://media-ssl.musicradio.com/Capital
 OK   GB Absolute Radio  ←  Absolute Radio  https://stream-ar.hellorayo.co.uk/absoluteradio.aac?aw_0_1st.skey=1602676850&direct=true&rp_source=1
-OK   GB Smooth Radio  ←  Smooth  https://media-ssl.musicradio.com/SmoothLondonMP3
-OK   KR KBS Cool FM  ←  KBS Classic FM  https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNDc5ODF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=FCEi8nui87dFdOhQPVEp2TgyUIwuPjQNwnCJDhSOY4R3zVZNtdsCJhn9gGaUIHP18tU3is~I0DQlKTSTZ87F7BGVxLhd0546gxasXdverGAYJhbQ2g49wfp5qYsGCf-RUmpS1cZvCxZT3NNBfYImoVUpbr6BqjoDRp33gcwdoqy1FRr6cvUSQHNJmBESnlkYaMMgK60al0KWG6Q5Le0rr0350fDp9PMDhEWWUbwTWbHyzO702GnGEDL-JjXyYmPVRxRo~OHiCrecnOQHjRNTFGAzHOtQBryP0WpaPRTAn2ZAxZGiE2GshQSSmwtGF-WAbkPtDBh7u9-uLllcTc4JPA__
-OK   KR KBS Classic FM  ←  KBS Classic FM  https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNjg5ODR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lLhl~tm2xQdJLKWaEvqUPUnPflt1SIRbjV4vC9hBPYupId9EPkobuzg1pK2KZgdA6oQcU-rVuhGYOtPfBwz9wUx3nnrd9KZr5hmPREm61XRATMRL5vFi9sr31GTpquHup7hfyo7OUvTmaSPfdGf3r4z7h30z1pngUIo4S490b7gAvu-d0DjJdD7Ugb45FrEWk1frbrxk23~IYid6Y~pH6a2RcOv28h0q-dBUWbF4vmQmYD82a-GvsaFBXcIML0xjTXIhpTM-jrBuGOQWZsf83FKuuwaGeyEqrIV46r7XeXKLlyBblApvRTRMg16hl4wppDEajafIwTl94JpQ-rikrg__
+OK   GB Smooth Radio  ←  Smooth Radio (London, UK) 48k aac+  http://media-the.musicradio.com/SmoothLondon
+OK   KR KBS Cool FM  ←  KBS Classic FM  https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4OTAzMzR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lwn~VFlnfM8yrR1xModlVBK5779EqKLIkwhfIjhM~F1xN9Zh~BcdpJBBdiEOp-eYSz37JuzrZIX5g2sJ37wswURs~OE9M--UQvOJJS1foES2UZ2MRnd9ex12MgCA1migPikkhrfHLv1EcTdN3N6Hmsbab1uIfN0YG6AmOJsu-g9BLEIqdkuf-jS24nzU8cve5r-BSti-saXWRFnMzvLn~RzY3qI2uPALTFyhNfAF~THxKRnuWelkXnT3VdZWRBPDuZr0U2lD3z0YBAB9udHpWr5e8rGsrwt~j~3O1SfzDxdkOZjiDwDZAcQl58DOLNgTC-faK4eqBvaBQt8w2LKwSw__
+OK   KR KBS Classic FM  ←  KBS Classic FM  https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4ODczOTF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=EVCWJ0l4JCx17FsPwpO7pUDgGOWNpQkyK~gPNo6AUxMApmAyKDmkgjpd1~O3ld-B4Qw2WS8mD4NZurWiIOcNIUeXJ5PHGcB4aaPloBPmVbhnVYC6HJMzJnlenpAgNwgQikzqqFWVKe3RvznSgmBU1LC2jv08FpXevgA9uuHGWJ1yjoA0cz3moLTsF~AL~Jdst3MAfvQHQ~s6UC-h4Nc2WfwEJWtGoHkQnfPStBFaHTZi4Xedj1VObGK3jkc7TlQ2uADLhUviRRdGNqYByj20XKK1k4pPAAP-Q7y6RNarqtcCQheaq5~rzWvAROF-AG6WWqWfFxx674TeAdUjuXnCiQ__
 OK   KR MBC FM4U  ←  MBC Munhwa Bangsong FM 4U  http://211.33.246.4:32954/radio_fm/myStream.sdp/playlist.m3u8
 MISS KR SBS Power FM  （找到 9 個網址，都播不出來）
 OK   KR CBS Music FM  ←  CBS 음악 FM  https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8
@@ -63,4 +63,4 @@ OK   HK 香港電台第四台  ←  香港電台第四台  https://rthkradio4-li
 OK   HK 香港電台第五台  ←  香港電台第五台  https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8
 MISS HK 香港電台普通話台  （找到 0 個網址，都播不出來）
 MISS HK 商業電台  （找到 0 個網址，都播不出來）
-OK   HK 新城電台  ←  香港新城电台财经台  https://1716664847.rsc.cdn77.org/1716664847/tracks-a1/mono.ts.m3u8
+OK   HK 新城電台  ←  香港新城电台知讯台  https://1603884249.rsc.cdn77.org/1603884249/index.m3u8

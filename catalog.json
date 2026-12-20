@@ -892,7 +892,7 @@
     "tags": "cultural news,documentary,local news,news,news talk",
     "language": "",
     "codec": "AAC",
-    "bitrate": 127,
+    "bitrate": 128,
     "hls": true,
     "state": "California",
     "uuid": "56032d64-d678-49e0-bb2b-457a96317dd9"
@@ -1011,17 +1011,17 @@
    },
    {
     "name": "181.fm 鄉村",
-    "rbName": "Kickin' Country",
-    "url": "https://listen.181fm.com/181-kickincountry_128k.mp3",
+    "rbName": "Kickin Country 104.9",
+    "url": "https://ice24.securenetsystems.net/WWKC?playSessionID=426A3439-F802-AB34-B26FD241D2991F78&type=.mp3&autoPlay=true",
     "favicon": "",
-    "homepage": "",
+    "homepage": "https://yourradioplace.com/wwkc-fm-kc105/",
     "tags": "",
     "language": "",
-    "codec": "MP3",
-    "bitrate": 128,
+    "codec": "AAC",
+    "bitrate": 32,
     "hls": false,
-    "state": "",
-    "uuid": "d142e976-eb1a-4861-9e00-4d2c9fbd9e32"
+    "state": "Ohio",
+    "uuid": "59581046-3a1b-4978-91e8-d114036c0869"
    },
    {
     "name": "181.fm 80 年代",
@@ -1054,7 +1054,7 @@
    {
     "name": "WFMU",
     "rbName": "WFMU",
-    "url": "http://stream2.wfmu.org/freeform-high.aac",
+    "url": "http://stream0.wfmu.org/freeform-high.aac",
     "favicon": "https://wfmu.org/images/wfmu_logo_94.gif",
     "homepage": "https://wfmu.org/",
     "tags": "freeform",
@@ -1202,31 +1202,31 @@
     "tags": "adult contemporary,pop rock,rock",
     "language": "english",
     "codec": "AAC+",
-    "bitrate": 48,
+    "bitrate": 47,
     "hls": false,
     "state": "",
     "uuid": "700f82f3-c713-4905-8ed3-f5184c254c9d"
    },
    {
     "name": "Smooth Radio",
-    "rbName": "Smooth",
-    "url": "https://media-ssl.musicradio.com/SmoothLondonMP3",
-    "favicon": "https://ui-avatars.com/api/?name=Smooth&background=1d4f91&color=fff&size=128&format=png&rounded=true&bold=true",
-    "homepage": "https://media-ssl.musicradio.com/",
-    "tags": "gb,united-kingdom,western-europe",
+    "rbName": "Smooth Radio (London, UK) 48k aac+",
+    "url": "http://media-the.musicradio.com/SmoothLondon",
+    "favicon": "https://www.smoothradio.com/assets_v4r/smooth/img/favicon-196x196.png",
+    "homepage": "https://www.smoothradio.com/london",
+    "tags": "easy listening",
     "language": "english",
-    "codec": "MP3",
-    "bitrate": 128,
+    "codec": "AAC",
+    "bitrate": 48,
     "hls": false,
     "state": "",
-    "uuid": "97dc4713-20dd-4e6a-b62b-003e618ce97d"
+    "uuid": "f7986bb3-8584-4aae-933b-2d6ccf8369e1"
    }
   ],
   "KR": [
    {
     "name": "KBS Cool FM",
     "rbName": "KBS Classic FM",
-    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNDc5ODF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=FCEi8nui87dFdOhQPVEp2TgyUIwuPjQNwnCJDhSOY4R3zVZNtdsCJhn9gGaUIHP18tU3is~I0DQlKTSTZ87F7BGVxLhd0546gxasXdverGAYJhbQ2g49wfp5qYsGCf-RUmpS1cZvCxZT3NNBfYImoVUpbr6BqjoDRp33gcwdoqy1FRr6cvUSQHNJmBESnlkYaMMgK60al0KWG6Q5Le0rr0350fDp9PMDhEWWUbwTWbHyzO702GnGEDL-JjXyYmPVRxRo~OHiCrecnOQHjRNTFGAzHOtQBryP0WpaPRTAn2ZAxZGiE2GshQSSmwtGF-WAbkPtDBh7u9-uLllcTc4JPA__",
+    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4OTAzMzR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lwn~VFlnfM8yrR1xModlVBK5779EqKLIkwhfIjhM~F1xN9Zh~BcdpJBBdiEOp-eYSz37JuzrZIX5g2sJ37wswURs~OE9M--UQvOJJS1foES2UZ2MRnd9ex12MgCA1migPikkhrfHLv1EcTdN3N6Hmsbab1uIfN0YG6AmOJsu-g9BLEIqdkuf-jS24nzU8cve5r-BSti-saXWRFnMzvLn~RzY3qI2uPALTFyhNfAF~THxKRnuWelkXnT3VdZWRBPDuZr0U2lD3z0YBAB9udHpWr5e8rGsrwt~j~3O1SfzDxdkOZjiDwDZAcQl58DOLNgTC-faK4eqBvaBQt8w2LKwSw__",
     "favicon": "http://www.kbs.co.kr//resources/images/favorite/favorite.png",
     "homepage": "http://www.kbs.co.kr/",
     "tags": "classical",
@@ -1240,7 +1240,7 @@
    {
     "name": "KBS Classic FM",
     "rbName": "KBS Classic FM",
-    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTczNjg5ODR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lLhl~tm2xQdJLKWaEvqUPUnPflt1SIRbjV4vC9hBPYupId9EPkobuzg1pK2KZgdA6oQcU-rVuhGYOtPfBwz9wUx3nnrd9KZr5hmPREm61XRATMRL5vFi9sr31GTpquHup7hfyo7OUvTmaSPfdGf3r4z7h30z1pngUIo4S490b7gAvu-d0DjJdD7Ugb45FrEWk1frbrxk23~IYid6Y~pH6a2RcOv28h0q-dBUWbF4vmQmYD82a-GvsaFBXcIML0xjTXIhpTM-jrBuGOQWZsf83FKuuwaGeyEqrIV46r7XeXKLlyBblApvRTRMg16hl4wppDEajafIwTl94JpQ-rikrg__",
+    "url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4ODczOTF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=EVCWJ0l4JCx17FsPwpO7pUDgGOWNpQkyK~gPNo6AUxMApmAyKDmkgjpd1~O3ld-B4Qw2WS8mD4NZurWiIOcNIUeXJ5PHGcB4aaPloBPmVbhnVYC6HJMzJnlenpAgNwgQikzqqFWVKe3RvznSgmBU1LC2jv08FpXevgA9uuHGWJ1yjoA0cz3moLTsF~AL~Jdst3MAfvQHQ~s6UC-h4Nc2WfwEJWtGoHkQnfPStBFaHTZi4Xedj1VObGK3jkc7TlQ2uADLhUviRRdGNqYByj20XKK1k4pPAAP-Q7y6RNarqtcCQheaq5~rzWvAROF-AG6WWqWfFxx674TeAdUjuXnCiQ__",
     "favicon": "",
     "homepage": "",
     "tags": "",
@@ -1260,7 +1260,7 @@
     "tags": "classic hits,entertainment,k-pop,pop music",
     "language": "korean",
     "codec": "AAC",
-    "bitrate": 136,
+    "bitrate": 142,
     "hls": true,
     "state": "",
     "uuid": "c6526df4-0e1f-4f95-baea-3483f8ca7bf1"
@@ -1425,19 +1425,19 @@
    },
    {
     "name": "新城電台",
-    "rbName": "香港新城电台财经台",
-    "url": "https://1716664847.rsc.cdn77.org/1716664847/tracks-a1/mono.ts.m3u8",
+    "rbName": "香港新城电台知讯台",
+    "url": "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8",
     "favicon": "https://sao.fm/wp-content/uploads/20220401142443934-150x150.jpeg",
-    "homepage": "https://www.metroradio.com.hk/superhome/LiveMF.aspx",
-    "tags": "culture,economics",
+    "homepage": "https://www.metroradio.com.hk/superhome/",
+    "tags": "culture,music,news,news talk",
     "language": "cantonese",
-    "codec": "UNKNOWN",
-    "bitrate": 0,
+    "codec": "AAC",
+    "bitrate": 100,
     "hls": true,
     "state": "Hong Kong SAR",
-    "uuid": "c174f4fc-6bca-4389-a8f0-a97badd2374a"
+    "uuid": "c11e8296-758d-4ece-a891-cad8236f8c09"
    }
   ]
  },
- "featuredChecked": "2026-12-14"
+ "featuredChecked": "2026-12-20"
 }
