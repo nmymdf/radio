@@ -104,6 +104,14 @@ object Engine {
     /** 是否正在挑選（false = 全部） */
     @Volatile private var picking = false
 
+    /** 測試用：直接加一台裝置並馬上向它拿檔案 */
+    fun debugPull(id: String, name: String, ip: String) {
+        peers[id] = Peer(id, name, ip, System.currentTimeMillis())
+        pullQueue += id
+        wake.trySend(Unit)
+        refreshUi()
+    }
+
     fun selectAll() {
         excluded.clear(); picking = false; refreshUi()
     }
