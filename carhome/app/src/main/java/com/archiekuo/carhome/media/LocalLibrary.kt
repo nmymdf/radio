@@ -23,6 +23,7 @@ object LocalLibrary {
 
     suspend fun scan(ctx: Context, extra: String = ""): List<Song> = withContext(Dispatchers.IO) {
         val out = LinkedHashMap<String, Song>()
+        val inner = runCatching { Environment.getExternalStorageDirectory().absolutePath + "/" }.getOrDefault("/storage/emulated/0/")
         val volumes = runCatching {
             if (Build.VERSION.SDK_INT >= 29) MediaStore.getExternalVolumeNames(ctx).toList() else listOf("external")
         }.getOrDefault(listOf("external"))
@@ -37,6 +38,8 @@ object LocalLibrary {
                     while (c.moveToNext()) {
                         val id = c.getLong(0)
                         val path = c.getString(3) ?: ""
+                        // 已經搬走或刪掉、系統還留著紀錄的，不要列出來
+                        if (path.startsWith(inner) && !File(path).exists()) continue
                         val title = c.getString(1)?.takeIf { it.isNotBlank() } ?: File(path).nameWithoutExtension
                         val artist = c.getString(2)?.takeIf { it.isNotBlank() && it != "<unknown>" } ?: ""
                         val key = path.ifBlank { "$vol/$id" }

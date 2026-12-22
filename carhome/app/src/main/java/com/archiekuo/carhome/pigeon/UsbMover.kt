@@ -271,7 +271,7 @@ class UsbMover(private val app: CarApp) {
                     synchronized(waiting) { waiting -= p; saveWaiting() }
                     moved[p] = dest
                     Log.i(TAG, "moved $p -> $dest")
-                    runCatching { MediaScannerConnection.scanFile(app, arrayOf(dest), null, null) }
+                    runCatching { MediaScannerConnection.scanFile(app, arrayOf(dest, p), null, null) }
                     publish(true)
                 } else {
                     error = if (r == Put.FULL) "USB 空間不夠" else "寫入 USB 失敗，稍後會再試"
