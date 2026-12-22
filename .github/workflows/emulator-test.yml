@@ -33,10 +33,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Pick Android version
+        id: api
+        run: echo "level=$(cat tests/API.txt 2>/dev/null || echo 29)" >> "$GITHUB_OUTPUT"
       - name: Run emulator test
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 29
+          api-level: ${{ steps.api.outputs.level }}
           target: google_apis
           arch: x86_64
           disable-animations: true
