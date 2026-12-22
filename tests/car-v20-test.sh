@@ -49,6 +49,8 @@ scrollTap() {
   echo "scrollTap MISSING: $1"
 }
 
+SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+[ "$SDK" -lt 26 ] && home() { adb shell am start -n com.archiekuo.carhome/.MainActivity >/dev/null; }
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
 adb install -r -g apks/carhome.apk
