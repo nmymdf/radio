@@ -52,8 +52,10 @@ scrollTap() {
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 0
 adb install -r -g apks/carhome.apk
-for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do adb shell pm grant com.archiekuo.carhome android.permission.$p || true; done
+for p in READ_MEDIA_AUDIO POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do adb shell pm grant com.archiekuo.carhome android.permission.$p || true; done
 adb shell appops set com.archiekuo.carhome SYSTEM_ALERT_WINDOW allow || true
+adb shell appops set com.archiekuo.carhome MANAGE_EXTERNAL_STORAGE allow || true
+adb shell getprop ro.build.version.release > $OUT/android.txt
 adb shell cmd package set-home-activity com.archiekuo.carhome/.MainActivity || true
 adb root; sleep 4; adb wait-for-device
 # ---- 虛擬 USB ----
@@ -80,6 +82,10 @@ XY=$(findText "4 首歌"); echo "row $XY"; tap $XY
 shot 02-請按允許 4
 findText "ALLOW"; grep -o 'text="[^"]*"' /tmp/ui.xml | sort -u > $OUT/dialog.txt
 tapText "ALLOW"; tapText "Allow"
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -ge 29 ]; then
+  sleep 2; tapText "ALLOW ACCESS TO" prefix; tapText "Allow access to" prefix; tapText "USE THIS FOLDER"; sleep 3
+  shot 02b-第二層允許 1; tapText "ALLOW"; tapText "Allow"
+fi
 shot 03-設定好了 4
 state "設定好"
 # ---- 假手機傳三首歌（一首和 USB 上同名但內容不同） ----
@@ -123,4 +129,3 @@ adb pull /mnt/media_rw/$UUID/我的音樂 usbback >/dev/null
 adb logcat -d -s CarHomeUSB:* > $OUT/usb-log.txt
 adb logcat -d -b crash > $OUT/crash-log.txt || true
 pkill -f pigeon_peer.py || true
-# rerun 1
