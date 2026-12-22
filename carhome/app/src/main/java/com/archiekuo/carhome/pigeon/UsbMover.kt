@@ -193,7 +193,7 @@ class UsbMover(private val app: CarApp) {
         if (dir.listFiles() == null) return "車機桌面讀不到這個資料夾，請選別的"
         val probe = File(app.cacheDir, "probe.txt").apply { writeText("車機桌面測試") }
         val made = treePut(tree, doc, probe, ".carhome-test-${System.currentTimeMillis()}.txt") ?: return "沒辦法寫入 USB（可能是唯讀）"
-        DocumentsContract.deleteDocument(app.contentResolver, docUri(tree, made))
+        runCatching { DocumentsContract.deleteDocument(app.contentResolver, docUri(tree, made)) }
         app.prefs.usbTree.set(tree.toString()); app.prefs.usbDoc.set(doc)
         finish("tree", dir.absolutePath, labelOf(dir.absolutePath, volumes()))
         null
@@ -299,8 +299,11 @@ class UsbMover(private val app: CarApp) {
         try {
             val h = cr.openFileDescriptor(part, "w")!!.use { pfd -> FileOutputStream(pfd.fileDescriptor).use { copy(src, it) } }
             if (hash(cr.openInputStream(part)!!) == h) {
-                val done = DocumentsContract.renameDocument(cr, part, name)
+                // Android 9 改名成功後，系統會誤報「找不到舊檔案」：不看它回報什麼，直接看新檔名在不在
+                val done = runCatching { DocumentsContract.renameDocument(cr, part, name) }.getOrNull()
                 if (done != null) return DocumentsContract.getDocumentId(done)
+                val renamed = child(dirDoc, name)
+                if (exists(tree, renamed) && !exists(tree, old)) return renamed
             }
             runCatching { DocumentsContract.deleteDocument(cr, part) }
             return null
