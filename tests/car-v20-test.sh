@@ -69,9 +69,9 @@ mkdir -p old peer/音樂/鄧麗君
 for i in 1 2 3; do mk old/老歌$i.mp3 $((300+i*50)) 40; done
 mk old/同名歌.mp3 700 40
 adb shell mkdir -p /mnt/media_rw/$UUID/我的音樂
-for f in old/*.mp3; do adb push "$f" /mnt/media_rw/$UUID/我的音樂/; done
+adb push old /data/local/tmp/; adb shell "cp /data/local/tmp/old/*.mp3 /mnt/media_rw/$UUID/我的音樂/; ls /mnt/media_rw/$UUID/我的音樂"
 adb shell am force-stop com.archiekuo.carhome
-state() { { echo "== $1"; echo "-- USB"; adb shell "ls -la /mnt/media_rw/$UUID/我的音樂"; echo "-- 車機同步區"; adb shell "find /data/media/0/同步區 -type f"; echo "-- 傳過"; grep -c get $OUT/peer-log.txt; } >> $OUT/state.txt 2>&1; }
+state() { set +x; { echo "== $1"; echo "-- USB"; adb shell "ls -la /mnt/media_rw/$UUID/我的音樂"; echo "-- 車機同步區"; adb shell "find /data/media/0/同步區 -type f"; echo "-- 傳過"; grep -c get $OUT/peer-log.txt; } >> $OUT/state.txt 2>&1; set -x; }
 home; sleep 25
 tapText "設定"; sleep 3
 scrollTap "收到的歌曲放到 USB"
