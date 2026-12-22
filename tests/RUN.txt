@@ -1,1 +1,1 @@
-car-v08-test.sh
+emulator-test.sh
