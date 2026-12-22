@@ -58,6 +58,8 @@ class Prefs(ctx: Context) {
     val mode = StrPref("mode", "radio")
     /** YouTube 平常顯示的照片：lake、cafe、taipei、zen、black，或 file:路徑 */
     val ytPhoto = StrPref("ytPhoto", "lake")
+    /** 飛鴿傳書：同步開著（車機桌面一開就同步） */
+    val pigeonOn = BoolPref("pigeonOn", true)
     /** YouTube 小窗開法：0＝每按一次換下一種（找方法用），1～3＝固定用第幾種 */
     val ytWinMethod = IntPref("ytWinMethod", 0)
     /** 輪流試的時候，下一次要用第幾種（1～3） */
@@ -65,7 +67,7 @@ class Prefs(ctx: Context) {
     /** YouTube 上次的網址 */
     val ytUrl = StrPref("ytUrl", "https://m.youtube.com")
 
-    private val tileFlows = List(7) { i -> StrPref("tile$i", "") }
+    private val tileFlows = List(8) { i -> StrPref("tile$i", "") }
     fun tile(i: Int) = tileFlows[i]
 
     var localIndex: Int

@@ -44,6 +44,8 @@ class MainActivity : ComponentActivity() {
         val list = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) { list += Manifest.permission.READ_MEDIA_AUDIO; list += Manifest.permission.POST_NOTIFICATIONS }
         else list += Manifest.permission.READ_EXTERNAL_STORAGE
+        // 飛鴿傳書要把檔案寫進「同步區」
+        if (Build.VERSION.SDK_INT <= 29) list += Manifest.permission.WRITE_EXTERNAL_STORAGE
         return list.toTypedArray()
     }
 
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
     private fun onPermissionsResult() {
         // 第一次（權限問完後）才執行發動後的動作，避免神盾蓋住權限詢問
         if (!firstDone) { firstDone = true; app.onFirstLaunch() }
+        app.pigeon.maybeStart()
         if (granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)) app.location.start()
         // v0.7：下方彩虹音樂條已拿掉（省效能）
     }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.archiekuo.carhome"
         minSdk = 21
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.7.1"
+        versionCode = 11
+        versionName = "0.8"
     }
     signingConfigs {
         create("release") {
@@ -46,6 +46,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.core:core-ktx:1.13.1")
+    // 飛鴿傳書配對用的 QR Code
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
     implementation("androidx.media3:media3-exoplayer:1.4.1")

@@ -46,6 +46,8 @@ private sealed interface Overlay {
     data object ShieldChoice : Overlay
     data object NotifyGuide : Overlay
     data object AmapLog : Overlay
+    data object Pigeon : Overlay
+    data object PigeonPair : Overlay
 }
 
 /** 版面位置（照 1280×720 設計） */
@@ -92,7 +94,7 @@ fun HomeScreen(
     val shieldLeft by p.shieldLeft.flow.collectAsStateWithLifecycle()
     val shieldPkg by p.shieldPkg.flow.collectAsStateWithLifecycle()
     val fmPkg by p.fmPkg.flow.collectAsStateWithLifecycle()
-    val tilePkgs = (0 until 7).map { i -> p.tile(i).flow.collectAsStateWithLifecycle().value }
+    val tilePkgs = (0 until 8).map { i -> p.tile(i).flow.collectAsStateWithLifecycle().value }
 
     var overlay by remember { mutableStateOf<Overlay>(Overlay.None) }
     val ytPhoto by p.ytPhoto.flow.collectAsStateWithLifecycle()
@@ -112,6 +114,7 @@ fun HomeScreen(
     BackHandler(enabled = true) {
         when {
             overlay == Overlay.Background || overlay == Overlay.AmapLog -> overlay = Overlay.Settings
+            overlay == Overlay.PigeonPair -> overlay = Overlay.Pigeon
             overlay is Overlay.PickShield -> overlay = (overlay as Overlay.PickShield).back
             overlay != Overlay.None -> overlay = Overlay.None
         }
@@ -136,12 +139,19 @@ fun HomeScreen(
         Role.PHONE -> app.apps.findByLabel("藍牙電話", "蓝牙电话", "藍牙", "蓝牙", "Bluetooth", "電話", "电话", "BT")?.pkg
         else -> null
     }
-    val roles = Role.entries
+    val roles = DockOrder
+    val pig by com.archiekuo.carhome.pigeon.Engine.ui.collectAsStateWithLifecycle()
+    val pending by app.pigeon.pending.collectAsStateWithLifecycle()
     val tiles = roles.mapIndexed { i, r ->
-        val custom = tilePkgs[i].takeIf { it.isNotBlank() }?.let { app.apps.find(it) }
+        val custom = tilePkgs[r.ordinal].takeIf { it.isNotBlank() }?.let { app.apps.find(it) }
         when {
             custom != null && r == Role.NAV -> TileUi(r, custom.label, null)
             custom != null -> TileUi(r, custom.label, app.apps.icon(custom.pkg))
+            r == Role.PIGEON -> {
+                val online = pig.peers.count { it.online }
+                if (pig.syncOn && online > 0) TileUi(r, if (pig.transfer != null) "傳送中 ${pig.transfer!!.percent}%" else r.label, null, true, "$online 台")
+                else TileUi(r, r.label, null)
+            }
             r == Role.SHIELD -> when (shieldOn) {
                 true -> TileUi(r, "神盾 開", null, true)
                 false -> TileUi(r, "神盾 關", null, false)
@@ -152,7 +162,7 @@ fun HomeScreen(
     }
     fun tap(i: Int) {
         val r = roles[i]
-        val custom = tilePkgs[i]
+        val custom = tilePkgs[r.ordinal]
         // 導航方塊就算換了 App，也是先出現四個大按鈕
         if (r != Role.NAV && custom.isNotBlank() && app.apps.isInstalled(custom)) { app.apps.launch(custom); return }
         when (r) {
@@ -161,6 +171,7 @@ fun HomeScreen(
             Role.OEM -> if (!app.apps.launchOtherHome()) runCatching { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             Role.NAV -> overlay = Overlay.NavMenu
             Role.YOUTUBE -> overlay = Overlay.YtChoice
+            Role.PIGEON -> overlay = Overlay.Pigeon
             Role.SHIELD -> when {
                 app.shieldPackage() == null -> { app.say("找不到神盾 App，請選擇"); overlay = Overlay.PickShield(Overlay.None) }
                 shieldOn == true -> overlay = Overlay.ShieldChoice
@@ -169,7 +180,7 @@ fun HomeScreen(
             }
             else -> {
                 val d = defaultPkg(r)
-                if (d != null) app.apps.launch(d) else overlay = Overlay.PickTile(i)
+                if (d != null) app.apps.launch(d) else overlay = Overlay.PickTile(r.ordinal)
             }
         }
     }
@@ -231,22 +242,22 @@ fun HomeScreen(
                 }
                 if (shieldLeft) { navSide(); player(); clockSide() } else { clockSide(); player(); navSide() }
             }
-            Dock(tiles, ::tap) { i -> overlay = Overlay.PickTile(i) }
+            Dock(tiles, ::tap) { i -> overlay = Overlay.PickTile(roles[i].ordinal) }
         }
 
         when (val o = overlay) {
             Overlay.Drawer -> AppsPage(
                 app.apps, apps, tiles.map { it.label },
                 onLaunch = { a -> overlay = Overlay.None; app.apps.launch(a.pkg) },
-                onAssign = { a, i -> p.tile(i).set(a.pkg); app.say("已放到下方第 ${i + 1} 個方塊") },
+                onAssign = { a, i -> p.tile(roles[i].ordinal).set(a.pkg); app.say("已放到下方第 ${i + 1} 個方塊") },
                 onInfo = { a -> SystemInfo.openAppInfo(ctx, a.pkg) },
                 onUninstall = { a -> app.uninstallOrInfo(a.pkg, a.system) },
                 onVoice = { cb -> onVoice("說出 App 名稱", cb) },
             ) { overlay = Overlay.None }
-            is Overlay.PickTile -> AppPicker("選擇「${roles[o.slot].label}」要打開的 App", app.apps, apps, allowReset = true, onPick = { a ->
+            is Overlay.PickTile -> AppPicker("選擇「${Role.entries[o.slot].label}」要打開的 App", app.apps, apps, allowReset = true, onPick = { a ->
                 p.tile(o.slot).set(a?.pkg ?: "")
                 overlay = Overlay.None
-                if (a != null && roles[o.slot] == Role.NAV) app.apps.launch(a.pkg)
+                if (a != null && Role.entries[o.slot] == Role.NAV) app.apps.launch(a.pkg)
             }) { overlay = Overlay.None }
             is Overlay.PickShield -> AppPicker("選擇神盾 App", app.apps, apps, allowReset = true, onPick = { a -> p.shieldPkg.set(a?.pkg ?: ""); overlay = o.back }) { overlay = o.back }
             Overlay.PickFm -> AppPicker("選擇 FM 收音機 App", app.apps, apps, allowReset = true, onPick = { a -> p.fmPkg.set(a?.pkg ?: ""); overlay = if (mode == "fm") Overlay.None else Overlay.Settings }) { overlay = Overlay.None }
@@ -323,12 +334,33 @@ fun HomeScreen(
                 note = "按「去開啟」後，在清單裡找「車機桌面」，把開關打開，\n再按返回鍵回來。只要設定一次。",
             ) { overlay = Overlay.None }
             Overlay.AmapLog -> AmapLogPage(amapLog.values.sortedBy { it.type }, onClear = app.nav::clearLog) { overlay = Overlay.Settings }
+            Overlay.Pigeon -> PigeonPage(
+                pig, app.pigeon.received.collectAsStateWithLifecycle().value,
+                storageOk = com.archiekuo.carhome.pigeon.Engine.storageOk(ctx),
+                onBack = { overlay = Overlay.None },
+                onSync = { com.archiekuo.carhome.pigeon.Engine.syncNow() },
+                onToggle = { app.pigeon.setOn(!pig.syncOn) },
+                onPair = { overlay = Overlay.PigeonPair },
+                onOpen = app.pigeon::open,
+                onPermission = { (ctx as? com.archiekuo.carhome.MainActivity)?.askPermissions() },
+            )
+            Overlay.PigeonPair -> PigeonPairPage(app.pigeon.qr(), pig.deviceName) { overlay = Overlay.Pigeon }
             Overlay.None -> {}
+        }
+        pending?.let { pa ->
+            ChoiceBox(
+                "收到新版本：${pa.label}" + (if (pa.version.isNotBlank()) " v${pa.version}" else ""),
+                listOf(
+                    Choice("馬上安裝", Icons.Rounded.SystemUpdate, 1) { app.pigeon.install(pa.file) },
+                    Choice("等一下再裝", Icons.Rounded.Schedule) { app.pigeon.dismissApk() },
+                ),
+                note = "從「${pa.from}」傳來 ・ ${pa.sizeText}\n車機會先跳出系統的確認畫面，按「安裝」就好；設定都會保留。\n之後也可以在「飛鴿傳書」裡再按安裝。",
+            ) { app.pigeon.dismissApk() }
         }
         MessageBanner(message, Modifier.align(Alignment.TopCenter).padding(top = 70.dp))
 
         if (resetTiles) ConfirmBox("恢復預設", "確定把下方七個方塊全部恢復成預設嗎？", "恢復",
-            onOk = { (0 until 7).forEach { p.tile(it).set("") }; resetTiles = false }, onCancel = { resetTiles = false })
+            onOk = { (0 until 8).forEach { p.tile(it).set("") }; resetTiles = false }, onCancel = { resetTiles = false })
     }
 }
 

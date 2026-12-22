@@ -38,6 +38,8 @@ class CarApp : Application() {
     /** 神盾開著嗎：true＝開、false＝關、null＝不知道（還沒允許讀取通知） */
     val shieldOn = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
     lateinit var trip: com.archiekuo.carhome.nav.TripTracker
+    /** 飛鴿傳書 */
+    lateinit var pigeon: com.archiekuo.carhome.pigeon.PigeonHub
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     /** 畫面上方的大字提示（3 秒後消失） */
@@ -71,6 +73,7 @@ class CarApp : Application() {
         local = LocalMusicRemote(this, prefs)
         nav = NavInfo(this, scope)
         trip = com.archiekuo.carhome.nav.TripTracker(scope, location.fix)
+        pigeon = com.archiekuo.carhome.pigeon.PigeonHub(this).also { it.init() }
         com.archiekuo.carhome.ui.Look.black = prefs.black.value
         scope.launch { prefs.black.flow.collect { com.archiekuo.carhome.ui.Look.black = it } }
         scope.launch { apps.refresh() }
