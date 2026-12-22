@@ -111,11 +111,34 @@ class UsbMover(private val app: CarApp) {
     suspend fun folders(library: List<Song>): List<UsbFolder> = withContext(Dispatchers.IO) {
         val vols = volumes()
         val withSongs = library.filter { s -> s.path.isNotBlank() && vols.any { under(s.path, it.dir) } }
-            .groupBy { it.folder }.map { (p, l) -> p to l.size }.sortedByDescending { it.second }.take(30)
+            .groupBy { it.folder }.mapValues { it.value.size }.toMutableMap()
+            // 系統還沒掃描到的（剛插上、剛放進去）自己去 USB 上數
+            .also { m -> vols.forEach { v -> walk(v.dir) { p, n -> m[p] = maxOf(n, m[p] ?: 0) } } }
+            .toList().sortedByDescending { it.second }.take(30)
             .map { (p, n) -> UsbFolder(p, labelOf(p, vols), n) }
         val fresh = vols.map { v -> File(v.dir, NEW_DIR).absolutePath }.filter { p -> withSongs.none { it.path == p } }
             .map { p -> UsbFolder(p, labelOf(p, vols), 0, isNew = !File(p).exists()) }
         withSongs + fresh
+    }
+
+    private val audio = setOf("mp3", "flac", "m4a", "aac", "wav", "ogg", "ape", "wma", "opus")
+
+    /** 走過 USB 的資料夾，回報每個資料夾有幾首歌（最多 5 層、2000 個資料夾、4 秒，免得卡住） */
+    private fun walk(root: File, found: (String, Int) -> Unit) {
+        val until = System.currentTimeMillis() + 4000
+        val queue = ArrayDeque<Pair<File, Int>>().apply { add(root to 0) }
+        var seen = 0
+        while (queue.isNotEmpty() && seen++ < 2000 && System.currentTimeMillis() < until) {
+            val (d, depth) = queue.removeFirst()
+            val list = d.listFiles() ?: continue
+            var n = 0
+            for (f in list) {
+                if (f.name.startsWith(".")) continue
+                if (f.extension.lowercase() in audio) n++
+                else if (depth < 5 && f.name != "Android" && f.name != "LOST.DIR" && f.isDirectory) queue.add(f to depth + 1)
+            }
+            if (n > 0) found(d.absolutePath, n)
+        }
     }
 
     private fun labelOf(path: String, vols: List<Vol>): String {
