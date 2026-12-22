@@ -131,3 +131,4 @@ adb pull /mnt/media_rw/$UUID/我的音樂 usbback >/dev/null
 adb logcat -d -s CarHomeUSB:* > $OUT/usb-log.txt
 adb logcat -d -b crash > $OUT/crash-log.txt || true
 pkill -f pigeon_peer.py || true
+# rerun 2
