@@ -59,9 +59,11 @@ adb shell getprop ro.build.version.release > $OUT/android.txt
 adb shell cmd package set-home-activity com.archiekuo.carhome/.MainActivity || true
 adb root; sleep 4; adb wait-for-device
 # ---- 虛擬 USB ----
-adb shell sm set-virtual-disk true; sleep 5
-DISK=$(adb shell sm list-disks | tr -d '\r' | head -1); echo "disk=$DISK"
-adb shell sm partition $DISK public; sleep 8
+if ! adb shell sm list-volumes public | grep -q mounted; then
+  adb shell sm set-virtual-disk true; sleep 5
+  DISK=$(adb shell sm list-disks | tr -d '\r' | head -1); echo "disk=$DISK"
+  adb shell sm partition $DISK public; sleep 8
+fi
 adb shell sm list-volumes all | tee $OUT/volumes.txt
 VOL=$(adb shell sm list-volumes public | tr -d '\r' | head -1 | awk '{print $1}')
 UUID=$(adb shell sm list-volumes public | tr -d '\r' | head -1 | awk '{print $3}')

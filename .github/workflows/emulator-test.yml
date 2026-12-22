@@ -42,6 +42,7 @@ jobs:
           api-level: ${{ steps.api.outputs.level }}
           target: google_apis
           arch: x86_64
+          sdcard-path-or-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
           script: bash tests/$(cat tests/RUN.txt 2>/dev/null || echo emulator-test.sh)
