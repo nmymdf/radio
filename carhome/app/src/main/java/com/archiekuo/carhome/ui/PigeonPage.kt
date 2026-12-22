@@ -39,6 +39,7 @@ fun PigeonPage(
     s: UiState, received: List<Received>, storageOk: Boolean,
     onBack: () -> Unit, onSync: () -> Unit, onToggle: () -> Unit, onPair: () -> Unit,
     onOpen: (Received) -> Unit, onPermission: () -> Unit,
+    usb: com.archiekuo.carhome.pigeon.UsbStatus = com.archiekuo.carhome.pigeon.UsbStatus(), onUsb: () -> Unit = {},
 ) {
     val online = s.peers.count { it.online }
     PanelFrame("飛鴿傳書", onBack, right = {
@@ -113,6 +114,8 @@ fun PigeonPage(
                         )
                         Text("車機的同步區：${s.folder} ・ 共 ${s.fileCount} 個檔案", fontSize = 21.sp, color = C.Sub, modifier = Modifier.padding(top = 6.dp))
                     }
+                    if (usb.on) Text("收到的歌放到：${usb.label} ・ ${usbText(usb)}", fontSize = 21.sp, color = if (usb.online && usb.error.isBlank()) C.GreenText else C.Gold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp).clickable(onClick = onUsb))
                     s.message?.let { Text(it, fontSize = 21.sp, color = C.GreenText, modifier = Modifier.padding(top = 6.dp)) }
                 }
                 Column(Modifier.fillMaxWidth().weight(1f).card(RoundedCornerShape(24.dp)).padding(horizontal = 26.dp, vertical = 16.dp)) {
@@ -125,7 +128,7 @@ fun PigeonPage(
                                 Spacer(Modifier.width(16.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(if (r.kind == Kind.APK && r.apkLabel.isNotBlank()) r.apkLabel else r.name, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(kindText(r.kind) + " ・ 從 ${r.from} ・ " + java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.TAIWAN).format(java.util.Date(r.time)), fontSize = 20.sp, color = C.Sub, maxLines = 1)
+                                    Text((if (r.usb) "歌曲，已搬到 USB" else kindText(r.kind)) + " ・ 從 ${r.from} ・ " + java.text.SimpleDateFormat("M/d HH:mm", java.util.Locale.TAIWAN).format(java.util.Date(r.time)), fontSize = 20.sp, color = C.Sub, maxLines = 1)
                                 }
                                 Spacer(Modifier.width(12.dp))
                                 BigBtn(when (r.kind) { Kind.APK -> "安裝"; Kind.SONG -> "去聽"; else -> "查看" }, null, gold = r.kind == Kind.APK, height = 60, size = 23, modifier = Modifier.width(120.dp)) { onOpen(r) }
@@ -197,5 +200,51 @@ private fun Step(n: String, text: String) {
         }
         Spacer(Modifier.width(16.dp))
         Text(text, fontSize = 26.sp, color = Color.White, lineHeight = 36.sp)
+    }
+}
+
+/** USB 狀態的一句話 */
+fun usbText(u: com.archiekuo.carhome.pigeon.UsbStatus): String = when {
+    !u.on -> "沒有打開"
+    u.error.isNotBlank() -> u.error
+    !u.online -> "USB 沒插好" + (if (u.waiting > 0) "，${u.waiting} 首等著搬" else "")
+    u.waiting > 0 -> "還有 ${u.waiting} 首要搬"
+    else -> "USB 已插好"
+}
+
+/** 選收到的歌要放到 USB 的哪個資料夾 */
+@Composable
+fun UsbFolderPage(
+    list: List<com.archiekuo.carhome.pigeon.UsbFolder>?, u: com.archiekuo.carhome.pigeon.UsbStatus, current: String,
+    onPick: (String) -> Unit, onOff: () -> Unit, onBack: () -> Unit,
+) {
+    PanelFrame("收到的歌曲放到 USB", onBack) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 60.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (u.on) Row(Modifier.fillMaxWidth().card(RoundedCornerShape(22.dp)).padding(horizontal = 26.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("現在放到：${u.label}", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(usbText(u), fontSize = 22.sp, color = if (u.online && u.error.isBlank()) C.GreenText else C.Gold)
+                }
+                BigBtn("不放 USB", null, height = 62, size = 24, modifier = Modifier.width(170.dp), onClick = onOff)
+            }
+            Text("點一個資料夾，以後收到的歌就自動搬到那裡：", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = C.Gold)
+            when {
+                list == null -> Text("正在找 USB 裡的資料夾…", fontSize = 26.sp, color = Color.White)
+                list.isEmpty() -> Text("找不到 USB。\n請把隨身碟插到車機上，等幾秒再回來這一頁。", fontSize = 26.sp, color = Color.White, lineHeight = 38.sp)
+                else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(list, key = { it.path }) { f ->
+                        val on = f.path == current
+                        Row(Modifier.fillMaxWidth().height(92.dp).card(RoundedCornerShape(20.dp), alpha = if (on) 1f else 0.38f).clickable { onPick(f.path) }.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (f.isNew) Icons.Rounded.CreateNewFolder else Icons.Rounded.Folder, null, tint = C.Gold, modifier = Modifier.size(48.dp))
+                            Spacer(Modifier.width(18.dp))
+                            Text(f.title, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Spacer(Modifier.width(14.dp))
+                            Text(if (f.isNew) "新資料夾" else "${f.songs} 首歌", fontSize = 24.sp, color = C.Gold)
+                            if (on) { Spacer(Modifier.width(12.dp)); Icon(Icons.Rounded.CheckCircle, null, tint = C.GreenText, modifier = Modifier.size(34.dp)) }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

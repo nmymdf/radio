@@ -48,6 +48,7 @@ private sealed interface Overlay {
     data object AmapLog : Overlay
     data object Pigeon : Overlay
     data object PigeonPair : Overlay
+    data object UsbFolders : Overlay
 }
 
 /** 版面位置（照 1280×720 設計） */
@@ -102,6 +103,7 @@ fun HomeScreen(
     val ytWinMethod by p.ytWinMethod.flow.collectAsStateWithLifecycle()
     val shieldOn by app.shieldOn.collectAsStateWithLifecycle()
     val trip by app.trip.trip.collectAsStateWithLifecycle()
+    val usb by app.pigeon.usb.status.collectAsStateWithLifecycle()
     val amapLog by app.nav.log.collectAsStateWithLifecycle()
     var notifyAsked by remember { mutableStateOf(false) }
     // 每分鐘重畫一次行車資訊（時間會走）
@@ -113,7 +115,7 @@ fun HomeScreen(
     // 桌面本身不能被「返回」關掉
     BackHandler(enabled = true) {
         when {
-            overlay == Overlay.Background || overlay == Overlay.AmapLog -> overlay = Overlay.Settings
+            overlay == Overlay.Background || overlay == Overlay.AmapLog || overlay == Overlay.UsbFolders -> overlay = Overlay.Settings
             overlay == Overlay.PigeonPair -> overlay = Overlay.Pigeon
             overlay is Overlay.PickShield -> overlay = (overlay as Overlay.PickShield).back
             overlay != Overlay.None -> overlay = Overlay.None
@@ -270,11 +272,13 @@ fun HomeScreen(
                         ytRestrict, vizOn, vizTempo, hideStatus, overlayOk(), app.viz.hasRealAudio, black,
                         shieldLeft = shieldLeft, memText = mem?.text ?: "",
                         notifyOk = app.notifyAccess(),
+                        usbText = if (usb.on) "${usb.label} ・ ${usbText(usb)}" else "還沒設定，點這裡選資料夾",
                         amapLog = if (amapLog.isEmpty()) "還沒有資料" else "收到 ${amapLog.values.sumOf { it.count }} 筆，點這裡看",
                         shieldButtons = com.archiekuo.carhome.shield.ShieldWatcher.instance?.actionTitles() ?: "",
                     ),
                     onNotify = { openNotifySettings(ctx) },
                     onAmapLog = { overlay = Overlay.AmapLog },
+                    onUsb = { overlay = Overlay.UsbFolders },
                     onAutoRadio = p.autoRadio::set, onAutoShield = p.autoShield::set, onPickShield = { overlay = Overlay.PickShield(Overlay.Settings) },
                     onAutoFm = p.autoFm::set, onPickFm = { overlay = Overlay.PickFm }, onYt = p.ytRestrict::set,
                     onViz = { v -> p.viz.set(v); if (v) app.viz.start() else app.viz.stop() }, onVizTempo = p.vizTempo::set,
@@ -343,8 +347,21 @@ fun HomeScreen(
                 onPair = { overlay = Overlay.PigeonPair },
                 onOpen = app.pigeon::open,
                 onPermission = { (ctx as? com.archiekuo.carhome.MainActivity)?.askPermissions() },
+                usb = usb, onUsb = { overlay = Overlay.UsbFolders },
             )
             Overlay.PigeonPair -> PigeonPairPage(app.pigeon.qr(), pig.deviceName) { overlay = Overlay.Pigeon }
+            Overlay.UsbFolders -> {
+                // 每 3 秒看一次 USB（插上就會出現）
+                LaunchedEffect(Unit) { app.local.rescan() }
+                val folders by produceState<List<com.archiekuo.carhome.pigeon.UsbFolder>?>(null, library, local.scanning) {
+                    if (local.scanning && library.isEmpty()) return@produceState
+                    while (true) { value = app.pigeon.usb.folders(library); kotlinx.coroutines.delay(3000) }
+                }
+                UsbFolderPage(folders, usb, p.usbPath.flow.collectAsStateWithLifecycle().value,
+                    onPick = { path -> (ctx as? com.archiekuo.carhome.MainActivity)?.chooseUsb(path) },
+                    onOff = { app.pigeon.usb.turnOff(); app.say("以後收到的歌留在車機裡") },
+                ) { overlay = Overlay.Settings }
+            }
             Overlay.None -> {}
         }
         pending?.let { pa ->

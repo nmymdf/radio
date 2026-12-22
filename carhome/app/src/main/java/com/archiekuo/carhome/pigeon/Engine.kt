@@ -531,8 +531,8 @@ object Engine {
             t[e.path] = Tomb(e.path, e.hash, now, store.propagateDelete); tombChanged = true
         }
         for (p in r.index.keys) if (t.remove(p) != null) tombChanged = true
-        // 太舊的刪除紀錄清掉（半年）
-        t.values.filter { now - it.deletedAt > 180 * DAY }.forEach { t.remove(it.path); tombChanged = true }
+        // 太舊的刪除紀錄清掉（車機版留十年：搬到 USB 的歌才不會又傳一次）
+        t.values.filter { now - it.deletedAt > 3650 * DAY }.forEach { t.remove(it.path); tombChanged = true }
         val indexChanged = r.changed > 0 || r.index.size != index.size || r.index.values.any { index[it.path] != it }
         index = r.index
         if (indexChanged) store.saveIndex(index)

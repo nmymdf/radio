@@ -132,6 +132,25 @@ class MainActivity : ComponentActivity() {
         runCatching { photoLauncher.launch(Intent.createChooser(i, "選一張照片")) }.onFailure { app.say("這台車機沒有選照片的功能") }
     }
 
+    // ---- 收到的歌曲放到 USB：選資料夾，必要時請使用者按「允許」 ----
+    private val usbLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = if (r.resultCode == RESULT_OK) r.data?.data else null
+        lifecycleScope.launch { usbNext(app.pigeon.usb.onGranted(uri)) }
+    }
+
+    fun chooseUsb(path: String) { lifecycleScope.launch { usbNext(app.pigeon.usb.choose(path)) } }
+
+    private fun usbNext(n: com.archiekuo.carhome.pigeon.UsbMover.Next) {
+        when (n) {
+            is com.archiekuo.carhome.pigeon.UsbMover.Next.Done -> app.pigeon.usbReady()
+            is com.archiekuo.carhome.pigeon.UsbMover.Next.Failed -> app.say(n.why)
+            is com.archiekuo.carhome.pigeon.UsbMover.Next.Ask -> {
+                app.say("請按「允許」，讓車機桌面把歌放進 USB")
+                runCatching { usbLauncher.launch(n.intent) }.onFailure { app.say("車機的授權畫面打不開") }
+            }
+        }
+    }
+
     private fun applyBars(hide: Boolean) {
         val c = WindowInsetsControllerCompat(window, window.decorView)
         if (hide) {

@@ -21,7 +21,7 @@ import java.io.File
 /** 收到的檔案種類 */
 enum class Kind { SONG, APK, PHOTO, VIDEO, OTHER }
 
-data class Received(val path: String, val name: String, val kind: Kind, val from: String, val time: Long, val apkLabel: String = "")
+data class Received(val path: String, val name: String, val kind: Kind, val from: String, val time: Long, val apkLabel: String = "", val usb: Boolean = false)
 
 /** 收到新版本安裝檔：等使用者決定裝不裝 */
 data class PendingApk(val file: File, val label: String, val version: String, val from: String, val sizeText: String)
@@ -42,9 +42,23 @@ class PigeonHub(private val app: CarApp) {
     private var songBatch = 0
     private var songJob: Job? = null
 
+    /** 收到的歌曲搬到 USB */
+    val usb = UsbMover(app)
+
     fun init() {
         Engine.init(app)
         load()
+        usb.init()
+        // USB 插回來時，把等著的歌搬過去
+        app.scope.launch {
+            while (true) {
+                if (app.prefs.usbMode.value.isNotBlank() && songJob?.isActive != true) {
+                    val r = usb.sweep()
+                    if (r.moved.isNotEmpty()) { onMoved(r.moved); app.say("${r.moved.size} 首歌已搬到 USB") }
+                }
+                delay(12_000)
+            }
+        }
         Engine.onReceived = { f, from -> app.scope.launch { onFile(f, from) } }
         if (app.prefs.pigeonOn.value && Engine.storageOk(app)) Engine.start()
     }
@@ -55,6 +69,22 @@ class PigeonHub(private val app: CarApp) {
     fun setOn(on: Boolean) {
         app.prefs.pigeonOn.set(on)
         if (on) { if (Engine.storageOk(app)) Engine.start() else app.say("請先允許車機桌面存取檔案") } else Engine.stop()
+    }
+
+    private fun onMoved(m: Map<String, String>) {
+        _received.value = _received.value.map { r -> m[r.path]?.let { r.copy(path = it, usb = true) } ?: r }.distinctBy { it.path }
+        save()
+        app.local.rescan()
+    }
+
+    /** 資料夾選好了：之前收到、還留在車機裡的歌也一起搬 */
+    fun usbReady() {
+        usb.addWaiting(_received.value.filter { it.kind == Kind.SONG && !it.usb && File(it.path).exists() }.map { it.path })
+        app.scope.launch {
+            val r = usb.sweep()
+            if (r.moved.isNotEmpty()) onMoved(r.moved)
+            app.say("可以寫入 USB，以後收到的歌都會放過去" + (if (r.moved.isNotEmpty()) "（已搬 ${r.moved.size} 首）" else ""))
+        }
     }
 
     private fun kindOf(f: File): Kind = when (f.extension.lowercase()) {
@@ -81,13 +111,22 @@ class PigeonHub(private val app: CarApp) {
         save()
         when (k) {
             Kind.SONG -> {
+                usb.addWaiting(listOf(f.absolutePath))
                 songBatch++
                 songJob?.cancel()
                 songJob = app.scope.launch {
                     delay(2500)
                     val n = songBatch; songBatch = 0
-                    app.local.rescan()
-                    app.say("飛鴿傳書：收到 $n 首歌，已加入內部音樂")
+                    val r = usb.sweep()
+                    if (r.moved.isNotEmpty()) onMoved(r.moved) else app.local.rescan()
+                    app.say(
+                        "飛鴿傳書：收到 $n 首歌，" + when {
+                            app.prefs.usbMode.value.isBlank() -> "已加入內部音樂"
+                            r.waiting == 0 -> "已搬到 USB"
+                            !r.online -> "USB 沒插好，先放車機，插回來再搬"
+                            else -> usb.status.value.error.ifBlank { "先放在車機裡" }
+                        },
+                    )
                 }
             }
             Kind.PHOTO -> app.say("飛鴿傳書：收到照片 ${f.name}")
@@ -139,7 +178,7 @@ class PigeonHub(private val app: CarApp) {
     private fun save() {
         runCatching {
             val a = JSONArray()
-            _received.value.forEach { a.put(JSONObject().put("p", it.path).put("n", it.name).put("k", it.kind.name).put("f", it.from).put("t", it.time).put("l", it.apkLabel)) }
+            _received.value.forEach { a.put(JSONObject().put("p", it.path).put("n", it.name).put("k", it.kind.name).put("f", it.from).put("t", it.time).put("l", it.apkLabel).put("u", it.usb)) }
             file.writeText(a.toString())
         }
     }
@@ -149,8 +188,8 @@ class PigeonHub(private val app: CarApp) {
             val a = JSONArray(file.readText())
             _received.value = (0 until a.length()).map { i ->
                 val o = a.getJSONObject(i)
-                Received(o.getString("p"), o.getString("n"), Kind.valueOf(o.getString("k")), o.optString("f"), o.getLong("t"), o.optString("l"))
-            }.filter { File(it.path).exists() }
+                Received(o.getString("p"), o.getString("n"), Kind.valueOf(o.getString("k")), o.optString("f"), o.getLong("t"), o.optString("l"), o.optBoolean("u"))
+            }.filter { it.usb || File(it.path).exists() }
         }
     }
 }

@@ -21,7 +21,7 @@ data class Song(val uri: Uri, val title: String, val artist: String, val path: S
 object LocalLibrary {
     private val exts = setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "wma", "opus")
 
-    suspend fun scan(ctx: Context): List<Song> = withContext(Dispatchers.IO) {
+    suspend fun scan(ctx: Context, extra: String = ""): List<Song> = withContext(Dispatchers.IO) {
         val out = LinkedHashMap<String, Song>()
         val volumes = runCatching {
             if (Build.VERSION.SDK_INT >= 29) MediaStore.getExternalVolumeNames(ctx).toList() else listOf("external")
@@ -51,6 +51,7 @@ object LocalLibrary {
         roots += listOf(File("/mnt/usb_storage"), File("/mnt/media_rw"), File("/udisk"), File("/mnt/udisk"))
         roots += runCatching { Environment.getExternalStorageDirectory() }.getOrNull()?.let { listOf(File(it, "Music"), File(it, "Download")) } ?: emptyList()
         roots.distinct().filter { it.exists() && it.canRead() }.forEach { walk(it, 0, out) }
+        if (extra.isNotBlank()) File(extra).takeIf { it.isDirectory }?.let { walk(it, 0, out) }
         // 同一個資料夾的歌排在一起，播完一首接著播同資料夾的下一首
         out.values.sortedWith(compareBy({ it.folder.lowercase() }, { it.path.lowercase() }, { it.title }))
     }

@@ -70,7 +70,7 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
             }
             val id = item?.mediaId
             if (player.isPlaying && !id.isNullOrBlank()) record(id)
-            if (player.mediaItemCount > 0) prefs.localIndex = player.currentMediaItemIndex
+            if (player.mediaItemCount > 0) { prefs.localIndex = player.currentMediaItemIndex; if (!id.isNullOrBlank()) prefs.localId = id }
         }
     }
 
@@ -103,16 +103,20 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
     }
 
     fun rescan(then: (() -> Unit)? = null) {
-        if (_state.value.scanning) return
+        // 正在整理時又有新歌進來：這次整理完再整理一次
+        if (_state.value.scanning) { again = true; if (then != null) afterAgain += then; return }
         _state.update { it.copy(scanning = true) }
         scope.launch {
-            songs = runCatching { LocalLibrary.scan(ctx) }.getOrDefault(emptyList())
+            songs = runCatching { LocalLibrary.scan(ctx, prefs.usbPath.value) }.getOrDefault(emptyList())
             _library.value = songs
             loaded = false
             _state.update { it.copy(scanning = false, scanned = true, count = songs.size) }
             then?.invoke()
+            if (again) { again = false; val l = afterAgain.toList(); afterAgain.clear(); rescan { l.forEach { it() } } }
         }
     }
+    private var again = false
+    private val afterAgain = ArrayList<() -> Unit>()
 
     private fun load(c: MediaController) {
         if (loaded) return
@@ -120,8 +124,13 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
             MediaItem.Builder().setUri(s.uri).setMediaId(s.id)
                 .setMediaMetadata(MediaMetadata.Builder().setTitle(s.title).setArtist(s.artist).build()).build()
         }
-        val idx = prefs.localIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
-        c.setMediaItems(items, idx, prefs.localPos)
+        // 用「哪一首」找位置；那首被搬到 USB 就用檔名找；真的不在了才用第幾首
+        val last = prefs.localId
+        var idx = songs.indexOfFirst { it.id == last }
+        if (idx < 0 && last.isNotBlank()) idx = songs.indexOfFirst { it.path.substringAfterLast('/') == last.substringAfterLast('/') }
+        val pos = if (idx >= 0 || last.isBlank()) prefs.localPos else 0L
+        if (idx < 0) idx = prefs.localIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
+        c.setMediaItems(items, idx, pos)
         c.shuffleModeEnabled = prefs.localShuffle
         c.prepare()
         loaded = true

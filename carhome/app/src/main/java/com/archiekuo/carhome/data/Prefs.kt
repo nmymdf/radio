@@ -60,6 +60,13 @@ class Prefs(ctx: Context) {
     val ytPhoto = StrPref("ytPhoto", "lake")
     /** 飛鴿傳書：同步開著（車機桌面一開就同步） */
     val pigeonOn = BoolPref("pigeonOn", true)
+    /** 收到的歌曲放到 USB：空白＝沒開、direct＝直接寫、tree＝系統授權 */
+    val usbMode = StrPref("usbMode", "")
+    val usbLabel = StrPref("usbLabel", "")
+    val usbPath = StrPref("usbPath", "")
+    val usbTree = StrPref("usbTree", "")
+    val usbDoc = StrPref("usbDoc", "")
+    val usbWant = StrPref("usbWant", "")
     /** YouTube 小窗開法：0＝每按一次換下一種（找方法用），1～3＝固定用第幾種 */
     val ytWinMethod = IntPref("ytWinMethod", 0)
     /** 輪流試的時候，下一次要用第幾種（1～3） */
@@ -70,6 +77,10 @@ class Prefs(ctx: Context) {
     private val tileFlows = List(8) { i -> StrPref("tile$i", "") }
     fun tile(i: Int) = tileFlows[i]
 
+    /** 上次聽的是哪一首（新歌加進來順序會變，不能只記第幾首） */
+    var localId: String
+        get() = p.getString("localId", "") ?: ""
+        set(v) { p.edit().putString("localId", v).apply() }
     var localIndex: Int
         get() = p.getInt("localIndex", 0)
         set(v) { p.edit().putInt("localIndex", v).apply() }

@@ -107,6 +107,7 @@ data class SettingsModel(
     val notifyOk: Boolean = false,
     val shieldButtons: String = "",
     val amapLog: String = "",
+    val usbText: String = "",
 )
 
 @Composable
@@ -119,6 +120,7 @@ fun SettingsPanel(
     onYtWin: () -> Unit = {},
     onNotify: () -> Unit = {},
     onAmapLog: () -> Unit = {},
+    onUsb: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     PanelFrame("車機桌面設定", onBack) {
@@ -132,6 +134,9 @@ fun SettingsPanel(
             Group("收音機") {
                 SwitchRow("沒網路時自動切 FM", "網路收音機斷網超過 10 秒，改開原廠 FM；網路恢復再切回來", m.autoFm, onAutoFm)
                 ActionRow("FM 收音機 App", m.fmLabel, onPickFm)
+            }
+            Group("飛鴿傳書") {
+                ActionRow("收到的歌曲放到 USB", m.usbText, onUsb)
             }
             Group("畫面") {
                 SwitchRow("全黑桌面", "關閉＝午夜藍加金色；打開＝全黑背景，晚上開車更不刺眼", m.black, onBlack)
