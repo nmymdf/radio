@@ -59,6 +59,10 @@ adb shell getprop ro.build.version.release > $OUT/android.txt
 adb shell cmd package set-home-activity com.archiekuo.carhome/.MainActivity || true
 adb root; sleep 4; adb wait-for-device
 # ---- 虛擬 USB ----
+if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" -lt 28 ]; then
+  # 舊版 Android：讓 App 看得到這支 USB（車機本來就看得到）
+  adb shell sm set-force-adoptable true; sleep 12
+fi
 if ! adb shell sm list-volumes public | grep -q mounted; then
   adb shell sm set-virtual-disk true; sleep 5
   DISK=$(adb shell sm list-disks | tr -d '\r' | head -1); echo "disk=$DISK"
@@ -75,6 +79,7 @@ mk old/同名歌.mp3 700 40
 adb shell mkdir -p /mnt/media_rw/$UUID/我的音樂
 adb push old /data/local/tmp/; adb shell "cp /data/local/tmp/old/*.mp3 /mnt/media_rw/$UUID/我的音樂/; ls /mnt/media_rw/$UUID/我的音樂"
 adb shell am force-stop com.archiekuo.carhome
+{ adb shell dumpsys mount | grep -A4 'VolumeInfo{public'; adb shell ls -la /storage /storage/$UUID; } >> $OUT/volumes.txt 2>&1
 state() { set +x; { echo "== $1"; echo "-- USB"; adb shell "ls -la /mnt/media_rw/$UUID/我的音樂"; echo "-- 車機同步區"; adb shell "find /data/media/0/同步區 -type f"; echo "-- 傳過"; grep -c get $OUT/peer-log.txt; } >> $OUT/state.txt 2>&1; set -x; }
 home; sleep 25
 tapText "設定"; sleep 3
@@ -131,4 +136,3 @@ adb pull /mnt/media_rw/$UUID/我的音樂 usbback >/dev/null
 adb logcat -d -s CarHomeUSB:* > $OUT/usb-log.txt
 adb logcat -d -b crash > $OUT/crash-log.txt || true
 pkill -f pigeon_peer.py || true
-# rerun 2
