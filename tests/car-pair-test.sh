@@ -103,3 +103,4 @@ kill $P
 adb logcat -d | grep "PhoneSync\|AndroidRuntime" | tail -80 > $OUT/app-log.txt
 adb logcat -d -b crash > $OUT/crash-log.txt
 true
+# v2.1 定稿
