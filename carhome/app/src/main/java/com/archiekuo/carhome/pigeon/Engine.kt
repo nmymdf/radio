@@ -1054,8 +1054,9 @@ object Engine {
         Net.open(ip, request("ping"), connectMs = 2500, readMs = 4000).use { c ->
             (if (c.header.optBoolean("ok")) Ping.OK else Ping.NOT_PAIRED) to c.header.optString("name")
         }
-    } catch (_: java.net.ConnectException) {
-        Ping.REFUSED to ""
+    } catch (e: java.net.ConnectException) {
+        // 位址有人、但沒有開飛鴿傳書 → 會明確拒絕；其他（連不到）算沒回應
+        (if (e.toString().contains("REFUSED", true) || e.cause.toString().contains("REFUSED", true)) Ping.REFUSED else Ping.SILENT) to ""
     } catch (_: Exception) {
         Ping.SILENT to ""
     }
