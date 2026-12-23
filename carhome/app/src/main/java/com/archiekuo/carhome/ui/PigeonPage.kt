@@ -59,7 +59,7 @@ fun PigeonPage(
                 Text("連線的裝置", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = C.Gold)
                 if (s.peers.isEmpty()) {
                     Text("還沒有配對的裝置。\n按下面「配對新裝置」，用手機上的飛鴿傳書掃 QR Code。", fontSize = 22.sp, color = C.Sub, lineHeight = 32.sp, modifier = Modifier.padding(top = 14.dp))
-                } else LazyColumn(Modifier.weight(1f, fill = false)) {
+                } else LazyColumn(Modifier.weight(1f)) {
                     items(s.peers, key = { it.id }) { p ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(if (p.name.contains("PC", true) || p.name.contains("電腦") || p.name.contains("DESKTOP", true)) Icons.Rounded.Computer else Icons.Rounded.Smartphone, null, tint = C.Gold, modifier = Modifier.size(44.dp))
@@ -72,7 +72,7 @@ fun PigeonPage(
                         HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
                     }
                 }
-                Spacer(Modifier.weight(1f))
+                if (s.peers.isEmpty()) Spacer(Modifier.weight(1f))
                 if (!storageOk) {
                     BigBtn("允許存取檔案", Icons.Rounded.FolderOpen, gold = true, height = 96, onClick = onPermission)
                 } else if (s.syncOn) {
@@ -109,7 +109,7 @@ fun PigeonPage(
                                 s.phase == Phase.SCANNING -> "正在檢查同步區…"
                                 online == 0 || s.netNote.isNotBlank() -> s.netNote.ifBlank { "正在找手機…" }
                                 s.resuming -> "上次沒傳完，正在接著傳…"
-                                else -> "都同步好了" + (if (s.lastSync > 0) " ・ 上次 " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.TAIWAN).format(java.util.Date(s.lastSync)) else "")
+                                else -> "已連線，按「立即同步」就開始傳" + (if (s.lastSync > 0) " ・ 上次 " + java.text.SimpleDateFormat("HH:mm", java.util.Locale.TAIWAN).format(java.util.Date(s.lastSync)) else "")
                             },
                             fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White,
                         )
@@ -118,7 +118,7 @@ fun PigeonPage(
                     if (usb.on) Text("收到的歌放到：${usb.label} ・ ${usbText(usb)}", fontSize = 21.sp, color = if (usb.online && usb.error.isBlank()) C.GreenText else C.Gold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp).clickable(onClick = onUsb))
                     if (s.resuming && online == 0) Text("上次沒傳完，連上後會自動接著傳", fontSize = 21.sp, color = C.Gold, modifier = Modifier.padding(top = 6.dp))
-                    s.message?.let { Text(it, fontSize = 21.sp, color = C.GreenText, modifier = Modifier.padding(top = 6.dp)) }
+                    s.message?.let { Text(it, fontSize = 21.sp, color = if (it.startsWith("這次沒有")) C.Gold else C.GreenText, modifier = Modifier.padding(top = 6.dp)) }
                 }
                 Column(Modifier.fillMaxWidth().weight(1f).card(RoundedCornerShape(24.dp)).padding(horizontal = 26.dp, vertical = 16.dp)) {
                     Text("收到的檔案（自動分類）", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = C.Gold)
