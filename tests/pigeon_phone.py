@@ -2,10 +2,10 @@
 # 用法：pigeon_phone.py 檔案資料夾 紀錄檔 配對碼 模式(join=手機已有別的裝置, adopt=手機第一次配對)
 import hashlib, hmac, json, os, socket, sys, threading, time
 ROOT, LOG, CODE, MODE = sys.argv[1:5]
-CAR = '127.0.0.1'; CAR_TCP = 46455; CAR_UDP = 46454   # 由模擬器轉送到車機的 45455 / 45454
+CAR = '127.0.0.1'; CAR_TCP = 46455; CAR_UDP = 46454   # adb forward 到車機的 45455；廣播故意送不到
 ME, NAME = 'phonetest0000001', 'S23 測試'
 p = CODE.strip().split('|'); carkey, carid = p[1], p[2]
-key = 'PHONEKEY' + 'x' * 24 if MODE == 'join' else carkey
+key = carkey if MODE == 'adopt' else 'PHONEKEY' + 'x' * 24
 L = open(LOG, 'a')
 def log(*a): L.write(time.strftime('%X ') + ' '.join(map(str, a)) + '\n'); L.flush()
 def mac(k, m): return hmac.new(k.encode(), m.encode(), hashlib.sha256).hexdigest()[:32]
@@ -36,8 +36,15 @@ def serve(c, a):
             c.sendall((json.dumps({"ok": True, "len": len(b)}) + '\n').encode() + b)
         elif r['op'] == 'get':
             f = files[r['p']]; d = open(os.path.join(ROOT, r['p']), 'rb').read()[int(r.get('off', 0)):]
-            c.sendall((json.dumps({"ok": True, "hash": f['h'], "len": len(d)}) + '\n').encode() + d)
-        else: c.sendall(b'{"ok":true}\n')
+            log('  從', r.get('off'), '開始傳，共', f['s'])
+            c.sendall((json.dumps({"ok": True, "hash": f['h'], "len": len(d)}) + '\n').encode())
+            cut = os.path.exists('cut.flag') and len(d) > 5_000_000
+            for i in range(0, len(d), 262144):
+                if cut and i > len(d) * 0.4:
+                    log('  *** 傳到一半，手機突然斷線 ***'); os.remove('cut.flag'); os._exit(0)
+                c.sendall(d[i:i + 262144])
+                if len(d) > 5_000_000: time.sleep(0.12)
+        else: c.sendall((json.dumps({"ok": True, "name": NAME}, ensure_ascii=False) + '\n').encode())
     except Exception as e: log('serve err', repr(e))
     finally: c.close()
 def tcp():

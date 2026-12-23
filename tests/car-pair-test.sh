@@ -61,33 +61,45 @@ adb shell getprop ro.build.version.release > $OUT/android.txt
 adb shell cmd package set-home-activity com.archiekuo.carhome/.MainActivity || true
 adb root; sleep 4; adb wait-for-device
 mk() { ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=$2:duration=$3" -c:a libmp3lame -b:a 96k "$1"; }
-# ---- 真實流程：車機連 Wi-Fi、開桌面、開飛鴿傳書、掃碼 ----
-adb shell svc wifi enable; sleep 6
-adb emu redir add udp:46454:45454; adb emu redir add tcp:46455:45455; adb emu redir list
-adb shell ip addr | grep "inet " > $OUT/net.txt; adb shell ip route >> $OUT/net.txt; adb shell dumpsys connectivity | grep "NetworkAgentInfo" >> $OUT/net.txt
-adb logcat -c; home; sleep 12
-mkdir -p peer; mk peer/配對後的歌.mp3 440 45
+# ---- 車機連「熱點」：熱點主機（閘道）＝假手機；廣播收不到 ----
+adb shell svc wifi enable; sleep 8
+GW=$(adb shell dumpsys wifi | grep -o "gateway [0-9.]*" | head -1 | awk '{print $2}'); GW2=$(adb shell ip route show table all | grep "default via [0-9.]* dev wlan0" | head -1 | awk '{print $3}'); echo "gw=$GW / $GW2"
+for g in $GW $GW2; do adb shell iptables -t nat -I OUTPUT -d $g -p tcp --dport 45455 -j DNAT --to-destination 10.0.2.2:45455; done
+adb forward tcp:46455 tcp:45455
+adb shell ip route show table all | grep default > $OUT/net.txt; adb shell iptables -t nat -L OUTPUT -n >> $OUT/net.txt
+adb logcat -c
+mkdir -p peer; mk peer/第一首.mp3 440 45; head -c 24000000 /dev/urandom > peer/大檔案.mp4
 code() { adb shell cat /data/data/com.archiekuo.carhome/shared_prefs/sync.xml > /tmp/s.xml; python3 - <<'PY'
 import re
 x = open('/tmp/s.xml', encoding='utf-8').read()
 g = lambda n: re.search(r'<string name="%s">([^<]*)' % n, x).group(1)
-print(f'ARCHIESYNC2|{g("key")}|{g("id")}|0|10.0.2.15|車機')
+print(f'ARCHIESYNC2|{g("key")}|{g("id")}|0|192.168.232.2|車機')
 PY
 }
-run() { # $1=模式 $2=檔名
-  adb shell am force-stop com.archiekuo.carhome; adb shell "run-as com.archiekuo.carhome true; rm -f /data/data/com.archiekuo.carhome/files/peers.json"
-  home; sleep 10; tapText "飛鴿傳書"; sleep 2; tapText "配對新裝置"; shot $2-1-掃碼畫面 2; back; sleep 1
-  tapText "飛鴿傳書"; shot $2-2-配對前 2
-  C=$(code); echo "== $1 $C" >> $OUT/phone-log.txt
-  python3 tests/pigeon_phone.py peer $OUT/phone-log.txt "$C" $1 >/dev/null 2>&1 & P=$!
-  sleep 14; shot $2-3-配對後 0
-  tapText "立即同步"; sleep 14; shot $2-4-按立即同步後 0
-  adb shell "find /sdcard/同步區 -type f" >> $OUT/phone-log.txt
-  kill $P; sleep 30; shot $2-5-手機關掉App後 0
-}
-run join A-手機已配對過電腦
-adb shell "rm -f /sdcard/同步區/*.mp3"; mv peer/配對後的歌.mp3 peer/第二首.mp3
-run adopt B-手機第一次配對
-adb logcat -d | grep -i "PhoneSync\|CarHome\|beacon\|serve\|AndroidRuntime" | tail -120 > $OUT/app-log.txt
+LOG=$OUT/phone-log.txt
+phone() { python3 tests/pigeon_phone.py peer $LOG "$C" $1 >>$OUT/phone-err.txt 2>&1 & P=$!; }
+files() { { echo "== $1"; adb shell "find /sdcard/同步區 -type f | while read f; do ls -l \"\$f\"; done"; } >> $OUT/state.txt; }
+home; sleep 12; tapText "飛鴿傳書"; sleep 9; shot 01-手機沒開App 0
+back; sleep 1; C=$(code)
+touch cut.flag; phone join; sleep 9; tapText "飛鴿傳書"; shot 02-掃碼後已連線 3
+tapText "立即同步"; shot 03-傳檔中 3
+sleep 28; shot 04-傳到一半斷線 0; files "斷線時"
+tapText "立即同步"; shot 05-斷線時按立即同步 12
+echo "== 車子熄火再發動（關掉重開），手機回來，不按任何按鈕" >> $LOG
+adb shell am force-stop com.archiekuo.carhome; home; sleep 8; tapText "飛鴿傳書"; sleep 2
+phone resume; sleep 9; shot 06-自動接著傳 0; sleep 25; shot 07-傳完 0; files "接著傳之後"
+adb pull /sdcard/同步區 pulled >/dev/null; { echo "== 內容核對"; sha256sum peer/* pulled/大檔案.mp4 pulled/第一首.mp3; } >> $OUT/state.txt
+echo "== 手機上按立即同步（通知車機來拿）" >> $LOG
+kill $P; sleep 1; mk peer/手機按同步.mp3 520 45; phone resume; sleep 12; touch notify.flag; sleep 14; files "手機按同步後"; shot 08-手機按同步 0
+echo "== 手機關掉30秒" >> $LOG
+kill $P; sleep 32; shot 09-手機關掉App 0
+adb shell svc wifi disable; sleep 14; shot 10-車機沒連熱點 0
+adb shell svc wifi enable; sleep 12
+for g in $GW $GW2; do adb shell iptables -t nat -C OUTPUT -d $g -p tcp --dport 45455 -j DNAT --to-destination 10.0.2.2:45455 || adb shell iptables -t nat -I OUTPUT -d $g -p tcp --dport 45455 -j DNAT --to-destination 10.0.2.2:45455; done
+echo "== 手機第一次配對（車機名單是空的，手機沒有通知車機）" >> $LOG
+adb shell am force-stop com.archiekuo.carhome; adb shell rm -f /data/data/com.archiekuo.carhome/files/peers.json; mk peer/第一次配對.mp3 600 45
+C=$(code); home; sleep 8; phone adopt; sleep 9; tapText "飛鴿傳書"; shot 11-第一次配對 3; tapText "立即同步"; sleep 9; shot 12-第一次配對-同步後 0; files "第一次配對後"
+kill $P
+adb logcat -d | grep "PhoneSync\|AndroidRuntime" | tail -80 > $OUT/app-log.txt
 adb logcat -d -b crash > $OUT/crash-log.txt
 true
