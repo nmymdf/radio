@@ -141,6 +141,7 @@ object Engine {
         index = store.loadIndex()
         tombs = store.loadTombs()
         trash = store.loadTrash()
+        store.resume.forEach { resume[it] = Retry() }
         store.loadPeers().forEach { (id, p) -> if (id !in store.blocked) peers[id] = p }
         val wm = app.getSystemService(Context.WIFI_SERVICE) as WifiManager
         @Suppress("DEPRECATION")
@@ -176,6 +177,7 @@ object Engine {
         jobs += scope.launch { serverLoop() }
         jobs += scope.launch { udpListenLoop() }
         jobs += scope.launch { beaconLoop() }
+        jobs += scope.launch { probeLoop() }
         jobs += scope.launch(worker) { workLoop() }
         jobs += scope.launch {
             while (isActive) {
@@ -446,6 +448,24 @@ object Engine {
 
     // ================= 主要工作迴圈 =================
 
+    // ---- 斷線後接著傳 ----
+    private class Retry(val fails: Int = 0, val nextAt: Long = 0)
+    private val resume = ConcurrentHashMap<String, Retry>()
+    /** 這一輪拿到多少位元組、是不是連線斷掉、是不是有檔案沒拿到 */
+    @Volatile private var gotBytes = 0L
+    @Volatile private var linkBroken = false
+    @Volatile private var pullMissed = false
+    @Volatile private var problem = ""
+
+    private fun noteResult(id: String) {
+        if (!pullMissed) resume.remove(id)
+        else {
+            val f = if (gotBytes > 0) 0 else (resume[id]?.fails ?: 0) + 1
+            resume[id] = Retry(f, System.currentTimeMillis() + minOf(60_000L, 3000L shl minOf(f, 5)))
+        }
+        store.resume = resume.keys.toSet()
+    }
+
     private suspend fun workLoop() {
         while (running) {
             withTimeoutOrNull(SCAN_MS) { wake.receive() }
@@ -467,18 +487,21 @@ object Engine {
 
                 val noneSelected = isManual && peers.isNotEmpty() && peers.keys.all { it in excluded }
                 var online = peers.values.filter { it.online && it.ip != null && it.id !in excluded }
-                if (isManual && online.isEmpty() && !noneSelected) {
-                    // 剛打開 App 時可能還沒找到對方，多等幾秒
-                    for (k in 0 until 8) {
+                if (isManual && !noneSelected) {
+                    // 不只等廣播：直接連過去問一次；剛打開時多試幾次
+                    for (k in 0 until 4) {
                         beaconNow.trySend(Unit)
-                        delay(1000)
+                        probe()
                         online = peers.values.filter { it.online && it.ip != null && it.id !in excluded }
                         if (online.isNotEmpty() || !running) break
+                        delay(1000)
                     }
                 }
                 val targets = LinkedHashSet<String>()
                 targets += pullQueue.toList().also { pullQueue.removeAll(it.toSet()) }
                 if (isManual) targets += online.map { it.id }
+                val nowMs = System.currentTimeMillis()
+                targets += resume.filter { (id, r) -> nowMs >= r.nextAt && peers[id]?.online == true }.keys
 
                 val changedFrom = mutableSetOf<String>()
                 var allOk = true
@@ -486,7 +509,10 @@ object Engine {
                     if (paused || !running) break
                     val p = peers[id] ?: continue
                     if (p.ip == null) continue
-                    when (pullFrom(p)) {
+                    gotBytes = 0; linkBroken = false; pullMissed = false; problem = ""
+                    val res = pullFrom(p)
+                    noteResult(id)
+                    when (res) {
                         PullResult.CHANGED -> changedFrom += id
                         PullResult.FAILED -> allOk = false
                         PullResult.SAME -> {}
@@ -503,7 +529,7 @@ object Engine {
                 if (noneSelected) {
                     showMessage("請至少勾選一台要同步的裝置")
                 } else if (isManual && online.isEmpty()) {
-                    showMessage("找不到其他裝置。請在另一邊也打開「飛鴿傳書」，並連同一個 Wi-Fi 或熱點。")
+                    showMessage("這次沒有同步：" + netNote.ifBlank { "找不到手機" })
                 }
                 if (localChanged) Log.i(TAG, "local changed")
                 if (targets.isNotEmpty() && allOk) store.lastSync = System.currentTimeMillis()
@@ -552,11 +578,12 @@ object Engine {
         val ip = peer.ip ?: return PullResult.FAILED
         val listing = try {
             Net.open(ip, request("list")).use { c ->
-                if (!c.header.optBoolean("ok")) return PullResult.FAILED
+                if (!c.header.optBoolean("ok")) { pullMissed = true; return PullResult.FAILED }
                 JSONObject(String(Net.readBody(c.ins, c.header.getInt("len")), Charsets.UTF_8))
             }
         } catch (e: Exception) {
             Log.w(TAG, "list ${peer.name}", e)
+            pullMissed = true
             return PullResult.FAILED
         }
         val name = listing.optString("name", peer.name)
@@ -591,12 +618,13 @@ object Engine {
         var failed = false
         for (e in need) {
             i++
-            if (paused || !running) break
+            if (paused || !running) { pullMissed = true; break }
             when (download(peer.copy(name = name), ip, e, i, need.size)) {
                 true -> changed = true
-                false -> failed = true
+                false -> { failed = true; pullMissed = true }
                 null -> {}
             }
+            if (linkBroken) break // 連線斷了：剩下的等連回來再接著傳
         }
         transfer = null
         refreshUi()
@@ -630,13 +658,18 @@ object Engine {
         if (off > e.size) {
             part.delete(); off = 0
         }
+        if (root.usableSpace < e.size - off + 30_000_000L) {
+            problem = "車機空間不足，放不下 ${e.path.substringAfterLast('/')}（${SyncFiles.fmtSize(e.size)}）"
+            Log.w(TAG, problem)
+            return false
+        }
         val started = System.currentTimeMillis()
         transfer = Transfer(Dir.RECV, peer.name, e.path.substringAfterLast('/'), off, e.size, idx, count, started, off)
         refreshUi()
         holdLocks(true)
         try {
             if (off < e.size) {
-                Net.open(ip, request("get", e.path, off).put("i", idx).put("n", count), readMs = 30000).use { c ->
+                Net.open(ip, request("get", e.path, off).put("i", idx).put("n", count), readMs = 15000).use { c ->
                     val h = c.header
                     if (!h.optBoolean("ok") || h.optString("hash") != e.hash) {
                         Log.i(TAG, "get refused ${e.path}: ${h.optString("err")}")
@@ -657,10 +690,12 @@ object Engine {
                             out.write(buf, 0, n)
                             remaining -= n
                             done += n
+                            gotBytes += n
                             val now = System.currentTimeMillis()
                             if (now - lastUi > 300) {
                                 lastUi = now
                                 transfer = transfer?.copy(done = done)
+                                touch(peer.id) // 資料正在進來，當然是連著的
                                 refreshUi()
                             }
                         }
@@ -685,7 +720,8 @@ object Engine {
             runCatching { onReceived?.invoke(target, peer.name) }
             return true
         } catch (ex: Exception) {
-            Log.w(TAG, "download ${e.path}", ex)
+            Log.w(TAG, "download ${e.path} at ${part.length()}", ex)
+            linkBroken = ex is IOException
             return false
         } finally {
             holdLocks(false)
@@ -855,7 +891,15 @@ object Engine {
 
     // ================= 找手機：區網廣播 =================
 
+    private fun touch(id: String) {
+        peers[id]?.let { peers[id] = it.copy(lastSeen = System.currentTimeMillis()) }
+    }
+
+    /** 只從熱點位址問到、還不知道編號的手機，先用這個開頭；知道真正編號後就換掉 */
+    private const val GW = "gw-"
+
     private fun seePeer(id: String, name: String, ip: String?): Boolean {
+        if (!id.startsWith(GW)) peers.remove(GW + name)?.let { store.savePeers(peers) }
         val old = peers[id]
         val wasOnline = old?.online == true
         val p = (old ?: Peer(id, name)).copy(name = name, ip = ip ?: old?.ip, lastSeen = System.currentTimeMillis())
@@ -943,6 +987,77 @@ object Engine {
                 Log.i(TAG, "rekey $name: $e")
             }
         }
+    }
+
+    // ================= 找手機：直接連過去問（熱點常會漏掉廣播） =================
+
+    /** 找不到手機的原因，顯示在畫面上 */
+    @Volatile private var netNote = ""
+
+    private enum class Ping { OK, NOT_PAIRED, REFUSED, SILENT }
+
+    private suspend fun probeLoop() {
+        while (running) {
+            if (!paused) runCatching { probe() }.onFailure { Log.i(TAG, "probe: $it") }
+            val now = System.currentTimeMillis()
+            if (resume.any { (id, r) -> now >= r.nextAt && peers[id]?.online == true }) wake.trySend(Unit)
+            delay(5000)
+        }
+    }
+
+    /** 車機連著的 Wi-Fi 的閘道；連手機熱點時，閘道就是手機 */
+    private fun gateways(): Set<String> {
+        val out = LinkedHashSet<String>()
+        runCatching {
+            val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            for (n in cm.allNetworks) {
+                val c = cm.getNetworkCapabilities(n) ?: continue
+                if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) continue
+                cm.getLinkProperties(n)?.routes?.filter { it.isDefaultRoute }?.forEach { r ->
+                    (r.gateway as? Inet4Address)?.hostAddress?.takeIf { it != "0.0.0.0" }?.let { out += it }
+                }
+            }
+        }
+        runCatching {
+            @Suppress("DEPRECATION")
+            val g = (app.getSystemService(Context.WIFI_SERVICE) as WifiManager).dhcpInfo?.gateway ?: 0
+            if (g != 0) out += "${g and 0xff}.${g shr 8 and 0xff}.${g shr 16 and 0xff}.${g shr 24 and 0xff}"
+        }
+        return out
+    }
+
+    private suspend fun probe() {
+        val gws = gateways()
+        val mine = localIps().toSet() + "127.0.0.1"
+        val ips = (peers.values.mapNotNull { it.ip } + gws).toSet() - mine
+        val found = ConcurrentHashMap<String, Pair<Ping, String>>()
+        ips.map { ip -> scope.launch { found[ip] = ping(ip) } }.forEach { it.join() }
+        val known = peers.values.filter { !it.id.startsWith(GW) }
+        for ((ip, r) in found) {
+            if (r.first != Ping.OK) continue
+            val p = known.firstOrNull { it.name == r.second } ?: known.singleOrNull()
+            if (p != null) seePeer(p.id, r.second.ifBlank { p.name }, ip)
+            else if (known.isEmpty() && r.second.isNotBlank()) seePeer(GW + r.second, r.second, ip)
+        }
+        val gwResult = gws.mapNotNull { found[it]?.first }
+        netNote = when {
+            peers.values.any { it.online } -> ""
+            gws.isEmpty() -> "車機沒有連到手機熱點，請先連上 Wi-Fi"
+            Ping.NOT_PAIRED in gwResult -> "配對資料對不上，請按「配對新裝置」再掃一次"
+            Ping.REFUSED in gwResult -> "熱點連上了，但手機的飛鴿傳書沒有打開"
+            else -> "手機沒有回應，請打開手機的飛鴿傳書，螢幕不要關"
+        }
+        refreshUi()
+    }
+
+    private fun ping(ip: String): Pair<Ping, String> = try {
+        Net.open(ip, request("ping"), connectMs = 2500, readMs = 4000).use { c ->
+            (if (c.header.optBoolean("ok")) Ping.OK else Ping.NOT_PAIRED) to c.header.optString("name")
+        }
+    } catch (_: java.net.ConnectException) {
+        Ping.REFUSED to ""
+    } catch (_: Exception) {
+        Ping.SILENT to ""
     }
 
     private suspend fun beaconLoop() {
@@ -1183,6 +1298,8 @@ object Engine {
             trash = trash.sortedByDescending { it.deletedAt },
             excluded = excluded.toSet(),
             picking = picking,
+            netNote = problem.ifBlank { netNote },
+            resuming = resume.isNotEmpty(),
         )
     }
 }

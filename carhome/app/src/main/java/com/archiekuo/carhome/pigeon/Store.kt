@@ -63,6 +63,11 @@ class Store(private val ctx: Context) {
         get() = sp.getStringSet("blocked", emptySet()) ?: emptySet()
         set(v) = sp.edit().putStringSet("blocked", v).apply()
 
+    /** 傳到一半斷掉的裝置：連回來（或車子重新發動）後自動接著傳 */
+    var resume: Set<String>
+        get() = (sp.getString("resume", "") ?: "").split(',').filter { it.isNotEmpty() }.toSet()
+        set(v) = sp.edit().putString("resume", v.joinToString(",")).apply()
+
     // ---------- 檔案清單 / 刪除紀錄 / 已配對手機 / 回收區 ----------
 
     fun loadIndex(): Map<String, FileEntry> =

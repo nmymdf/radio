@@ -113,6 +113,10 @@ data class UiState(
     val excluded: Set<String> = emptySet(),
     /** 正在挑選這次的對象（false = 全部） */
     val picking: Boolean = false,
+    /** 找不到手機時的原因（車機版） */
+    val netNote: String = "",
+    /** 上次沒傳完，連上後會自動接著傳 */
+    val resuming: Boolean = false,
 )
 
 fun List<FileEntry>.toJsonArray() = JSONArray().also { a -> forEach { a.put(it.toJson()) } }
