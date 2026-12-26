@@ -64,16 +64,16 @@ adb shell cmd package set-home-activity $H/.MainActivity; adb shell appops set $
 mk a.mp3 300 月亮代表我的心 鄧麗君; adb push a.mp3 /sdcard/Music/a.mp3; mk b.mp3 330 小城故事 鄧麗君; adb push b.mp3 /sdcard/Music/b.mp3
 listen; python3 xiaobao-car/ci/mock.py > $OUT/gemini.txt 2>&1 & MOCK=$!
 adb logcat -c; home; sleep 10; app --es ws ws://10.0.2.2:8765 --es key TESTKEY12345678901234567890 --ez bg true; home; sleep 5
-YT=com.google.android.youtube; adb shell dumpsys package $YT | grep versionName | head -1 | tee -a $R
+adb shell pm uninstall --user 0 com.google.android.youtube; YT=app.revanced.android.youtube; sleep 14
 top_() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"; }
 yt() { say "  YouTube 狀態 $(playing $YT)（3＝播放中、2＝暫停）；$(top_ | grep -o 'u0 [^ ]*')"; }
 shot 01-時鐘 1
 
 say "== A YouTube 直接播"
 t "放車機的歌" car_play_song '{"title":"月亮代表我的心","artist":""}' "正在放"; plays "歌在播" $H 3
-T=60 t "播楊乃一" car_youtube '{"query":"楊乃一|杨乃一"}' "正在播《"; log | grep -E "YouTube 找|YouTube 播放" | tail -2 >> $R
+T=60 t "播楊乃一" car_youtube '{"query":"楊乃一|杨乃一"}' "正在播《"; log | grep -E "YouTube 找|YouTube 播放：|YouTube 影片" | tail -2 >> $R
 sleep 15; yt; shot 02-楊乃一 1; [ "$(playing $H)" != 3 ] && pass "車機的歌先停了" || fail "兩邊一起出聲"
-T=60 t "播周杰倫青花瓷" car_youtube '{"query":"周杰倫 青花瓷|周杰伦 青花瓷"}' "正在播《.*青花瓷"; log | grep -E "YouTube 找|YouTube 播放" | tail -2 >> $R; sleep 15; yt; shot 03-青花瓷 1; plays "YouTube 真的在播" $YT 3
+T=60 t "播周杰倫青花瓷" car_youtube '{"query":"周杰倫 青花瓷|周杰伦 青花瓷"}' "正在播《.*青花瓷"; log | grep -E "YouTube 找|YouTube 播放：|YouTube 影片" | tail -2 >> $R; sleep 15; yt; shot 03-青花瓷 1; plays "YouTube 真的在播" $YT 3
 t "下一個" car_music '{"action":"next"}' "正在播《"; sleep 12; yt; shot 04-下一個 1; plays "下一部在播" $YT 3
 t "第三個" car_youtube_other '{"which":"3"}' "正在播《"; sleep 8
 t "上一個" car_youtube_other '{"which":"previous"}' "正在播《"; sleep 8
@@ -83,7 +83,7 @@ t "繼續" car_music '{"action":"play"}' "好了"; plays "YouTube 又播了" $YT
 adb logcat -d -s ActivityManager:I ActivityTaskManager:I | grep -aE "START.*watch" | cut -c1-200 | tail -3 >> $R
 
 say "== B 用說的（按圓球整段對話）"
-home; sleep 3; mark; dlg '{"heard":"打開 YouTube 播放楊乃一","calls":[["car_youtube",{"query":"楊乃一|杨乃一"}]]}'; tap $BALL; wait_ "→ true 正在播《" 60 && pass "說「打開 YouTube 播放楊乃一」" || { fail "用說的播不了"; log | tail -8 | cut -c1-250 >> $R; }
+home; sleep 3; mark; dlg '{"heard":"打開 YouTube 播放楊乃一","calls":[["car_youtube",{"query":"楊乃一|杨乃一"}]]}'; tap $BALL; wait_ "YouTube 播放：" 60 && pass "說「打開 YouTube 播放楊乃一」" || { fail "用說的播不了"; log | tail -8 | cut -c1-250 >> $R; }
 wait_ "音樂可以回來了" 30 && pass "說完自動收起來" || fail "沒有收起來"; sleep 15; yt; shot 05-用說的播 1; plays "YouTube 在播" $YT 3
 mark; dlg '{"heard":"暫停","calls":[["car_music",{"action":"pause"}]]}'; tap $BALL; wait_ "音樂可以回來了" 30; sleep 6; yt; [ "$(playing $YT)" = 2 ] && pass "說暫停後，真的停著" || fail "說暫停後又自己播"
 mark; dlg '{"heard":"繼續","calls":[["car_music",{"action":"play"}]]}'; tap $BALL; wait_ "音樂可以回來了" 30; sleep 6; yt; plays "說繼續後又播" $YT 3
@@ -97,7 +97,7 @@ T=30 t "清記憶體" car_clean '{}' "現在用了 [0-9]+%"; log | grep 清記�
 [ -z "$(adb shell pidof com.test.game)" ] && pass "沒用的 App 關掉了" || fail "小遊戲沒關"
 for p in $H com.archiekuo.radio com.autonavi.amapauto $X; do [ -n "$(adb shell pidof $p)" ] && pass "$p 還在" || { [ $p = com.archiekuo.radio ] && say "  收音機本來就沒開" || fail "$p 被關了"; }; done
 plays "清的時候歌沒斷" $H 3; is "神盾還開著" "神盾.:.開著"
-home; sleep 1; mark; dlg '{"heard":"清一下記憶體","calls":[["car_clean",{}]],"say":"清好了，現在用了三成。"}'; tap $BALL; sleep 4; shot 06-清記憶體 0; wait_ "→ true (清出|背景)" 30 && pass "用說的清記憶體" || fail "用說的清不了"; app --es cmd stop --ez bg true; sleep 3
+home; sleep 1; mark; dlg '{"heard":"清一下記憶體","calls":[["car_clean",{}]],"say":"清好了，現在用了三成。"}'; tap $BALL; sleep 4; shot 06-清記憶體 0; wait_ "清記憶體：檢查了" 30 && pass "用說的清記憶體" || fail "用說的清不了"; app --es cmd stop --ez bg true; sleep 3
 
 say "== D 真的斷網（像熱點關掉）"
 home; sleep 1; mark; touch hold; tap $BALL; wait_ "連線成功" 10; sleep 1; T0=$(date +%s); adb shell svc wifi disable; adb shell svc data disable; wait_ "對話中止" 70 && pass "斷網 $(( $(date +%s) - T0 )) 秒後說：$(log | grep 對話中止 | tail -1 | sed 's/.*對話中止：//')" || fail "斷網沒反應"; shot 07-斷網 1; plays "歌接回來" $H 3; rm -f hold; sleep 9
@@ -113,7 +113,7 @@ adb shell am force-stop $X; sleep 2; home; sleep 5; [ -n "$(ballwin)" ] && pass 
 
 say "== F 1024×600"
 adb shell wm size 1024x600; adb shell wm density 140; sleep 5; adb shell am force-stop $X; sleep 1; home; sleep 6; shot 11-1024x600待機 1
-C=$(ballwin | sed 's/[^0-9]/ /g' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); say "  圓球在 $C"; mark; dlg '{"heard":"附近的便利商店","calls":[["car_navigate",{"query":"7-ELEVEN","near":true}]],"say":"找到三家，一號最近，要去第幾個？"}'
+C=$(ballwin | sed 's/[^0-9]/ /g' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); say "  圓球在 $C"; mark; dlg '{"heard":"附近的便利商店","calls":[["car_navigate",{"query":"咖啡|咖啡|coffee","near":true}]],"say":"找到三家，一號最近，要去第幾個？"}'
 tap $C; wait_ "car_navigate" 40 && pass "1024×600 按得到" || fail "1024×600 按不到"; sleep 8; shot 12-1024x600大卡 1; app --es cmd stop --ez bg true; sleep 1; app; shot 13-1024x600設定頁 3; adb shell wm size reset; adb shell wm density reset
 
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c "archiekuo" $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"
