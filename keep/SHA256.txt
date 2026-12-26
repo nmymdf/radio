@@ -1,0 +1,2 @@
+42886799a7d4f037014f97708726db0267f6d79030384c246f03a11989efed61  /home/claude/out/carhome-v2.1.apk
+384ddf45adedd5a6e6d2b352bb3bc3f9c3b3f0272aceadef94ba6d862f0afc91  keep/carhome-v2.1.zip
