@@ -89,6 +89,8 @@ mark; dlg '{"heard":"暫停","calls":[["car_music",{"action":"pause"}]]}'; tap $
 mark; dlg '{"heard":"繼續","calls":[["car_music",{"action":"play"}]]}'; tap $BALL; wait_ "音樂可以回來了" 30; sleep 6; yt; plays "說繼續後又播" $YT 3
 mark; dlg '{"heard":"放月亮代表我的心","calls":[["car_play_song",{"title":"月亮代表我的心","artist":""}]]}'; tap $BALL; wait_ "音樂可以回來了" 30; plays "改放車機的歌" $H 3; sleep 4; yt; [ "$(playing $YT)" != 3 ] && pass "YouTube 讓開了" || fail "YouTube 還在出聲"
 t "下一首是車機的歌" car_music '{"action":"next"}' "好了"; is "換成小城故事" "小城故事"
+T=60 t "再放 YouTube" car_youtube '{"query":"周杰倫 稻香"}' "正在播《"; sleep 3; plays "YouTube 在播" $YT 3; home; sleep 3; adb shell input tap 620 396; plays "回桌面，用手按播放" $H 3; adb shell am start -n com.autonavi.amapauto/stub.app.Main >/dev/null; sleep 2
+mark; dlg '{"heard":"下一首","calls":[["car_music",{"action":"next"}]]}'; tap $BALL; wait_ "做好了" 30; sleep 3; plays "這時說下一首，是車機的歌" $H 3; [ "$(playing $YT)" != 3 ] && pass "沒有跑去 YouTube" || fail "跑去 YouTube 了"; home; sleep 2
 
 say "== C 清記憶體"
 adb shell am start -n com.test.game/stub.app.Main >/dev/null; sleep 2; adb shell am start -n com.autonavi.amapauto/stub.app.Main >/dev/null; sleep 2; home; sleep 2
@@ -97,7 +99,7 @@ T=30 t "清記憶體" car_clean '{}' "現在用了 [0-9]+%"; log | grep 清記�
 [ -z "$(adb shell pidof com.test.game)" ] && pass "沒用的 App 關掉了" || fail "小遊戲沒關"
 for p in $H com.archiekuo.radio com.autonavi.amapauto $X; do [ -n "$(adb shell pidof $p)" ] && pass "$p 還在" || { [ $p = com.archiekuo.radio ] && say "  收音機本來就沒開" || fail "$p 被關了"; }; done
 plays "清的時候歌沒斷" $H 3; is "神盾還開著" "神盾.:.開著"
-home; sleep 1; mark; dlg '{"heard":"清一下記憶體","calls":[["car_clean",{}]],"say":"清好了，現在用了三成。"}'; tap $BALL; sleep 4; shot 06-清記憶體 0; wait_ "清記憶體：檢查了" 30 && pass "用說的清記憶體" || fail "用說的清不了"; app --es cmd stop --ez bg true; sleep 3
+home; sleep 9; mark; dlg '{"heard":"清一下記憶體","calls":[["car_clean",{}]],"say":"清好了，現在用了三成。"}'; tap $BALL; sleep 4; shot 06-清記憶體 0; wait_ "清記憶體：檢查了" 30 && pass "用說的清記憶體" || fail "用說的清不了"; app --es cmd stop --ez bg true; sleep 3
 
 say "== D 真的斷網（像熱點關掉）"
 home; sleep 1; mark; touch hold; tap $BALL; wait_ "連線成功" 10; sleep 1; T0=$(date +%s); adb shell svc wifi disable; adb shell svc data disable; wait_ "對話中止" 70 && pass "斷網 $(( $(date +%s) - T0 )) 秒後說：$(log | grep 對話中止 | tail -1 | sed 's/.*對話中止：//')" || fail "斷網沒反應"; shot 07-斷網 1; plays "歌接回來" $H 3; rm -f hold; sleep 9

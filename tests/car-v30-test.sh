@@ -1,5 +1,5 @@
 #!/bin/bash
-# 雲端模擬車機（Android 9）：小寶車機版 v3.0＋車機桌面 v2.2，逐項測試 — 作者：ArchieKUO
+# 雲端模擬車機（Android 9）：小寶車機版 v3.1＋車機桌面 v2.3，逐項測試 — 作者：ArchieKUO
 OUT=results; mkdir -p $OUT; R=$OUT/report.txt; X=com.archiekuo.xiaobao; H=com.archiekuo.carhome
 shot() { sleep ${2:-1}; adb exec-out screencap -p > $OUT/$1.png; }
 tap() { adb shell input tap $1 $2; }
@@ -56,7 +56,7 @@ mk() { ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$2:duration=60" ${3
 listen() { adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher >/dev/null 2>&1; adb shell settings put secure enabled_notification_listeners $H/$H.shield.ShieldWatcher; }
 adb root; sleep 3; adb wait-for-device; adb shell settings put system accelerometer_rotation 0; adb logcat -G 8M
 adb shell getprop ro.build.version.release > $OUT/android.txt
-say "== 1 安裝：先裝 v2.1，再直接蓋 v2.2"
+say "== 1 安裝：先裝 v2.1，再直接蓋 v2.3"
 for a in radio carhome-v2.1; do adb install -r -g apks/$a.apk | tail -1; done
 for a in apks/stub-*.apk; do adb install -r $a 2>&1 | tail -1 | tee -a $OUT/install.txt; done
 adb shell cmd package set-home-activity $H/.MainActivity; adb shell appops set $H SYSTEM_ALERT_WINDOW allow
@@ -73,7 +73,7 @@ adb push a6.mp3 /data/local/tmp/; adb shell "mkdir -p /mnt/media_rw/$UUID/我的
 for f in /sdcard/Music/a1.mp3 /sdcard/Music/a3.mp3 /sdcard/Music/台語/a4.mp3; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$f" >/dev/null; done
 listen
 home; sleep 14; tap 170 230; sleep 2; shot 01-舊版v2.1
-adb install -r apks/carhome.apk | tee -a $OUT/install.txt | grep -q Success && pass "v2.2 直接蓋過 v2.1" || fail "v2.2 蓋不過 v2.1"
+adb install -r apks/carhome.apk | tee -a $OUT/install.txt | grep -q Success && pass "v2.3 直接蓋過 v2.1" || fail "v2.3 蓋不過 v2.1"
 adb install -r apks/xiaobao-test.apk | grep -q Success && pass "小寶裝得起來" || fail "小寶裝不起來"
 adb shell dumpsys package $X | grep -E "RECORD_AUDIO|SYSTEM_ALERT|READ_EXTERNAL" >> $OUT/install.txt
 python3 xiaobao-car/ci/mock.py > $OUT/gemini.txt 2>&1 &
@@ -126,7 +126,7 @@ t "結束導航" car_nav '{"action":"stop"}' "結束導航" "KEY_TYPE=10010"; t 
 shot 05-圓球浮在導航上 2
 
 say "== 6 YouTube、神盾、其他 App"
-t "YouTube 找影片" car_youtube '{"query":"青花瓷 周杰倫"}' "已在 YouTube 搜尋"; adb logcat -d -s ActivityManager:I ActivityTaskManager:I | grep -aE "START.*(SEARCH|results).*youtube" | tail -1 | tee -a $R | grep -q youtube && pass "真的 YouTube 收到搜尋" || fail "YouTube 沒收到搜尋"; shot 05b-YouTube 4; t "打開 YouTube" car_youtube '{}' "YouTube 打開了"
+t "YouTube 找影片" car_youtube '{"query":"青花瓷 周杰倫"}' "正在播《.*青花瓷"; adb logcat -d -s ActivityManager:I ActivityTaskManager:I | grep -aE "START.*watch.*youtube" | tail -1 | tee -a $R | grep -q youtube && pass "YouTube 收到要播的影片" || fail "YouTube 沒收到影片"; shot 05b-YouTube 4; t "打開 YouTube" car_youtube '{}' "YouTube 打開了"
 S=7 t "打開神盾（在背景）" car_shield '{"state":"on"}' "神盾正在打開" "神盾測速照相 打開"; is "桌面知道神盾開著" "神盾.:.開著"
 S=2 t "關神盾" car_shield '{"state":"off"}' "神盾關了" "stub.EXIT"; is "桌面知道神盾關了" "神盾.:.關著"
 t "打開藍牙電話（簡體名）" car_open_app '{"name":"藍牙電話|蓝牙电话|Bluetooth"}' "打開了" "蓝牙电话 打開"
@@ -198,7 +198,7 @@ mark; adb shell am start -n $X/app.xiaobao.MainActivity >/dev/null; wait_ "讀�
 adb shell am start -n $X/app.xiaobao.MainActivity --es tool car_clock --es args "'{}'" >/dev/null; sleep 2; log | grep "TOOL car_clock" | tail -1 | grep -q "正式" ; home; sleep 1; mark; tap $BALL; wait_ "對話中止" 25; log | grep "對話中止" | tail -1 >> $R; log | grep -q "金鑰不對" && pass "金鑰錯了會說清楚（真的連 Google）" || fail "金鑰錯了沒說"; shot 20-金鑰不對 1
 
 say "== 12 還原版"
-adb shell cat /data/data/$H/shared_prefs/sync.xml | grep -o 'name="id">[^<]*' > id1; adb install -r apks/carhome-restore.apk | tee -a $OUT/install.txt | grep -q Success && pass "還原版直接蓋過 v2.2" || fail "還原版蓋不過"
+adb shell cat /data/data/$H/shared_prefs/sync.xml | grep -o 'name="id">[^<]*' > id1; adb install -r apks/carhome-restore.apk | tee -a $OUT/install.txt | grep -q Success && pass "還原版直接蓋過 v2.3" || fail "還原版蓋不過"
 home; sleep 8; adb shell cat /data/data/$H/shared_prefs/sync.xml | grep -o 'name="id">[^<]*' > id2; cmp id1 id2 && pass "還原後配對資料還在" || fail "還原後資料不見"; [ -n "$(findText 作者 prefix)" ]; adb shell dumpsys package $H | grep -m1 versionName >> $R; shot 21-還原後 1
 adb shell am start -n $X/app.xiaobao.MainActivity >/dev/null; shot 22-還原後的小寶 5; grep -o 'text="[^"]*"' /tmp/ui.xml | head -0; [ -n "$(findText 連不到 prefix)" ] && pass "還原後小寶會說桌面太舊，不會當掉" || fail "還原後小寶沒說明"
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c "archiekuo" $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"
