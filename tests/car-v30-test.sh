@@ -53,6 +53,7 @@ ballwin() { adb shell dumpsys window windows | grep -A28 "Window{[0-9a-f]* u0 $X
 BALL="1208 330"
 mk() { ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$2:duration=60" ${3:+-metadata title="$3"} ${4:+-metadata artist="$4"} -b:a 96k "$1" </dev/null; }
 
+listen() { adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher >/dev/null 2>&1; adb shell settings put secure enabled_notification_listeners $H/$H.shield.ShieldWatcher; }
 adb root; sleep 3; adb wait-for-device; adb shell settings put system accelerometer_rotation 0; adb logcat -G 8M
 adb shell getprop ro.build.version.release > $OUT/android.txt
 say "== 1 安裝：先裝 v2.1，再直接蓋 v2.2"
@@ -63,17 +64,20 @@ adb shell cmd package set-home-activity $H/.MainActivity; adb shell appops set $
 mk a1.mp3 300 月亮代表我的心 鄧麗君; mk a2.mp3 330; mk a3.mp3 360 "Yesterday Once More" Carpenters; mk a4.mp3 390 家後 江蕙; mk a5.mp3 420 "夜來香" 李香蘭; mk a6.mp3 450 小城故事 鄧麗君
 adb shell mkdir -p /sdcard/Music/邓丽君 /sdcard/Music/台語
 adb push a1.mp3 /sdcard/Music/a1.mp3; adb push a2.mp3 "/sdcard/Music/邓丽君/甜蜜蜜.mp3"; adb push a3.mp3 /sdcard/Music/a3.mp3; adb push a4.mp3 /sdcard/Music/台語/a4.mp3; adb push a5.mp3 /sdcard/Music/Track01.mp3
+SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); say "Android $(cat $OUT/android.txt)"
+[ $SDK -lt 28 ] && { adb shell sm set-force-adoptable true; sleep 12; }
+[ $SDK -lt 26 ] && home() { adb shell am start -n $H/.MainActivity -c android.intent.category.HOME >/dev/null; }
 UUID=$(adb shell sm list-volumes public | tr -d '\r' | awk '{print $3}' | head -1); echo "usb=$UUID"
 adb push a6.mp3 /data/local/tmp/; adb shell "mkdir -p /mnt/media_rw/$UUID/我的音樂; cp /data/local/tmp/a6.mp3 /mnt/media_rw/$UUID/我的音樂/小城故事.mp3"
 # 一半的歌讓系統掃描（有歌名歌手），Track01 和 USB 的不掃描，要桌面自己讀
 for f in /sdcard/Music/a1.mp3 /sdcard/Music/a3.mp3 /sdcard/Music/台語/a4.mp3; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$f" >/dev/null; done
-adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher
+listen
 home; sleep 14; tap 170 230; sleep 2; shot 01-舊版v2.1
 adb install -r apks/carhome.apk | tee -a $OUT/install.txt | grep -q Success && pass "v2.2 直接蓋過 v2.1" || fail "v2.2 蓋不過 v2.1"
 adb install -r apks/xiaobao-test.apk | grep -q Success && pass "小寶裝得起來" || fail "小寶裝不起來"
 adb shell dumpsys package $X | grep -E "RECORD_AUDIO|SYSTEM_ALERT|READ_EXTERNAL" >> $OUT/install.txt
 python3 xiaobao-car/ci/mock.py > $OUT/gemini.txt 2>&1 &
-adb logcat -c; home; sleep 6; adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher
+adb logcat -c; home; sleep 6; listen
 app --es ws ws://10.0.2.2:8765; sleep 5; shot 02-設定頁 1
 app --es key TESTKEY12345678901234567890 --ez bg true; home; sleep 5; shot 03-桌面待機的圓球 1
 [ -n "$(ballwin)" ] && pass "圓球浮在桌面上 $(ballwin)" || fail "看不到圓球"
@@ -81,12 +85,12 @@ app --es key TESTKEY12345678901234567890 --ez bg true; home; sleep 5; shot 03-�
 say "== 2 車機裡的歌"
 t "放歌：月亮代表我的心" car_play_song '{"title":"月亮代表我的心|月亮代表我的心","artist":""}' "正在放《月亮代表我的心》"; plays "真的在播" $H 3
 t "繁體說、簡體檔名：甜蜜蜜" car_play_song '{"title":"甜蜜蜜","artist":"鄧麗君|邓丽君"}' "正在放《甜蜜蜜》"
-t "只說歌手：鄧麗君（含 USB、含資料夾名）" car_play_song '{"title":"","artist":"鄧麗君|邓丽君|Teresa Teng"}' "共找到 3 首"
 t "英文歌" car_play_song '{"title":"昨日重現|昨日重现|Yesterday Once More","artist":""}' "Yesterday Once More"
 t "台語歌" car_play_song '{"title":"家後|家后","artist":"江蕙"}' "正在放《家後》"
 t "USB 裡的歌" car_play_song '{"title":"小城故事","artist":""}' "正在放《小城故事》"; is "現在是這首" "小城故事"
 t "說錯一點點也找得到" car_play_song '{"title":"月亮代表你的心","artist":""}' "正在放《月亮代表我的心》"
 for i in $(seq 40); do log | grep -q "首歌的資料" && break; sleep 1; done; t "檔名是 Track01 也找得到（自己讀歌曲資料）" car_play_song '{"title":"夜來香|夜来香","artist":""}' "正在放《夜來香》李香蘭"
+t "只說歌手：鄧麗君（含 USB、含資料夾名）" car_play_song '{"title":"","artist":"鄧麗君|邓丽君|Teresa Teng"}' "共找到 3 首"
 t "沒有的歌會說沒有" car_play_song '{"title":"青花瓷","artist":"周杰倫|周杰伦"}' "error.*沒有這首歌"
 A=$(status); t "下一首" car_music '{"action":"next"}' "好了"; B=$(status); [ "$A" != "$B" ] && pass "真的換了一首" || fail "沒有換歌：$B"
 t "上一首" car_music '{"action":"previous"}' "好了"
