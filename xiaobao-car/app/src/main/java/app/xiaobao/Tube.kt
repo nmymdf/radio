@@ -17,6 +17,8 @@ object Tube {
 
     /** 他說「暫停」：等小寶把聲音還給 YouTube 以後，要再按一次暫停，不然它會自己接著播 */
     @Volatile var hold = false
+    /** 這次開機後有用過 YouTube：說「暫停」時順便也請它停（有些版本會在背景繼續播） */
+    @Volatile var used = false
 
     private fun pkg(c: Context): String {
         val pm = c.packageManager
@@ -53,7 +55,7 @@ object Tube {
 
     private fun go(c: Context, p: String, i: Int): String {
         try { Desk.run(c, "music", "action" to "pause") } catch (e: Throwable) { Core.log("請音樂停：${e.message}") }
-        val x = list[i]; at = i; on = true; hold = false
+        val x = list[i]; at = i; on = true; used = true; hold = false
         c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=${x.id}")).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Core.log("YouTube 播放：${x.name}")
         return "正在播《${x.name}》"

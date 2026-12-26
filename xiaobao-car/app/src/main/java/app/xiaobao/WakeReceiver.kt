@@ -6,5 +6,8 @@ import android.content.Intent
 
 /** 發動車子、車機桌面打開、或剛更新完：把圓球叫出來（不會開始聽） */
 class WakeReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) { if (!Prefs(c).quit) CarService.send(c, CarService.SHOW) }
+    override fun onReceive(c: Context, i: Intent) {
+        Tube.on = false          // 回到車機桌面了，之後說「下一首」是指車機的音樂
+        if (!Prefs(c).quit) CarService.send(c, CarService.SHOW)
+    }
 }

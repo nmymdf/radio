@@ -86,7 +86,7 @@ object Tools {
                 "car_music" -> {
                     val k = a.optString("action")
                     if (Tube.on && k in setOf("pause", "play", "next", "previous")) done(when (k) { "next" -> Tube.step(c, 1); "previous" -> Tube.step(c, -1); else -> { Tube.hold = k == "pause"; Tube.key(c, k == "pause"); "好了" } })
-                    else { Tube.on = false; done(Desk.run(c, "music", a)) }
+                    else { Tube.on = false; if (k == "pause" && Tube.used) { Tube.hold = true; Tube.key(c, true) }; done(Desk.run(c, "music", a)) }
                 }
                 "car_radio" -> done(Desk.run(c, "radio_play", a)).also { Tube.on = false }
                 "car_source" -> done(Desk.run(c, "source", a)).also { Tube.on = false }
