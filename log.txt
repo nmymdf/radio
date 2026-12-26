@@ -1,0 +1,591 @@
+--------- beginning of main
+--------- beginning of system
+12-26 16:34:46.879 I/xiaobao ( 5223): 小寶車機版 3.1 開始
+12-26 16:34:46.920 I/xiaobao ( 5223): 圓球出來了（1280x720）
+12-26 16:34:52.842 I/CarHomeCmd( 5105): hello {}
+12-26 16:34:52.850 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:34:58.933 I/CarHomeCmd( 5105): hello {}
+12-26 16:34:58.934 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:05.721 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:05.724 I/CarHomeCmd( 5105): music_play {"title":"月亮代表我的心|月亮代表我的心","artist":""}
+12-26 16:35:05.725 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:05.767 I/CarHomeCmd( 5105): → true 正在放《月亮代表我的心》鄧麗君
+12-26 16:35:05.767 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《月亮代表我的心》鄧麗君"}
+12-26 16:35:06.895 I/CarHomeCmd( 5105): music_play {"title":"甜蜜蜜","artist":"鄧麗君|邓丽君"}
+12-26 16:35:06.896 I/CarHomeCmd( 5105): → true 正在放《甜蜜蜜》
+12-26 16:35:06.900 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《甜蜜蜜》"}
+12-26 16:35:06.943 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:06.960 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:08.147 I/CarHomeCmd( 5105): music_play {"title":"昨日重現|昨日重现|Yesterday Once More","artist":""}
+12-26 16:35:08.160 I/CarHomeCmd( 5105): → true 正在放《Yesterday Once More》Carpenters
+12-26 16:35:08.161 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:08.161 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《Yesterday Once More》Carpenters"}
+12-26 16:35:08.168 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:09.417 I/CarHomeCmd( 5105): music_play {"title":"家後|家后","artist":"江蕙"}
+12-26 16:35:09.422 I/CarHomeCmd( 5105): → true 正在放《家後》江蕙
+12-26 16:35:09.425 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《家後》江蕙"}
+12-26 16:35:09.426 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:09.461 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:10.750 I/CarHomeCmd( 5105): music_play {"title":"小城故事","artist":""}
+12-26 16:35:10.752 I/CarHomeCmd( 5105): → true 正在放《小城故事》我的音樂
+12-26 16:35:10.752 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《小城故事》我的音樂"}
+12-26 16:35:10.781 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:10.824 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:11.991 I/CarHomeCmd( 5105): state {}
+12-26 16:35:11.995 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:35:12.000 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"73%","_say":true}
+12-26 16:35:12.026 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:12.031 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:13.221 I/CarHomeCmd( 5105): music_play {"title":"月亮代表你的心","artist":""}
+12-26 16:35:13.231 I/CarHomeCmd( 5105): → true 正在放《月亮代表我的心》鄧麗君
+12-26 16:35:13.231 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《月亮代表我的心》鄧麗君"}
+12-26 16:35:13.255 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:13.323 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:25.777 I/CarHomeCmd( 5105): 讀了 1 首歌的資料
+12-26 16:35:26.063 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:26.064 I/CarHomeCmd( 5105): music_play {"title":"夜來香|夜来香","artist":""}
+12-26 16:35:26.066 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:26.067 I/CarHomeCmd( 5105): → true 正在放《夜來香》李香蘭
+12-26 16:35:26.068 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《夜來香》李香蘭"}
+12-26 16:35:27.343 I/CarHomeCmd( 5105): music_play {"title":"","artist":"鄧麗君|邓丽君|Teresa Teng"}
+12-26 16:35:27.347 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:27.353 I/CarHomeCmd( 5105): → true 正在放《小城故事》鄧麗君，共找到 3 首
+12-26 16:35:27.353 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《小城故事》鄧麗君，共找到 3 首"}
+12-26 16:35:27.362 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:28.521 I/CarHomeCmd( 5105): music_play {"title":"青花瓷","artist":"周杰倫|周杰伦"}
+12-26 16:35:28.523 I/CarHomeCmd( 5105): → false 車機裡沒有這首歌，可以改到 YouTube 找
+12-26 16:35:28.529 I/xiaobao ( 5223): car_play_song 失敗：車機裡沒有這首歌，可以改到 YouTube 找
+12-26 16:35:28.530 I/xiaobao ( 5223): TOOL car_play_song → {"error":"車機裡沒有這首歌，可以改到 YouTube 找"}
+12-26 16:35:28.534 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:28.543 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:29.723 I/CarHomeCmd( 5105): state {}
+12-26 16:35:29.725 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:35:29.730 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"73%","_say":true}
+12-26 16:35:29.732 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:29.739 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:30.990 I/CarHomeCmd( 5105): music {"action":"next"}
+12-26 16:35:30.992 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:30.995 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:31.004 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:31.039 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:32.248 I/CarHomeCmd( 5105): state {}
+12-26 16:35:32.250 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"月亮代表我的心 鄧麗君","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:35:32.255 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"內部音樂","目前的歌或電台":"月亮代表我的心 鄧麗君","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"73%","_say":true}
+12-26 16:35:32.268 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:32.269 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:33.530 I/CarHomeCmd( 5105): music {"action":"previous"}
+12-26 16:35:33.531 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:33.532 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:33.539 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:33.578 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:34.859 I/CarHomeCmd( 5105): music {"action":"pause"}
+12-26 16:35:34.861 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:34.862 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:34.862 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:34.872 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:36.122 I/CarHomeCmd( 5105): music {"action":"play"}
+12-26 16:35:36.123 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:36.128 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:36.132 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:36.144 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:37.350 I/CarHomeCmd( 5105): music {"action":"shuffle_on"}
+12-26 16:35:37.355 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:37.361 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:37.380 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:37.404 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:38.608 I/CarHomeCmd( 5105): music {"action":"shuffle_off"}
+12-26 16:35:38.610 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:38.614 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:38.614 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:38.617 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:43.519 I/CarHomeCmd( 5105): radio_play {"station":"ICRT"}
+12-26 16:35:43.545 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:43.548 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:43.569 I/CarHomeCmd( 5105): → true 正在播電台 ICRT
+12-26 16:35:43.570 I/xiaobao ( 5223): TOOL car_radio → {"result":"正在播電台 ICRT"}
+12-26 16:35:44.905 I/CarHomeCmd( 5105): state {}
+12-26 16:35:44.906 I/CarHomeCmd( 5105): → true {"音樂來源":"網路收音機","目前的歌或電台":"ICRT","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:35:44.906 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"網路收音機","目前的歌或電台":"ICRT","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 0 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"73%","_say":true}
+12-26 16:35:44.919 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:44.922 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:46.250 I/CarHomeCmd( 5105): music {"action":"next"}
+12-26 16:35:46.251 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:46.252 I/xiaobao ( 5223): TOOL car_music → {"result":"好了"}
+12-26 16:35:46.277 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:46.372 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:49.573 I/CarHomeCmd( 5105): state {}
+12-26 16:35:49.573 I/CarHomeCmd( 5105): → true {"音樂來源":"網路收音機","目前的歌或電台":"飛碟電台","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:35:49.579 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"網路收音機","目前的歌或電台":"飛碟電台","車機裡的歌":"6 首","現在的路":"Mendocino County ・ CA 20","現在的地區":"Mendocino County","緯度":39.237255,"經度":-123.15003166666665,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"73%","_say":true}
+12-26 16:35:49.610 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:49.612 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:50.940 I/CarHomeCmd( 5105): radio_play {"station":"飛碟|飞碟|UFO"}
+12-26 16:35:50.943 I/CarHomeCmd( 5105): → true 正在播電台 飛碟電台
+12-26 16:35:50.943 I/xiaobao ( 5223): TOOL car_radio → {"result":"正在播電台 飛碟電台"}
+12-26 16:35:50.944 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:50.951 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:52.328 I/CarHomeCmd( 5105): radio_play {"station":"Radio Paradise"}
+12-26 16:35:52.349 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:52.351 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:52.887 I/CarHomeCmd( 5105): → true 正在播電台 Radio Paradise Main Mix (EU) 320k AAC
+12-26 16:35:52.887 I/xiaobao ( 5223): TOOL car_radio → {"result":"正在播電台 Radio Paradise Main Mix (EU) 320k AAC"}
+12-26 16:35:54.700 I/CarHomeCmd( 5105): radio_play {"station":"亂七八糟電台xyz"}
+12-26 16:35:54.709 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:54.710 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:54.934 I/CarHomeCmd( 5105): → false 找不到「亂七八糟電台xyz」這個電台
+12-26 16:35:54.935 I/xiaobao ( 5223): car_radio 失敗：找不到「亂七八糟電台xyz」這個電台
+12-26 16:35:54.935 I/xiaobao ( 5223): TOOL car_radio → {"error":"找不到「亂七八糟電台xyz」這個電台"}
+12-26 16:35:57.054 I/CarHomeCmd( 5105): source {"name":"local"}
+12-26 16:35:57.056 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:57.056 I/CarHomeCmd( 5105): → true 好了
+12-26 16:35:57.056 I/xiaobao ( 5223): TOOL car_source → {"result":"好了"}
+12-26 16:35:57.089 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:58.428 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:58.433 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:58.435 I/CarHomeCmd( 5105): source {"name":"fm"}
+12-26 16:35:58.440 I/CarHomeCmd( 5105): → true FM 打開了
+12-26 16:35:58.441 I/xiaobao ( 5223): TOOL car_source → {"result":"FM 打開了"}
+12-26 16:35:58.492 I/STUB    ( 5872): 收音机 打開 android.intent.action.MAIN 
+12-26 16:35:59.982 I/CarHomeCmd( 5105): hello {}
+12-26 16:35:59.983 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:35:59.985 I/xiaobao ( 5223): TOOL car_volume → {"result":"音量 53%"}
+12-26 16:36:01.269 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:01.273 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:01.281 I/xiaobao ( 5223): TOOL car_volume → {"result":"音量 66%"}
+12-26 16:36:02.547 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:02.548 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:02.554 I/xiaobao ( 5223): TOOL car_volume → {"result":"音量 53%"}
+12-26 16:36:03.765 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:03.766 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:03.767 I/xiaobao ( 5223): TOOL car_volume → {"result":"音量 0%"}
+12-26 16:36:05.029 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:05.032 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:05.035 I/xiaobao ( 5223): TOOL car_volume → {"result":"音量 53%"}
+12-26 16:36:08.270 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:08.273 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:08.274 I/CarHomeCmd( 5105): state {}
+12-26 16:36:08.275 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:36:09.160 I/xiaobao ( 5223): 找「台北車站」：台北車站 9.1 公里
+12-26 16:36:09.162 I/CarHomeCmd( 5105): nav {"action":"to","name":"台北車站","lat":25.0460114,"lon":121.5178524}
+12-26 16:36:09.171 I/CarHomeCmd( 5105): → true 高德開始導航到 台北車站
+12-26 16:36:09.184 I/xiaobao ( 5223): TOOL car_navigate → {"result":"高德開始導航到 台北車站"}
+12-26 16:36:09.237 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:10.975 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEV=1 KEY_TYPE=10038 LAT=25.0460114 LON=121.5178524 POINAME=台北車站 SOURCE_APP=CarHome STYLE=0
+12-26 16:36:15.979 I/CarHomeCmd( 5105): state {}
+12-26 16:36:15.979 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:15.981 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:36:15.982 I/CarHomeCmd( 5105): nav {"action":"search","query":"新北市新店區北新路三段100號"}
+12-26 16:36:15.982 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:15.986 I/CarHomeCmd( 5105): → true 已經交給高德搜尋，請他從高德的結果點一個
+12-26 16:36:15.986 I/xiaobao ( 5223): TOOL car_navigate → {"result":"已經請高德搜尋「新北市新店區北新路三段100號」，結果在高德的畫面上，請他點一個。用一句話告訴他","_say":true}
+12-26 16:36:15.995 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:17.788 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV KEYWORDS=新北市新店區北新路三段100號 KEY_TYPE=10036 SOURCE_APP=CarHome
+12-26 16:36:22.540 I/CarHomeCmd( 5105): state {}
+12-26 16:36:22.540 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:36:22.541 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:22.562 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:23.528 I/xiaobao ( 5223): 找「7-ELEVEN」：7-Eleven 2.1 公里, 7-Eleven 2.8 公里, 7-Eleven 3.1 公里, 7-Eleven 3.8 公里, 7-Eleven 6.4 公里
+12-26 16:36:23.528 I/xiaobao ( 5223): TOOL car_navigate → {"清單":[{"編號":1,"名稱":"7-Eleven","地區":"新北市新店區寶慶街","距離":"2.1 公里"},{"編號":2,"名稱":"7-Eleven","地區":"台北市文山區木新路三段","距離":"2.8 公里"},{"編號":3,"名稱":"7-Eleven","地區":"台北市文山區羅斯福路六段","距離":"3.1 公里"}],"說明":"簡短唸出每個的編號、名稱或地區、距離，問他要去第幾個","_say":true}
+12-26 16:36:24.930 I/CarHomeCmd( 5105): nav {"action":"to","name":"7-Eleven","lat":24.982556,"lon":121.5640323}
+12-26 16:36:24.941 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:24.957 I/CarHomeCmd( 5105): → true 高德開始導航到 7-Eleven
+12-26 16:36:24.958 I/xiaobao ( 5223): TOOL car_go_number → {"result":"高德開始導航到 7-Eleven"}
+12-26 16:36:24.959 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:24.959 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:26.761 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEV=1 KEY_TYPE=10038 LAT=24.982556 LON=121.5640323 POINAME=7-Eleven SOURCE_APP=CarHome STYLE=0
+12-26 16:36:28.555 I/xiaobao ( 5223): car_go_number 失敗：清單只有 3 個
+12-26 16:36:28.556 I/xiaobao ( 5223): TOOL car_go_number → {"error":"清單只有 3 個"}
+12-26 16:36:28.558 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:28.559 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:29.841 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:29.841 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:29.842 I/CarHomeCmd( 5105): state {}
+12-26 16:36:29.842 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 1 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:36:30.161 I/xiaobao ( 5223): 找「阿嬤家的秘密基地xyz」：
+12-26 16:36:30.162 I/CarHomeCmd( 5105): nav {"action":"search","query":"阿嬤家的秘密基地xyz"}
+12-26 16:36:30.163 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:30.167 I/CarHomeCmd( 5105): → true 已經交給高德搜尋，請他從高德的結果點一個
+12-26 16:36:30.167 I/xiaobao ( 5223): TOOL car_navigate → {"result":"已經請高德搜尋「阿嬤家的秘密基地xyz」，結果在高德的畫面上，請他點一個。用一句話告訴他","_say":true}
+12-26 16:36:31.968 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV KEYWORDS=阿嬤家的秘密基地xyz KEY_TYPE=10036 SOURCE_APP=CarHome
+12-26 16:36:36.419 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:36.421 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:36.424 I/CarHomeCmd( 5105): nav {"action":"home"}
+12-26 16:36:36.428 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:36.432 I/CarHomeCmd( 5105): → true 好了
+12-26 16:36:36.434 I/xiaobao ( 5223): TOOL car_nav → {"result":"好了"}
+12-26 16:36:38.235 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEST=0 EXTRA_DEST=0 IS_START_NAVI=0 KEY_TYPE=10040 SOURCE_APP=CarHome
+12-26 16:36:42.997 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:42.999 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:43.001 I/CarHomeCmd( 5105): nav {"action":"work"}
+12-26 16:36:43.012 I/CarHomeCmd( 5105): → true 好了
+12-26 16:36:43.013 I/xiaobao ( 5223): TOOL car_nav → {"result":"好了"}
+12-26 16:36:43.018 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:44.814 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEST=1 EXTRA_DEST=1 IS_START_NAVI=0 KEY_TYPE=10040 SOURCE_APP=CarHome
+12-26 16:36:49.616 I/CarHomeCmd( 5105): nav {"action":"no_highway"}
+12-26 16:36:49.617 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:49.619 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV KEY_TYPE=10005 NAVI_ROUTE_PREFER=3 SOURCE_APP=CarHome
+12-26 16:36:49.620 I/CarHomeCmd( 5105): → true 已經叫高德重新選路
+12-26 16:36:49.621 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:49.622 I/xiaobao ( 5223): TOOL car_nav → {"result":"已經叫高德重新選路"}
+12-26 16:36:50.979 I/CarHomeCmd( 5105): nav {"action":"no_toll"}
+12-26 16:36:50.980 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:50.984 I/CarHomeCmd( 5105): → true 已經叫高德重新選路
+12-26 16:36:50.985 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:50.986 I/xiaobao ( 5223): TOOL car_nav → {"result":"已經叫高德重新選路"}
+12-26 16:36:50.988 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV KEY_TYPE=10005 NAVI_ROUTE_PREFER=1 SOURCE_APP=CarHome
+12-26 16:36:52.393 I/CarHomeCmd( 5105): nav {"action":"stop"}
+12-26 16:36:52.401 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:52.403 I/CarHomeCmd( 5105): → true 已經叫高德結束導航
+12-26 16:36:52.403 I/xiaobao ( 5223): TOOL car_nav → {"result":"已經叫高德結束導航"}
+12-26 16:36:52.404 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:52.407 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV KEY_TYPE=10010 SOURCE_APP=CarHome
+12-26 16:36:53.839 I/CarHomeCmd( 5105): nav {"action":"open"}
+12-26 16:36:53.840 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:53.840 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:36:53.841 I/CarHomeCmd( 5105): → true 導航打開了
+12-26 16:36:53.841 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:53.842 I/xiaobao ( 5223): TOOL car_nav → {"result":"導航打開了"}
+12-26 16:36:57.366 I/CarHomeCmd( 5105): hello {}
+12-26 16:36:57.367 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:36:58.458 I/xiaobao ( 5223): YouTube 找「青花瓷 周杰倫」（YouTube）：周杰倫 Jay Chou【青花瓷 Blue an, 【周杰倫地表最強演唱會LIVE-青花瓷】 Jay, 周杰倫 青花瓷 歌詞, 青花瓷 周杰伦 (歌词版)
+12-26 16:36:58.460 I/CarHomeCmd( 5105): music {"action":"pause"}
+12-26 16:36:58.461 I/CarHomeCmd( 5105): → true 好了
+12-26 16:36:58.465 I/xiaobao ( 5223): YouTube 播放：周杰倫 Jay Chou【青花瓷 Blue and White Porcelain】-Official Music Video
+12-26 16:36:58.466 I/xiaobao ( 5223): TOOL car_youtube → {"result":"正在播《周杰倫 Jay Chou【青花瓷 Blue and White Porcelain】-Official Music Video》"}
+12-26 16:37:04.396 I/CarHomeCmd( 5105): youtube {}
+12-26 16:37:04.398 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:04.532 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:04.532 I/CarHomeCmd( 5105): → true YouTube 打開了
+12-26 16:37:04.534 I/xiaobao ( 5223): TOOL car_youtube → {"result":"YouTube 打開了"}
+12-26 16:37:05.777 I/CarHomeCmd( 5105): shield {"state":"on"}
+12-26 16:37:05.778 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:05.795 I/CarHomeCmd( 5105): → true 神盾正在打開
+12-26 16:37:05.797 I/xiaobao ( 5223): TOOL car_shield → {"result":"神盾正在打開"}
+12-26 16:37:05.798 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:06.090 I/STUB    ( 6544): 神盾測速照相 打開 android.intent.action.MAIN 
+12-26 16:37:14.477 I/CarHomeCmd( 5105): state {}
+12-26 16:37:14.478 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 2 分鐘，0.0 公里","神盾":"開著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:37:14.478 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:14.480 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 2 分鐘，0.0 公里","神盾":"開著","飛鴿傳書":"開著，連到 0 台","車機音量":"53%","_say":true}
+12-26 16:37:14.483 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:15.939 I/CarHomeCmd( 5105): shield {"state":"off"}
+12-26 16:37:15.950 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:15.977 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:15.978 I/STUB    ( 6544): 神盾測速照相 收到 stub.EXIT 
+12-26 16:37:17.976 I/CarHomeCmd( 5105): → true 神盾關了
+12-26 16:37:17.977 I/xiaobao ( 5223): TOOL car_shield → {"result":"神盾關了"}
+12-26 16:37:20.742 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:20.742 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:20.752 I/CarHomeCmd( 5105): state {}
+12-26 16:37:20.752 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 2 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:37:20.753 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 2 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"53%","_say":true}
+12-26 16:37:22.208 I/CarHomeCmd( 5105): open_app {"name":"藍牙電話|蓝牙电话|Bluetooth"}
+12-26 16:37:22.222 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:22.223 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:22.266 I/CarHomeCmd( 5105): → true 蓝牙电话 打開了
+12-26 16:37:22.292 I/xiaobao ( 5223): TOOL car_open_app → {"result":"蓝牙电话 打開了"}
+12-26 16:37:22.371 I/STUB    ( 6640): 蓝牙电话 打開 android.intent.action.MAIN 
+12-26 16:37:23.776 I/CarHomeCmd( 5105): open_app {"name":"臉書|脸书|Facebook"}
+12-26 16:37:23.783 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:23.785 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:23.809 I/CarHomeCmd( 5105): → false 車機上沒有這個 App。有這些：Calculator、Calendar、Camera、Chrome、Clock、Contacts、Custom Locale、Dev Tools、Drive、Duo、Files、Gmail、Maps、Messages、Phone、Photos、Play Movies & TV、Play Music、Settings、Voice Search、Wallpapers、WebView Browser Tester、YouTube、YouTube、小寶、小遊戲、收音机、神盾測速照相、網路收音機、蓝牙电话、高德地图
+12-26 16:37:23.809 I/xiaobao ( 5223): car_open_app 失敗：車機上沒有這個 App。有這些：Calculator、Calendar、Camera、Chrome、Clock、Contacts、Custom Locale、Dev Tools、Drive、Duo、Files、Gmail、Maps、Messages、Phone、Photos、Play Movies & TV、Play Music、Settings、Voice Search、Wallpapers、WebView Browser Tester、YouTube、YouTube、小寶、小遊戲、收音机、神盾測速照相、網路收音機、蓝牙电话、高德地图
+12-26 16:37:23.810 I/xiaobao ( 5223): TOOL car_open_app → {"error":"車機上沒有這個 App。有這些：Calculator、Calendar、Camera、Chrome、Clock、Contacts、Custom Locale、Dev Tools、Drive、Duo、Files、Gmail、Maps、Messages、Phone、Photos、Play Movies & TV、Play Music、Settings、Voice Search、Wallpapers、WebView Browser Tester、YouTube、YouTube、小寶、小遊戲、收音机、神盾測速照相、網路收音機、蓝牙电话、高德地图"}
+12-26 16:37:25.111 I/CarHomeCmd( 5105): circle {"mode":"compass"}
+12-26 16:37:25.114 I/CarHomeCmd( 5105): → true 換成指南針了
+12-26 16:37:25.117 I/xiaobao ( 5223): TOOL car_clock → {"result":"換成指南針了"}
+12-26 16:37:25.119 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:25.120 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:29.026 I/CarHomeCmd( 5105): circle {"mode":"clock"}
+12-26 16:37:29.027 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:29.032 I/CarHomeCmd( 5105): → true 換成大時鐘了
+12-26 16:37:29.032 I/xiaobao ( 5223): TOOL car_clock → {"result":"換成大時鐘了"}
+12-26 16:37:29.033 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:32.782 I/CarHomeCmd( 5105): circle {"mode":"both"}
+12-26 16:37:32.787 I/CarHomeCmd( 5105): → true 時鐘和指南針一起顯示了
+12-26 16:37:32.791 I/xiaobao ( 5223): TOOL car_clock → {"result":"時鐘和指南針一起顯示了"}
+12-26 16:37:32.797 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:32.805 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:35.184 I/CarHomeCmd( 5105): setting {"name":"black","value":"on"}
+12-26 16:37:35.190 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:35.191 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:35.210 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:35.219 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:38.720 I/CarHomeCmd( 5105): setting {"name":"black","value":"off"}
+12-26 16:37:38.722 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:38.730 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:38.730 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:38.734 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:40.104 I/CarHomeCmd( 5105): setting {"name":"swap","value":"toggle"}
+12-26 16:37:40.106 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:40.107 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:40.143 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:40.176 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:43.956 I/CarHomeCmd( 5105): setting {"name":"swap","value":"toggle"}
+12-26 16:37:43.959 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:43.967 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:43.967 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:43.979 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:45.318 I/CarHomeCmd( 5105): setting {"name":"auto_radio","value":"off"}
+12-26 16:37:45.319 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:45.320 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:45.336 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:45.337 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:46.668 I/CarHomeCmd( 5105): setting {"name":"auto_shield","value":"off"}
+12-26 16:37:46.668 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:46.670 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:46.671 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:46.671 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:48.086 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:48.090 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:48.094 I/CarHomeCmd( 5105): setting {"name":"auto_fm","value":"off"}
+12-26 16:37:48.094 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:48.096 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:49.496 I/CarHomeCmd( 5105): setting {"name":"hide_status","value":"off"}
+12-26 16:37:49.497 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:49.500 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:49.501 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:49.505 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:50.897 I/CarHomeCmd( 5105): setting {"name":"auto_radio","value":"on"}
+12-26 16:37:50.898 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:50.900 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:50.917 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:50.926 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:52.353 I/CarHomeCmd( 5105): setting {"name":"auto_fm","value":"on"}
+12-26 16:37:52.364 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:52.365 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:52.365 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:52.381 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:53.760 I/CarHomeCmd( 5105): setting {"name":"hide_status","value":"on"}
+12-26 16:37:53.763 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:53.764 I/xiaobao ( 5223): TOOL car_setting → {"result":"好了"}
+12-26 16:37:53.768 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:53.805 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:55.225 I/CarHomeCmd( 5105): page {"name":"settings"}
+12-26 16:37:55.232 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:55.232 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:37:55.286 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:55.308 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:37:58.909 I/CarHomeCmd( 5105): page {"name":"weather"}
+12-26 16:37:58.915 I/CarHomeCmd( 5105): → true 好了
+12-26 16:37:58.916 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:37:58.918 I/CarHomeCmd( 5105): hello {}
+12-26 16:37:58.931 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:02.698 I/CarHomeCmd( 5105): page {"name":"music"}
+12-26 16:38:02.699 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:02.700 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:02.712 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:02.714 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:06.327 I/CarHomeCmd( 5105): page {"name":"apps"}
+12-26 16:38:06.339 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:06.340 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:06.350 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:06.484 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:10.016 I/CarHomeCmd( 5105): page {"name":"nav"}
+12-26 16:38:10.025 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:10.029 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:10.035 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:10.052 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:13.628 I/CarHomeCmd( 5105): page {"name":"memory"}
+12-26 16:38:13.630 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:13.630 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:13.646 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:13.656 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:17.285 I/CarHomeCmd( 5105): page {"name":"usb"}
+12-26 16:38:17.288 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:17.288 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:17.289 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:17.291 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:20.980 I/CarHomeCmd( 5105): page {"name":"home"}
+12-26 16:38:20.982 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:20.982 I/CarHomeCmd( 5105): → true 好了
+12-26 16:38:20.982 I/xiaobao ( 5223): TOOL car_page → {"result":"好了"}
+12-26 16:38:20.985 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:24.546 I/CarHomeCmd( 5105): pigeon {"action":"pair"}
+12-26 16:38:24.552 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:24.556 I/CarHomeCmd( 5105): → true 配對的 QR Code 在畫面上，請用手機的飛鴿傳書掃
+12-26 16:38:24.556 I/xiaobao ( 5223): TOOL car_pigeon → {"result":"配對的 QR Code 在畫面上，請用手機的飛鴿傳書掃","_say":true}
+12-26 16:38:24.562 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:28.088 I/CarHomeCmd( 5105): pigeon {"action":"sync"}
+12-26 16:38:28.090 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:28.109 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:34.108 I/CarHomeCmd( 5105): → false 熱點連上了，但手機的飛鴿傳書沒有打開
+12-26 16:38:34.109 I/xiaobao ( 5223): car_pigeon 失敗：熱點連上了，但手機的飛鴿傳書沒有打開
+12-26 16:38:34.109 I/xiaobao ( 5223): TOOL car_pigeon → {"error":"熱點連上了，但手機的飛鴿傳書沒有打開"}
+12-26 16:38:35.538 I/CarHomeCmd( 5105): pigeon {"action":"off"}
+12-26 16:38:35.544 I/CarHomeCmd( 5105): → true 飛鴿傳書關了
+12-26 16:38:35.552 I/xiaobao ( 5223): TOOL car_pigeon → {"result":"飛鴿傳書關了","_say":true}
+12-26 16:38:35.561 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:35.575 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:37.010 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:37.011 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:37.020 I/CarHomeCmd( 5105): pigeon {"action":"on"}
+12-26 16:38:37.032 I/CarHomeCmd( 5105): → true 飛鴿傳書開了
+12-26 16:38:37.032 I/xiaobao ( 5223): TOOL car_pigeon → {"result":"飛鴿傳書開了","_say":true}
+12-26 16:38:39.662 I/CarHomeCmd( 5105): state {}
+12-26 16:38:39.663 I/CarHomeCmd( 5105): → true {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 3 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:38:39.665 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"FM","目前的歌或電台":"FM 收音機","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 3 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"53%","_say":true}
+12-26 16:38:39.668 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:39.669 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:41.281 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:41.288 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:41.398 I/xiaobao ( 5223): TOOL get_weather → {"地點":"新店","時間":"2026-12-27T00:30","現在":{"天氣":"陰","溫度":10.4,"體感":8,"濕度":61},"未來幾天":[{"日期":"2026-12-27","天氣":"陰","最高":13.7,"最低":8.8,"降雨機率":4},{"日期":"2026-12-28","天氣":"起霧","最高":20.9,"最低":8.5,"降雨機率":0},{"日期":"2026-12-29","天氣":"起霧","最高":24,"最低":12,"降雨機率":12},{"日期":"2026-12-30","天氣":"毛毛雨","最高":27.1,"最低":17.2,"降雨機率":7},{"日期":"2026-12-31","天氣":"毛毛雨","最高":26.1,"最低":15.9,"降雨機率":43},{"日期":"2027-01-01","天氣":"小雨","最高":19.9,"最低":12,"降雨機率":80},{"日期":"2027-01-02","天氣":"毛毛雨","最高":13.9,"最低":10.4,"降雨機率":45}]}
+12-26 16:38:42.723 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:42.738 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:42.835 I/xiaobao ( 5223): TOOL get_news → {"新聞":[{"標題":"台鐵新自強號台南柳營站出軌暫單線雙向行車| 生活 - 中央社 CNA","時間":"Sat, 26 Dec 2026 07:49:00 GMT","來源":"中央社 CNA"},{"標題":"民眾黨彰化議員少一席！議長選舉張雪如跑票 未遵黨意遭除名 - UDN","時間":"Sat, 26 Dec 2026 08:12:34 GMT","來源":"UDN"},{"標題":"陽明山今晚有望降雪！北市警祭3階段交管 「沒掛雪鏈不能走」 - 三立新聞","時間":"Sat, 26 Dec 2026 05:28:00 GMT","來源":"三立新聞"},{"標題":"藍敏煌退黨僅4天 「獲綠相挺」翻盤奪基隆議長 - 東森新聞","時間":"Fri, 25 Dec 2026 05:49:00 GMT","來源":"東森新聞"},{"標題":"明天天氣寒流影響全台「非常冷」清晨低溫下探6℃ 元旦又有冷氣團 - Yahoo新聞","時間":"Sat, 26 Dec 2026 10:31:53 GMT","來源":"Yahoo新聞"},{"標題":"俄烏耶誕停火結束逾1小時 俄羅斯發射飛彈攻擊基輔 - 東森新聞","時間":"Sat, 26 Dec 2026 10:15:00 GMT","來源":"東森新聞"},{"標題":"遭追問台南殺警案二審判決看法 苗博雅：尊重憲政秩序 - Yahoo新聞","時間":"Sat, 26 Dec 2026 10:57:00 GMT","來源":"Yahoo新聞"},{"標題":"竹市副議長出爐！吳國寶18比17險勝 妻子多次入圍金曲歌后 - Yahoo新聞","時間":"Sat, 26 Dec 2026 13:27:00 GMT","來源":"Yahoo新聞"},{"標題":"籲2028藍營總統參選人列反廢死政見 洪孟楷：520後1個月內全數執行死刑 - UDN","時間":"Sat, 26 Dec 2026 10:22:29 GMT","來源":"UDN"},{"標題":"傳接棒蔡其昌任中職會長？黃暐瀚讚「沈伯洋適任」
+12-26 16:38:44.172 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:44.173 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:45.702 I/xiaobao ( 5223): TOOL search_web → {"網頁":[{"標題":"今日油價與下週油價｜中油、台塑 92／95／98 與柴油即時儀表板 - 天地...","摘要":"5 天前 · 台灣即時油價儀表板：查詢 今日 中油與台塑 92、95、98 無鉛汽油 及超級柴油最新參考牌價、較上週漲跌、下週調價倒數、加油荷包與通勤油資試算。","網址":"https:\/\/www.tiandiren.tw\/oil-price"},{"標題":"頭條新聞","摘要":"顯示更多","網址":"https:\/\/money.udn.com\/money\/story\/5612\/9963711"},{"標題":"今日油價查詢・下週油價預測｜中油 95: 32.7元 \/ 92: 31.2元 \/ 柴油: ...","摘要":"【自週一零時起實施】提供 今日 最新油價查詢與下週油價漲跌預測。 即時掌握台灣中油（CPC）與台塑石化（FPCC）92\/95\/98 無鉛汽油 及超級柴油最新牌價走勢，並彙整全台加油站信用卡每公升降價優惠與行動支付回饋，加油省錢必看！","網址":"https:\/\/uparking.tw\/gas-price"},{"標題":"台灣中油全球資訊網","摘要":"2015年12月25日 · 台灣中油公司今 (19)日宣布，自下週一 (21日)凌晨零時起至12月27日晚上12時止， 汽 、柴油 價格 維持不調整，分別為92 無鉛汽油 每公升31.2元、95 無鉛汽油 每公升32.7元、98 無鉛汽油 每公升34.7元、超級柴油每公升29.9元。 國際能源總署（IEA）12月中旬公布油市分析報告調降明（116）年全球石油預估過剩量 ...","網址":"https:\/\/www.cpc.com.tw\/"},{"標題":"油價查詢｜今日中油、台塑油價：92、95、98 汽油與超級柴油價格、歷史...","摘要":"今日 油價查詢：中油、台塑 92、95、98 無鉛汽油 與超級柴油每公升參考零 售價 與生效日，附歷史油價走勢、查某一天的油價與加油費用試算。依中油作業原則，每週日中午公布、次日零時生效
+12-26 16:38:47.959 I/CarHomeCmd( 5105): hello {}
+12-26 16:38:47.962 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:38:48.662 I/xiaobao ( 5223): get_price 失敗：HTTP 503
+12-26 16:38:48.663 I/xiaobao ( 5223): TOOL get_price → {"error":"HTTP 503"}
+12-26 16:39:36.653 I/CarHomeCmd( 5105): music_play {"title":"月亮代表我的心","artist":""}
+12-26 16:39:36.657 I/CarHomeCmd( 5105): → true 正在放《月亮代表我的心》鄧麗君
+12-26 16:39:36.673 I/xiaobao ( 5223): TOOL car_play_song → {"result":"正在放《月亮代表我的心》鄧麗君"}
+12-26 16:39:36.674 I/CarHomeCmd( 5105): hello {}
+12-26 16:39:36.717 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:39:38.545 I/CarHomeCmd( 5105): hello {}
+12-26 16:39:38.551 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:39:39.851 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:39:39.865 I/xiaobao ( 5223): 開始聽
+12-26 16:39:39.866 I/xiaobao ( 5223): 連線 test-live
+12-26 16:39:39.908 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:39:40.585 I/CarHomeCmd( 5105): hello {}
+12-26 16:39:40.586 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:39:43.272 I/xiaobao ( 5223): car_clock {"mode":"compass"}
+12-26 16:39:43.274 I/CarHomeCmd( 5105): circle {"mode":"compass"}
+12-26 16:39:43.293 I/CarHomeCmd( 5105): → true 換成指南針了
+12-26 16:39:43.347 I/xiaobao ( 5223): 說完：2 字，聲音 0.0 秒
+12-26 16:39:56.972 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:39:56.972 I/xiaobao ( 5223): 沒人說話，收起來
+12-26 16:39:59.192 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:39:59.194 I/xiaobao ( 5223): 開始聽
+12-26 16:39:59.196 I/xiaobao ( 5223): 連線 test-live
+12-26 16:39:59.203 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:01.455 I/xiaobao ( 5223): 說完：15 字，聲音 7.0 秒
+12-26 16:40:03.596 I/xiaobao ( 5223): 按了圓球，先停下來聽
+12-26 16:40:03.695 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:40:04.997 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:40:04.997 I/xiaobao ( 5223): 按圓球結束
+12-26 16:40:05.624 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:40:05.625 I/xiaobao ( 5223): 開始聽
+12-26 16:40:05.626 I/xiaobao ( 5223): 連線 test-live
+12-26 16:40:05.641 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:07.829 I/xiaobao ( 5223): car_play_song {"title":"","artist":"鄧麗君|邓丽君"}
+12-26 16:40:07.831 I/CarHomeCmd( 5105): music_play {"title":"","artist":"鄧麗君|邓丽君"}
+12-26 16:40:07.835 I/CarHomeCmd( 5105): → true 正在放《小城故事》鄧麗君，共找到 3 首
+12-26 16:40:07.879 I/xiaobao ( 5223): 說完：2 字，聲音 0.0 秒
+12-26 16:40:07.927 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:40:07.927 I/xiaobao ( 5223): 做好了
+12-26 16:40:08.569 I/CarHomeCmd( 5105): state {}
+12-26 16:40:08.570 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 5 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:40:08.575 I/xiaobao ( 5223): TOOL car_status → {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 5 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台","車機音量":"53%","_say":true}
+12-26 16:40:08.582 I/CarHomeCmd( 5105): hello {}
+12-26 16:40:08.586 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:40:10.373 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:40:10.376 I/xiaobao ( 5223): 開始聽
+12-26 16:40:10.377 I/xiaobao ( 5223): 連線 test-live
+12-26 16:40:10.403 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:12.579 I/xiaobao ( 5223): car_navigate {"query":"7-ELEVEN","near":true}
+12-26 16:40:12.581 I/CarHomeCmd( 5105): state {}
+12-26 16:40:12.581 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 5 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:40:13.085 I/xiaobao ( 5223): 找「7-ELEVEN」：7-Eleven 2.1 公里, 7-Eleven 2.8 公里, 7-Eleven 3.1 公里, 7-Eleven 3.8 公里, 7-Eleven 6.4 公里
+12-26 16:40:13.121 I/xiaobao ( 5223): 說完：13 字，聲音 3.0 秒
+12-26 16:40:16.777 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:40:18.581 I/xiaobao ( 5223): car_go_number {"number":2}
+12-26 16:40:18.583 I/CarHomeCmd( 5105): nav {"action":"to","name":"7-Eleven","lat":24.982556,"lon":121.5640323}
+12-26 16:40:18.608 I/CarHomeCmd( 5105): → true 高德開始導航到 7-Eleven
+12-26 16:40:18.638 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:40:18.678 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:40:18.678 I/xiaobao ( 5223): 做好了
+12-26 16:40:20.440 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEV=1 KEY_TYPE=10038 LAT=24.982556 LON=121.5640323 POINAME=7-Eleven SOURCE_APP=CarHome STYLE=0
+12-26 16:40:26.293 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:40:26.298 I/xiaobao ( 5223): 開始聽
+12-26 16:40:26.299 I/xiaobao ( 5223): 連線 test-live
+12-26 16:40:26.308 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:28.502 I/xiaobao ( 5223): car_navigate {"query":"全家","near":true}
+12-26 16:40:28.504 I/CarHomeCmd( 5105): state {}
+12-26 16:40:28.505 I/CarHomeCmd( 5105): → true {"音樂來源":"內部音樂","目前的歌或電台":"小城故事 我的音樂","車機裡的歌":"6 首","現在的路":"新北市新店區 ・ 北新路一段88巷","現在的地區":"新店區","緯度":24.9676,"經度":121.54189833333334,"時速":0,"這一趟":"開了 5 分鐘，0.0 公里","神盾":"關著","飛鴿傳書":"開著，連到 0 台"}
+12-26 16:40:29.188 I/xiaobao ( 5223): 找「全家」：全家便利商店 2.5 公里, 全家便利商店 3.6 公里, 全家便利商店 3.9 公里, 全家便利商店 5.8 公里, 全家便利商店 6.8 公里
+12-26 16:40:29.199 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:40:29.225 I/xiaobao ( 5223): 說完：5 字，聲音 3.0 秒
+12-26 16:40:32.799 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:40:33.524 I/CarHomeCmd( 5105): nav {"action":"to","name":"全家便利商店","lat":24.9995649,"lon":121.544113}
+12-26 16:40:33.529 I/CarHomeCmd( 5105): → true 高德開始導航到 全家便利商店
+12-26 16:40:33.548 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:40:33.599 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:40:33.599 I/xiaobao ( 5223): 結束對話
+12-26 16:40:35.337 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEV=1 KEY_TYPE=10038 LAT=24.9995649 LON=121.544113 POINAME=全家便利商店 SOURCE_APP=CarHome STYLE=0
+12-26 16:40:41.870 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:40:41.873 I/xiaobao ( 5223): 開始聽
+12-26 16:40:41.877 I/xiaobao ( 5223): 連線 test-live
+12-26 16:40:41.890 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:44.076 I/xiaobao ( 5223): car_play_song {"title":"青花瓷","artist":""}
+12-26 16:40:44.079 I/CarHomeCmd( 5105): music_play {"title":"青花瓷","artist":""}
+12-26 16:40:44.083 I/CarHomeCmd( 5105): → false 車機裡沒有這首歌，可以改到 YouTube 找
+12-26 16:40:44.084 I/xiaobao ( 5223): car_play_song 失敗：車機裡沒有這首歌，可以改到 YouTube 找
+12-26 16:40:44.113 I/xiaobao ( 5223): 說完：9 字，聲音 3.0 秒
+12-26 16:40:47.774 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:40:50.675 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:40:50.675 I/xiaobao ( 5223): 結束對話
+12-26 16:40:50.764 I/CarHomeCmd( 5105): hello {}
+12-26 16:40:50.766 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:40:55.286 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:40:55.291 I/xiaobao ( 5223): 開始聽
+12-26 16:40:55.292 I/xiaobao ( 5223): 連線 test-live
+12-26 16:40:55.316 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:40:57.522 I/xiaobao ( 5223): 說完：2 字，聲音 3.0 秒
+12-26 16:41:01.192 I/xiaobao ( 5223): 說完了，接著聽
+12-26 16:41:01.193 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:41:01.193 I/xiaobao ( 5223): 做好了
+12-26 16:41:04.126 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:41:04.128 I/xiaobao ( 5223): 開始聽
+12-26 16:41:04.129 I/xiaobao ( 5223): 連線 test-live
+12-26 16:41:04.150 I/CarHomeCmd( 5105): hello {}
+12-26 16:41:04.154 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:41:04.168 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:41:18.148 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:41:18.149 I/xiaobao ( 5223): 沒人說話，收起來
+12-26 16:41:18.763 I/CarHomeCmd( 5105): hello {}
+12-26 16:41:18.771 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:41:20.100 I/xiaobao ( 5223): 音樂先讓開
+12-26 16:41:20.114 I/xiaobao ( 5223): 開始聽
+12-26 16:41:20.115 I/xiaobao ( 5223): 連線 test-live
+12-26 16:41:20.128 I/xiaobao ( 5223): 連線成功，花了 0.0 秒
+12-26 16:41:26.671 I/CarHomeCmd( 5105): hello {}
+12-26 16:41:26.673 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:41:26.729 I/xiaobao ( 5223): 音樂可以回來了
+12-26 16:41:26.729 I/xiaobao ( 5223): 結束對話
+12-26 16:41:28.686 I/CarHomeCmd( 5105): hello {}
+12-26 16:41:28.687 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:41:36.769 I/xiaobao ( 5223): 沒有網路
+12-26 16:41:38.656 I/CarHomeCmd( 5105): nav {"action":"home"}
+12-26 16:41:38.664 I/CarHomeCmd( 5105): → true 好了
+12-26 16:41:38.683 I/STUB    ( 5986): 高德地图 打開 android.intent.action.MAIN 
+12-26 16:41:40.472 I/STUB    ( 5986): 高德地图 收到 AUTONAVI_STANDARD_BROADCAST_RECV DEST=0 EXTRA_DEST=0 IS_START_NAVI=0 KEY_TYPE=10040 SOURCE_APP=CarHome
+12-26 16:42:00.742 I/xiaobao ( 8397): 小寶車機版 3.1 開始
+12-26 16:42:00.900 I/xiaobao ( 8397): 圓球出來了（1280x720）
+12-26 16:42:01.315 I/xiaobao ( 8397): 「我在」的新聲音準備好了
+12-26 16:42:06.729 I/CarHomeCmd( 5105): hello {}
+12-26 16:42:06.729 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:42:14.536 I/xiaobao ( 8638): 小寶車機版 3.1 開始
+12-26 16:42:14.588 I/xiaobao ( 8638): 圓球出來了（1280x720）
+12-26 16:42:20.951 I/xiaobao ( 8638): 沒有金鑰
+12-26 16:42:31.080 I/xiaobao ( 8638): 從 gemini.txt 讀到金鑰
+12-26 16:42:31.083 I/CarHomeCmd( 5105): hello {}
+12-26 16:42:31.084 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:42:31.488 I/xiaobao ( 8638): 語音 gemini-2.5-flash-preview-tts 不行：400 {
+12-26 16:42:31.488 I/xiaobao ( 8638):   "error": {
+12-26 16:42:31.488 I/xiaobao ( 8638):     "code": 400,
+12-26 16:42:31.488 I/xiaobao ( 8638):     "message": "API key not valid. Please pass a valid
+12-26 16:42:31.559 I/xiaobao ( 8638): 語音 gemini-2.5-flash-preview-tts 不行：400 {
+12-26 16:42:31.559 I/xiaobao ( 8638):   "error": {
+12-26 16:42:31.559 I/xiaobao ( 8638):     "code": 400,
+12-26 16:42:31.559 I/xiaobao ( 8638):     "message": "API key not valid. Please pass a valid
+12-26 16:42:31.560 I/xiaobao ( 8638): 「我在」先用鈴聲代替
+12-26 16:42:33.636 I/CarHomeCmd( 5105): hello {}
+12-26 16:42:33.637 I/CarHomeCmd( 5105): → true 2.3
+12-26 16:42:37.478 I/xiaobao ( 8638): 音樂先讓開
+12-26 16:42:37.488 I/xiaobao ( 8638): 開始聽
+12-26 16:42:38.769 I/xiaobao ( 8638): 音樂可以回來了
+12-26 16:42:38.769 I/xiaobao ( 8638): 對話中止：Gemini 金鑰不對，請到設定重新輸入

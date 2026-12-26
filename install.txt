@@ -1,0 +1,17 @@
+Success
+Success
+Success
+Success
+Success
+Success
+
+Performing Streamed Install
+Success
+      android.permission.RECORD_AUDIO
+      android.permission.SYSTEM_ALERT_WINDOW
+      android.permission.READ_EXTERNAL_STORAGE
+      android.permission.SYSTEM_ALERT_WINDOW: granted=true
+      android.permission.READ_EXTERNAL_STORAGE: granted=true
+      android.permission.RECORD_AUDIO: granted=true
+Performing Streamed Install
+Success

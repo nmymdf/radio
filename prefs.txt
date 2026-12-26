@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="localPos" value="10044" />
+    <boolean name="localShuffle" value="false" />
+    <string name="recentSongs">/storage/0000-0000/我的音樂/小城故事.mp3&#10;/storage/emulated/0/Music/a1.mp3&#10;/storage/emulated/0/Music/Track01.mp3&#10;/storage/emulated/0/Music/台語/a4.mp3&#10;/storage/emulated/0/Music/a3.mp3&#10;/storage/emulated/0/Music/邓丽君/甜蜜蜜.mp3</string>
+    <boolean name="black" value="false" />
+    <boolean name="autoRadio" value="false" />
+    <string name="localId">/storage/0000-0000/我的音樂/小城故事.mp3</string>
+    <string name="mode">fm</string>
+    <boolean name="hideStatus" value="false" />
+    <int name="circleMode" value="0" />
+    <int name="localIndex" value="0" />
+    <boolean name="autoFm" value="false" />
+    <boolean name="shieldLeft" value="false" />
+    <boolean name="autoShield06" value="false" />
+</map>
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="key">P8Pn6GM2mpU2ZrAeUlTMh-w-88mnFvTU</string>
+    <string name="id">50a1ea5f759140e2</string>
+</map>
