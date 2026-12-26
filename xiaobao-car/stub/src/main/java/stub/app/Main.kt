@@ -38,6 +38,7 @@ object Tube {
     private var tr: android.media.AudioTrack? = null
     private var se: android.media.session.MediaSession? = null
     private var again = false
+    private var ear: android.media.AudioManager.OnAudioFocusChangeListener? = null
     private fun state(c: Context, on: Boolean) {
         if (on) tr?.play() else tr?.pause()
         se?.setPlaybackState(android.media.session.PlaybackState.Builder().setActions(android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE)
@@ -47,10 +48,10 @@ object Tube {
     fun play(c: Context, url: String) {
         Log.i("STUB", "YouTube 影片 $url")
         val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        val f = android.media.AudioManager.OnAudioFocusChangeListener { g ->
+        val f = ear ?: android.media.AudioManager.OnAudioFocusChangeListener { g ->
             when (g) { 1 -> if (again) { again = false; state(c, true) }
                 -1 -> { again = false; state(c, false) }
-                else -> if (se?.controller?.playbackState?.state == 3) { again = true; state(c, false) } } }
+                else -> if (se?.controller?.playbackState?.state == 3) { again = true; state(c, false) } } }.also { ear = it }
         if (tr == null) {
             val n = 44100; val b = ShortArray(n) { (Math.sin(it * 440 * 2 * Math.PI / n) * 6000).toInt().toShort() }
             tr = android.media.AudioTrack(3, n, 4, 2, n * 2, 0).apply { write(b, 0, n); setLoopPoints(0, n, -1) }
