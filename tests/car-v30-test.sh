@@ -126,7 +126,7 @@ t "結束導航" car_nav '{"action":"stop"}' "結束導航" "KEY_TYPE=10010"; t 
 shot 05-圓球浮在導航上 2
 
 say "== 6 YouTube、神盾、其他 App"
-t "YouTube 找影片" car_youtube '{"query":"青花瓷 周杰倫"}' "正在播《.*青花瓷"; adb logcat -d -s ActivityManager:I ActivityTaskManager:I | grep -aE "START.*watch.*youtube" | tail -1 | tee -a $R | grep -q youtube && pass "YouTube 收到要播的影片" || fail "YouTube 沒收到影片"; shot 05b-YouTube 4; t "打開 YouTube" car_youtube '{}' "YouTube 打開了"
+t "YouTube 找影片" car_youtube '{"query":"青花瓷 周杰倫"}' "正在播《.*青花瓷"; adb logcat -d -s ActivityManager:I ActivityTaskManager:I | grep -aE "START.*vnd.youtube" | tail -1 | tee -a $R | grep -q youtube && pass "YouTube 收到要播的影片" || fail "YouTube 沒收到影片"; shot 05b-YouTube 4; t "打開 YouTube" car_youtube '{}' "YouTube 打開了"
 S=7 t "打開神盾（在背景）" car_shield '{"state":"on"}' "神盾正在打開" "神盾測速照相 打開"; is "桌面知道神盾開著" "神盾.:.開著"
 S=2 t "關神盾" car_shield '{"state":"off"}' "神盾關了" "stub.EXIT"; is "桌面知道神盾關了" "神盾.:.關著"
 t "打開藍牙電話（簡體名）" car_open_app '{"name":"藍牙電話|蓝牙电话|Bluetooth"}' "打開了" "蓝牙电话 打開"
