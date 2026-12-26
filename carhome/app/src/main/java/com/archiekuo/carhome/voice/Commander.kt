@@ -53,7 +53,8 @@ class Commander(private val app: CarApp) {
     private fun state() = JSONObject().apply {
         val r = app.radio.state.value; val l = app.local.state.value
         put("音樂來源", when (p.mode.value) { "radio" -> "網路收音機"; "local" -> "內部音樂"; else -> "FM" })
-        put("正在播", when { r.playing -> "電台 ${r.title ?: ""}"; l.playing -> "${l.title ?: ""} ${l.artist ?: ""}".trim(); else -> "沒有在播" })
+        // 小寶在聽的時候音樂會先讓開，所以不說「有沒有在播」，只說是哪一首
+        put("目前的歌或電台", when (p.mode.value) { "radio" -> r.title ?: "還沒選電台"; "local" -> "${l.title ?: "還沒選歌"} ${l.artist ?: ""}".trim(); else -> "FM 收音機" })
         put("車機裡的歌", if (l.scanned) "${l.count} 首" else "還沒整理")
         app.location.road.value?.takeIf { it.isNotBlank() }?.let { put("現在的路", it) }
         app.location.district.value?.takeIf { it.isNotBlank() }?.let { put("現在的地區", it) }

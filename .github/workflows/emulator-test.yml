@@ -9,7 +9,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Get APKs
@@ -25,6 +25,10 @@ jobs:
             PAT=$(cat tests/CARAPK.txt 2>/dev/null || echo "carhome-test-x86_64.apk")
             gh release download carhome-latest -p "$PAT" -O apks/carhome.apk
           fi
+          git fetch --depth 1 origin apk-xiaobao && git show FETCH_HEAD:xiaobao-test.apk > apks/xiaobao-test.apk && git show FETCH_HEAD:xiaobao.apk > apks/xiaobao.apk || true
+          git fetch --depth 1 origin apk-restore && git show FETCH_HEAD:carhome-restore.apk > apks/carhome-restore.apk || true
+          git fetch --depth 1 origin keep-carhome-v2.1 && git show FETCH_HEAD:keep/carhome-v2.1.zip > k.zip && unzip -p k.zip > apks/carhome-v2.1.apk || true
+          pip install websockets
           ls -la apks; git ls-tree --name-only origin/apk-car
       - name: Enable KVM
         run: |

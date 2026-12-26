@@ -1,0 +1,29 @@
+name: Build Xiaobao Car
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'xiaobao-car/**', '.github/workflows/xiaobao-car.yml' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: xiaobao-car } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Build
+        run: |
+          set -o pipefail; mkdir ../o
+          gradle :app:assembleRelease -Phooks=true --no-daemon 2>&1 | tee ../o/log.txt; cp app/build/outputs/apk/release/app-release.apk ../o/xiaobao-test.apk
+          gradle :app:assembleRelease --no-daemon 2>&1 | tail -5; cp app/build/outputs/apk/release/app-release.apk ../o/xiaobao.apk; ls -la ../o
+      - name: Publish
+        if: always()
+        run: |
+          cd ../o; echo "build ${GITHUB_SHA}" > BUILD.txt; git init -qb apk-xiaobao; git add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "xiaobao car"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-xiaobao

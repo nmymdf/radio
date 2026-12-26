@@ -191,6 +191,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.homeStarted = true
+        // 有裝小寶的話，把圓球叫出來（有些車機會擋開機自動啟動）
+        runCatching { sendBroadcast(Intent("com.archiekuo.xiaobao.WAKE").setClassName("com.archiekuo.xiaobao", "app.xiaobao.WakeReceiver").addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) }
     }
 
     override fun onStop() {

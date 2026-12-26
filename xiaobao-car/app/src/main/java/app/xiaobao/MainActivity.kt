@@ -1,0 +1,136 @@
+package app.xiaobao
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+/** 小寶的設定：打勾的都好了，就只要按圓球說話 */
+class MainActivity : Activity() {
+    private lateinit var prefs: Prefs
+    private lateinit var list: LinearLayout
+    private var u = 1f
+    private var desk = "…"
+    private var tip = ""
+    private var typing = false
+
+    private fun px(v: Int) = (v * u).toInt()
+    private fun text(t: String, size: Int, bold: Boolean = false, col: Int = Color.WHITE) = TextView(this).apply { text = t; setTextSize(0, size * u); setTextColor(col); if (bold) typeface = Typeface.DEFAULT_BOLD }
+    private fun round(fill: Int, line: Int = 0, r: Int = 22) = GradientDrawable().apply { setColor(fill); cornerRadius = r * u; if (line != 0) setStroke(px(3), line) }
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        prefs = Prefs(this); prefs.quit = false
+        @Suppress("DEPRECATION") val pt = android.graphics.Point().also { windowManager.defaultDisplay.getSize(it) }
+        u = minOf(maxOf(pt.x, 1) / 1280f, maxOf(pt.y, 1) / 720f).coerceAtLeast(0.4f)
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(40), px(20), px(40), px(12)); setBackgroundColor(Color.rgb(0x0D, 0x08, 0x26)) }
+        root.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(object : View(this@MainActivity) { override fun onDraw(cv: Canvas) { BallUi.ball(cv, width / 2f, height / 2f, width / 2f - 2, 0f) } }, LinearLayout.LayoutParams(px(84), px(84)))
+            addView(text("小寶車機版", 44, true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { leftMargin = px(22) })
+            addView(text("作者：ArchieKUO　v${BuildConfig.VERSION_NAME}", 26, true, Color.rgb(0xF5, 0xC7, 0x6B)).apply { setTypeface(Typeface.DEFAULT, Typeface.BOLD_ITALIC) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12) })
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(ScrollView(this).apply { addView(list) }, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        setContentView(root)
+        hook(intent)
+    }
+
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); hook(i) }
+
+    override fun onResume() {
+        super.onResume()
+        if (prefs.quit) return
+        CarService.send(this, CarService.SHOW)
+        Thread {
+            if (prefs.key.isBlank()) KeyFinder.find(this)?.let { prefs.key = it.first; tip = "已從「${it.second}」讀到金鑰"; Core.log("從 ${it.second} 讀到金鑰"); Voice.prepare(this) }
+            desk = Desk.version(this)
+            runOnUiThread { draw() }
+        }.start()
+        draw()
+    }
+
+    /** 一列：左邊說明、右邊按鈕；ok：true 打勾、false 要處理、null 一般設定 */
+    private fun row(title: String, sub: String, ok: Boolean?, button: String?, act: () -> Unit) {
+        list.addView(LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL; background = round(Color.rgb(0x1B, 0x13, 0x45), if (ok == false) BallUi.PINK else 0); setPadding(px(26), px(14), px(20), px(14))
+            addView(text(when (ok) { true -> "✓"; false -> "！"; null -> "・" }, 40, true, when (ok) { true -> BallUi.CYAN; false -> BallUi.PINK; null -> Color.WHITE }).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(px(56), WRAP_CONTENT))
+            addView(LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL
+                addView(text(title, 32, true)); if (sub.isNotEmpty()) addView(text(sub, 25, false, Color.rgb(0xCF, 0xC9, 0xEE))) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { leftMargin = px(10) })
+            if (button != null) addView(text(button, 30, true).apply { gravity = Gravity.CENTER; background = round(Color.rgb(0x5A, 0x3F, 0xD6), 0, 18); setPadding(px(26), px(12), px(26), px(12)); minWidth = px(210); setOnClickListener { act() } })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12) })
+    }
+
+    private fun draw() {
+        if (typing) return
+        list.removeAllViews()
+        val ball = BallUi.allowed(this)
+        row("Gemini 金鑰", tip.ifBlank { if (prefs.key.isBlank()) "把金鑰存成文字檔（.txt）放進 USB，插上後按「讀取」" else "已經有了" }, prefs.key.isNotBlank(), "讀取 USB") { readUsb() }
+        row("浮在其他畫面上", if (ball) "已允許" else "要允許，高德和 YouTube 上面才看得到圓球", ball, if (ball) null else "去允許") {
+            try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+            catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
+        row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
+        row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }
+        row("說話的聲音", "現在是：${Voice.name(prefs.voice)}", null, "換一種") { Voice.change(this, "next", false); draw() }
+        row("住的地方", "現在是：${prefs.place}（問天氣時用）", null, "修改") { ask("住的地方", prefs.place, InputType.TYPE_CLASS_TEXT) { prefs.place = it } }
+        row("手動輸入金鑰", "沒有 USB 時才用", null, "輸入") { ask("Gemini 金鑰", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) { if (it.length > 20) { prefs.key = it; prefs.model = ""; tip = "已經有了"; Voice.prepare(this) } else tip = "金鑰太短，請再看一次" } }
+        row("關閉小寶", "圓球會收起來；再打開小寶就會回來", null, "關閉") { prefs.quit = true; stopService(Intent(this, CarService::class.java)); finish() }
+    }
+
+    private fun readUsb() {
+        tip = "正在找…"; draw()
+        Thread {
+            val k = KeyFinder.find(this)
+            if (k == null) tip = "找不到。請看 USB 有沒有插好，文字檔要是 .txt" else { prefs.key = k.first; prefs.model = ""; tip = "已從「${k.second}」讀到金鑰"; Voice.prepare(this) }
+            runOnUiThread { draw() }
+        }.start()
+    }
+
+    /** 直接在列表裡改，不跳大視窗 */
+    private fun ask(title: String, old: String, type: Int, save: (String) -> Unit) {
+        typing = true; list.removeAllViews()
+        val e = EditText(this).apply { setText(old); inputType = type; setTextSize(0, 36 * u); setTextColor(Color.WHITE); setSingleLine(); setSelection(length()) }
+        list.addView(text(title, 34, true))
+        list.addView(e, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        fun close() { typing = false; (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(e.windowToken, 0); draw() }
+        fun ok() { save(e.text.toString().trim()); close() }
+        e.setOnEditorActionListener { _, _, _ -> ok(); true }
+        typing = false
+        row("改好了按「確定」", "", null, "確定") { ok() }
+        row("不改了", "", null, "返回") { close() }
+        typing = true
+        e.requestFocus(); e.post { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(e, 0) }
+    }
+
+    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else super.onBackPressed() }
+
+    /** 只給雲端模擬車機測試用；正式版不會動 */
+    private fun hook(i: Intent) {
+        if (!BuildConfig.HOOKS) return
+        i.getStringExtra("ws")?.let { prefs.ws = it }
+        i.getStringExtra("key")?.let { prefs.key = it }
+        i.getStringExtra("wav")?.let { CarService.testWav = it }
+        if (i.hasExtra("realmic")) CarService.realMic = i.getBooleanExtra("realmic", false)
+        i.getStringExtra("tool")?.let { n -> val a = i.getStringExtra("args") ?: "{}"
+            Thread { val r = Tools.run(this, n, org.json.JSONObject(a)); Core.log("TOOL $n → " + r.toString().take(900)) }.start() }
+        i.getStringExtra("cmd")?.let { CarService.send(this, it) }
+        if (i.getBooleanExtra("bg", false)) moveTaskToBack(true)
+    }
+}
