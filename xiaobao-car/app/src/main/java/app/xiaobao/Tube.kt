@@ -31,15 +31,17 @@ object Tube {
     fun play(c: Context, names: String): String {
         val p = pkg(c); val words = names.split("|").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         val info = Info(c); val got = LinkedHashMap<String, Clip>()
-        for (w in words.take(3)) {
+        // 先用 YouTube 自己的搜尋（和他在 YouTube 打字找的一樣準），不行才用 Yahoo
+        for (x in page(c, words.first())) got.getOrPut(x.id) { x }
+        val own = got.isNotEmpty()
+        if (!own) for (w in words.take(3)) {
             val a = info.videos(w); for (i in 0 until a.length()) a.getJSONObject(i).let { got.getOrPut(it.getString("影片代號")) { Clip(it.getString("影片代號"), it.getString("名稱")) } }
             if (got.size >= 4) break
         }
-        if (got.isEmpty()) for (x in page(c, words.first())) got.getOrPut(x.id) { x }
-        // 片名真的有提到的排前面
+        // Yahoo 的順序不太準：片名真的有提到的排前面
         fun score(x: Clip): Int { val t = norm(x.name); return words.maxOf { w -> val parts = w.split(" ", "　").map(::norm).filter { it.isNotEmpty() }; if (parts.isEmpty()) 0 else parts.count { t.contains(it) } * 100 / parts.size } }
-        val l = got.values.toList().sortedByDescending { score(it) }
-        Core.log("YouTube 找「$names」：" + l.take(4).joinToString { it.name.take(24) })
+        val l = got.values.toList().let { if (own) it else it.sortedByDescending { x -> score(x) } }
+        Core.log("YouTube 找「$names」（${if (own) "YouTube" else "Yahoo"}）：" + l.take(4).joinToString { it.name.take(24) })
         if (l.isEmpty()) { Desk.run(c, "youtube", "query" to words.first()); on = true; list = emptyList(); return "找不到可以直接播的，已在 YouTube 打開搜尋" }
         list = l; at = 0
         return go(c, p, 0)
@@ -63,11 +65,11 @@ object Tube {
         am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, k, 0)); am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, k, 0))
     }
 
-    /** 備用：直接讀 YouTube 的搜尋頁 */
+    /** 讀 YouTube 的搜尋頁 */
     private fun page(c: Context, q: String): List<Clip> = try {
-        val h = Core.http(c).newBuilder().readTimeout(12, java.util.concurrent.TimeUnit.SECONDS).build().newCall(okhttp3.Request.Builder()
-            .url("https://www.youtube.com/results?hl=zh-TW&search_query=" + Uri.encode(q)).header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36").header("Accept-Language", "zh-TW").build())
+        val h = Core.http(c).newBuilder().readTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build().newCall(okhttp3.Request.Builder()
+            .url("https://www.youtube.com/results?hl=zh-TW&search_query=" + Uri.encode(q)).header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36").header("Accept-Language", "zh-TW").header("Cookie", "SOCS=CAI").build())
             .execute().use { it.body?.string() ?: "" }
-        Regex("\"videoRenderer\":\\{\"videoId\":\"([\\w-]{11})\".*?\"title\":\\{\"runs\":\\[\\{\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(h).take(8).map { Clip(it.groupValues[1], it.groupValues[2].replace("\\u0026", "&").replace("\\\"", "\"")) }.toList()
+        Regex("(?s)\"videoRenderer\":\\{\"videoId\":\"([\\w-]{11})\".*?\"title\":\\{\"runs\":\\[\\{\"text\":\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(h).take(8).map { Clip(it.groupValues[1], it.groupValues[2].replace("\\u0026", "&").replace("\\\"", "\"")) }.toList()
     } catch (e: Throwable) { Core.log("YouTube 搜尋頁：${e.message}"); emptyList() }
 }

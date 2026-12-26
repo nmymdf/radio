@@ -6,7 +6,7 @@ android {
     defaultConfig { minSdk = 21; targetSdk = 28; versionCode = 1; versionName = "1" }
     flavorDimensions += "who"
     productFlavors {
-        listOf(Triple("amap", "com.autonavi.amapauto", "高德地图"), Triple("youtube", "com.google.android.youtube", "YouTube"), Triple("game", "com.test.game", "小遊戲"),
+        listOf(Triple("amap", "com.autonavi.amapauto", "高德地图"), Triple("youtube", "com.google.android.youtube", "YouTube"), Triple("tube", "app.revanced.android.youtube", "YouTube"), Triple("game", "com.test.game", "小遊戲"),
             Triple("shield", "test.shield", "神盾測速照相"), Triple("phone", "test.btphone", "蓝牙电话"), Triple("fm", "test.fmradio", "收音机")).forEach { (n, id, label) ->
             create(n) { dimension = "who"; applicationId = id; manifestPlaceholders["label"] = label }
         }

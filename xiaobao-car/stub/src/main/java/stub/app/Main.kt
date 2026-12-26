@@ -13,6 +13,7 @@ class Main : Activity() {
         val label = applicationInfo.loadLabel(packageManager)
         Log.i("STUB", "$label 打開 ${show(i)}")
         setContentView(TextView(this).apply { text = "$label（替身）\n${show(i)}"; textSize = 40f; setPadding(60, 60, 60, 60) })
+        if (packageName.contains("youtube") && i.action == Intent.ACTION_VIEW) Tube.play(applicationContext, i.dataString ?: "")
         if (packageName.contains("shield")) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("s", "s", NotificationManager.IMPORTANCE_LOW))
@@ -29,5 +30,33 @@ class Ear : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Log.i("STUB", "${c.applicationInfo.loadLabel(c.packageManager)} 收到 ${show(i)}")
         if (i.action == "stub.EXIT") (c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancelAll()
+    }
+}
+
+/** 替身 YouTube：跟真的一樣會要聲音、被別人借走聲音時暫停、還回來就接著播，也聽媒體按鍵 */
+object Tube {
+    private var tr: android.media.AudioTrack? = null
+    private var se: android.media.session.MediaSession? = null
+    private var again = false
+    private fun state(c: Context, on: Boolean) {
+        if (on) tr?.play() else tr?.pause()
+        se?.setPlaybackState(android.media.session.PlaybackState.Builder().setActions(android.media.session.PlaybackState.ACTION_PLAY or android.media.session.PlaybackState.ACTION_PAUSE)
+            .setState(if (on) 3 else 2, 0, 1f).build())
+        Log.i("STUB", if (on) "YouTube 播放中" else "YouTube 暫停了")
+    }
+    fun play(c: Context, url: String) {
+        Log.i("STUB", "YouTube 影片 $url")
+        val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        val f = android.media.AudioManager.OnAudioFocusChangeListener { g ->
+            when (g) { 1 -> if (again) { again = false; state(c, true) }
+                -1 -> { again = false; state(c, false) }
+                else -> if (se?.controller?.playbackState?.state == 3) { again = true; state(c, false) } } }
+        if (tr == null) {
+            val n = 44100; val b = ShortArray(n) { (Math.sin(it * 440 * 2 * Math.PI / n) * 6000).toInt().toShort() }
+            tr = android.media.AudioTrack(3, n, 4, 2, n * 2, 0).apply { write(b, 0, n); setLoopPoints(0, n, -1) }
+            se = android.media.session.MediaSession(c, "tube").apply { setFlags(3); isActive = true
+                setCallback(object : android.media.session.MediaSession.Callback() { override fun onPlay() { am.requestAudioFocus(f, 3, 1); state(c, true) }; override fun onPause() { again = again && false; state(c, false) } }) }
+        }
+        am.requestAudioFocus(f, 3, 1); again = false; state(c, true)
     }
 }
