@@ -56,7 +56,9 @@ object Tube {
     private fun go(c: Context, p: String, i: Int): String {
         try { Desk.run(c, "music", "action" to "pause") } catch (e: Throwable) { Core.log("請音樂停：${e.message}") }
         val x = list[i]; at = i; on = true; used = true; hold = false
-        c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=${x.id}")).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // vnd.youtube 會直接進播放畫面；用網址的話，有些舊版 YouTube 會轉去開瀏覽器
+        fun open(u: String) = c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        try { open("vnd.youtube:${x.id}") } catch (e: android.content.ActivityNotFoundException) { open("https://www.youtube.com/watch?v=${x.id}") }
         Core.log("YouTube 播放：${x.name}")
         return "正在播《${x.name}》"
     }
