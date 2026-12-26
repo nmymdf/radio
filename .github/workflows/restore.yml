@@ -1,5 +1,5 @@
 name: Build Restore
-# 車機桌面還原版：v2.1 的內容，但可以直接蓋過 v2.2 安裝
+# 車機桌面還原版：v2.1 的內容，但可以直接蓋過 v2.3 安裝
 on:
   push:
     branches: [ main ]
@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
       - run: |
-          cd carhome; sed -i 's/versionCode = 13/versionCode = 15/' app/build.gradle.kts; git diff --stat
+          cd carhome; sed -i 's/versionCode = 13/versionCode = 17/' app/build.gradle.kts; git diff --stat
           gradle :app:assembleRelease --no-daemon | tail -5; mkdir ../o; cp app/build/outputs/apk/release/app-release.apk ../o/carhome-restore.apk
           cd ../o; echo "build ${GITHUB_SHA}" > BUILD.txt; git init -qb apk-restore; git add .
           git -c user.name=github-actions -c user.email=actions@github.com commit -qm "restore v2.1"

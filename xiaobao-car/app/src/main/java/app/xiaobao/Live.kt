@@ -107,7 +107,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             low.contains("quota") || low.contains("exhausted") || low.contains("429") -> "今天的免費額度用完了，請明天再試"
             low.contains("api key") || low.contains("api_key") || low.contains("403") || low.contains("permission") -> "Gemini 金鑰不對，請到設定重新輸入"
             low.contains("certif") || low.contains("trust anchor") || low.contains("ssl") -> "安全連線失敗，請檢查車機的日期時間對不對"
-            low.contains("resolve") || low.contains("connect") || low.contains("timeout") || low.contains("network") -> "連不上網路，請看手機熱點有沒有開"
+            low.contains("resolve") || low.contains("connect") || low.contains("timeout") || low.contains("network") || low.contains("eof") || low.contains("abort") || low.contains("reset") || low.contains("closed") || low.contains("pong") || low.contains("socket") -> "網路斷了，請看手機熱點有沒有開"
             else -> "連線失敗：$m"
         }
     }
@@ -136,10 +136,10 @@ class Live(private val c: Context, private val player: Player, private val hello
             看病、吃藥、法律、金錢的事，給一般資訊，並提醒他問專業的人。
             你可以控制車機的所有功能。他要你做事時，直接用工具做，做成功就不用說話，沒做成功才用一句話說原因。
             他在開車，不要叫他看螢幕慢慢讀，也不要叫他動手操作，除非真的只能用手。
-            放歌：先用 car_play_song 找車機裡的歌（歌名和歌手都要給繁體、簡體，外文歌再加原文，用 | 隔開）。車機裡沒有，就直接改用 car_youtube 找，不用問他。
+            放歌：先用 car_play_song 找車機裡的歌（歌名和歌手都要給繁體、簡體，外文歌再加原文，用 | 隔開）。車機裡沒有，就直接改用 car_youtube 播，不用問他。他說 YouTube 時就直接用 car_youtube，會自己開始播。
             電台用 car_radio。只說「放音樂」就用 car_music 的 play。
             去某個地方用 car_navigate；「附近的某某」也用它，near 填 true。工具回清單時，唸編號、店名和幾公里，問他要去第幾個，他回答後用 car_go_number。回家、去公司、結束導航、不走高速用 car_nav。
-            指南針、時鐘用 car_clock。神盾用 car_shield。打開其他 App 用 car_open_app。問現在在哪條路、正在播什麼、開了多久，用 car_status。
+            指南針、時鐘用 car_clock。神盾用 car_shield。清記憶體用 car_clean。打開其他 App 用 car_open_app。問現在在哪條路、正在播什麼、開了多久，用 car_status。
             車上的音樂、導航的語音、收音機的說話聲，不是使用者在跟你說話，不要回應。
             ${if (Core.recent.isNotBlank() && System.currentTimeMillis() - Core.endedAt < 5 * 60_000) "幾分鐘前你們才聊過，他可能會接著說。剛才的對話：" + Core.recent.replace("\n", "；") else ""}
             ${if (System.currentTimeMillis() - Tools.videosAt < 30 * 60_000) "剛才唸給他聽的地點清單（要去第幾個就用 car_go_number）：" + Tools.videos else ""}

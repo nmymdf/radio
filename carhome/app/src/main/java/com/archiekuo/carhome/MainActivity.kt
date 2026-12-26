@@ -163,6 +163,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             homeTick++
+            wakeXiaobao()
         }
         handleTestIntent(intent)
     }
@@ -191,7 +192,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.homeStarted = true
-        // 有裝小寶的話，把圓球叫出來（有些車機會擋開機自動啟動）
+        wakeXiaobao()
+    }
+
+    /** 有裝小寶的話，把圓球叫出來（有些車機會擋開機自動啟動，或把它清掉）；按一下首頁鍵也會再叫一次 */
+    private fun wakeXiaobao() {
         runCatching { sendBroadcast(Intent("com.archiekuo.xiaobao.WAKE").setClassName("com.archiekuo.xiaobao", "app.xiaobao.WakeReceiver").addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)) }
     }
 

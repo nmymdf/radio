@@ -14,8 +14,8 @@ android {
         applicationId = "com.archiekuo.xiaobao"
         minSdk = 21
         targetSdk = 22      // 權限在安裝時就給好，車上不用一個一個按
-        versionCode = 30
-        versionName = "3.0"
+        versionCode = 31
+        versionName = "3.1"
         buildConfigField("boolean", "HOOKS", "$hooks")
     }
     buildFeatures { buildConfig = true }

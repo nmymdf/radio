@@ -39,7 +39,9 @@ object Tools {
             s("query", "要去的地方，寫正式的名稱；有說地區就加在前面，例如 新店 鼎泰豐。地址要完整，含縣市、路名、門牌"), Triple("near", "BOOLEAN", "他說附近的、最近的，填 true"), need = 1))
         .put(f("car_go_number", "導航到剛才清單裡的第幾個", n("number", "編號")))
         .put(f("car_nav", "其他導航動作", s("action", "home 回家、work 去公司、open 打開導航、stop 結束導航、no_highway 不走高速公路、no_toll 避開收費、fast 恢復最快的路")))
-        .put(f("car_youtube", "在車機的 YouTube 找影片或歌；只要打開就留空白", s("query", "要找的內容"), need = 0))
+        .put(f("car_youtube", "用車機的 YouTube 播放影片、歌、某位歌手，會自動找到並直接播第一部；只要打開 YouTube 就留空白", s("query", "要播的內容，繁體|簡體|原文，用 | 隔開；沒聽過的人名就照他說的音寫，不要換成別人，例如 周杰倫 青花瓷|周杰伦 青花瓷"), need = 0))
+        .put(f("car_youtube_other", "換播剛才找到的另一部 YouTube 影片", s("which", "next 下一部、previous 上一部，或第幾部的數字")))
+        .put(f("car_clean", "清除車機用不到的記憶體，關掉背景沒在用的 App。他說清記憶體、車機好慢、變順一點時用"))
         .put(f("car_shield", "打開或關閉神盾（測速照相提醒 App）", s("state", "on 或 off")))
         .put(f("car_clock", "桌面上的圓要顯示什麼", s("mode", "compass 指南針、clock 大時鐘、both 時鐘和指南針一起")))
         .put(f("car_page", "打開車機桌面的某一頁", s("name", "home 回桌面、settings 桌面設定、weather 天氣、music 歌曲清單、apps 所有 App、nav 導航按鈕、usb 選放歌的 USB、memory 記憶體與背景 App")))
@@ -51,18 +53,18 @@ object Tools {
         .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("end_conversation", "使用者表示聊完了，結束這次對話"))
 
-    fun label(name: String) = when (name) { "car_navigate" -> "正在找地點…"; "car_play_song", "car_radio" -> "正在找…"; else -> if (name.startsWith("car_")) "好" else "正在查資料…" }
+    fun label(name: String) = when (name) { "car_navigate" -> "正在找地點…"; "car_play_song", "car_radio", "car_youtube" -> "正在找…"; "car_clean" -> "正在清記憶體…"; else -> if (name.startsWith("car_")) "好" else "正在查資料…" }
 
     /** 做完沒有聲音也看不太出來的，應一聲 */
     val ACK = setOf("car_clock", "car_setting", "car_nav", "car_shield")
     /** 做完就讓出聲音（音樂、導航、別的 App 要開始了） */
-    fun ends(name: String, a: JSONObject) = name in setOf("car_play_song", "car_radio", "car_source", "car_music", "car_youtube", "car_go_number", "car_navigate", "car_open_app", "car_shield") ||
+    fun ends(name: String, a: JSONObject) = name in setOf("car_play_song", "car_radio", "car_source", "car_music", "car_youtube", "car_youtube_other", "car_go_number", "car_navigate", "car_open_app", "car_shield") ||
         name == "car_nav" || (name == "car_page" && a.optString("name") != "home")
 
     // the same order again within seconds comes from the model, not from him
     private val lately = HashMap<String, Long>()
     private fun again(name: String, a: JSONObject): Boolean {
-        val span = when (name) { "car_music", "car_volume" -> 2_500L; "car_play_song", "car_radio", "car_youtube", "car_go_number", "car_navigate", "car_nav", "car_open_app", "car_shield" -> 8_000L; else -> return false }
+        val span = when (name) { "car_music", "car_volume" -> 2_500L; "car_play_song", "car_radio", "car_youtube", "car_youtube_other", "car_clean", "car_go_number", "car_navigate", "car_nav", "car_open_app", "car_shield" -> 8_000L; else -> return false }
         val k = name + a.keys().asSequence().toList().sorted().joinToString { it + "=" + a.opt(it) }; val now = android.os.SystemClock.elapsedRealtime()
         synchronized(lately) { val t = lately.put(k, now); return t != null && now - t < span }
     }
@@ -80,10 +82,14 @@ object Tools {
                 "search_web" -> Info(c).search(a.getString("query"))
                 "read_page" -> Info(c).page(a.getString("url"))
                 "get_price" -> Info(c).price(a.getString("symbol"))
-                "car_play_song" -> done(Desk.run(c, "music_play", a))
-                "car_music" -> done(Desk.run(c, "music", a))
-                "car_radio" -> done(Desk.run(c, "radio_play", a))
-                "car_source" -> done(Desk.run(c, "source", a))
+                "car_play_song" -> done(Desk.run(c, "music_play", a)).also { Tube.on = false }
+                "car_music" -> {
+                    val k = a.optString("action")
+                    if (Tube.on && k in setOf("pause", "play", "next", "previous")) done(when (k) { "next" -> Tube.step(c, 1); "previous" -> Tube.step(c, -1); else -> { Tube.hold = k == "pause"; Tube.key(c, k == "pause"); "好了" } })
+                    else { Tube.on = false; done(Desk.run(c, "music", a)) }
+                }
+                "car_radio" -> done(Desk.run(c, "radio_play", a)).also { Tube.on = false }
+                "car_source" -> done(Desk.run(c, "source", a)).also { Tube.on = false }
                 "car_volume" -> done(volume(c, a.optString("action"), a.optDouble("value", Double.NaN)))
                 "car_navigate" -> navigate(c, a.getString("query").trim(), a.optBoolean("near"))
                 "car_go_number" -> {
@@ -91,7 +97,9 @@ object Tools {
                     done(go(c, picks.getOrNull(i - 1) ?: throw IllegalStateException(if (picks.isEmpty()) "現在沒有清單，要先找地點" else "清單只有 ${picks.size} 個")))
                 }
                 "car_nav" -> done(Desk.run(c, "nav", a))
-                "car_youtube" -> done(Desk.run(c, "youtube", a))
+                "car_youtube" -> { val q = a.optString("query").trim(); if (q.isEmpty()) done(Desk.run(c, "youtube")).also { Tube.on = true } else done(Tube.play(c, q)) }
+                "car_youtube_other" -> { val w = a.optString("which"); done(when { w.startsWith("n") -> Tube.step(c, 1); w.startsWith("p") -> Tube.step(c, -1); else -> Tube.number(c, w.filter { it.isDigit() }.toIntOrNull() ?: 0) }) }
+                "car_clean" -> tell(Cleaner.run(c))
                 "car_shield" -> done(Desk.run(c, "shield", a))
                 "car_clock" -> done(Desk.run(c, "circle", a))
                 "car_page" -> done(Desk.run(c, "page", a))

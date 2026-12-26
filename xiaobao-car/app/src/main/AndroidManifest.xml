@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- 從 USB 讀金鑰文字檔 -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- 清記憶體：關背景沒在用的 App -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries><package android:name="com.archiekuo.carhome" /></queries>
     <application

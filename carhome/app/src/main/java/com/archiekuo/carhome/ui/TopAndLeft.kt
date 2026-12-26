@@ -148,7 +148,7 @@ fun ClockCompass(now: Long, heading: Float?, mode: Int = 0, diameter: Int = 300,
                     Text(deg, fontSize = (30 * k).sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, modifier = Modifier.padding(top = (6 * k).dp))
                 }
                 else -> {
-                    Text(time, fontSize = (80 * k).sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = (80 * k).sp, maxLines = 1)
+                    Text(time, fontSize = (69 * k).sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = (72 * k).sp, maxLines = 1)
                     Text(headingText(heading), fontSize = (25 * k).sp, fontWeight = FontWeight.Bold, color = C.Gold, maxLines = 1, modifier = Modifier.padding(top = (6 * k).dp))
                 }
             }

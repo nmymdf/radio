@@ -72,7 +72,7 @@ class BallUi(private val c: Context, private val player: Player) {
     private fun refresh() {
         val b = ball ?: return
         val on = Core.st != St.IDLE || Core.note.isNotBlank() || Core.cards.isNotEmpty()
-        b.visibility = if (on) View.GONE else View.VISIBLE
+        b.visibility = if (on || Core.page) View.GONE else View.VISIBLE
         if (!on) { bar?.let { try { wm.removeView(it) } catch (e: Throwable) {} }; bar = null; return }
         val hh = ((if (Core.cards.isNotEmpty()) 140 + 16 + 214 else 140) * s).toInt()
         val now = bar

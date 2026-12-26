@@ -33,6 +33,8 @@ object Core {
     var onChange: (() -> Unit)? = null
     /** The user closed the screen: everything goes on by voice alone until they open it. */
     @Volatile var dark = false
+    /** 設定頁開著：圓球先收起來，才不會蓋住按鈕 */
+    @Volatile var page = false
     /** Called as BoBo: this conversation is in English. */
     @Volatile var en = false
     @Volatile var onDark: ((Boolean) -> Unit)? = null

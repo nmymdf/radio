@@ -55,8 +55,10 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); hook(i) }
 
+    override fun onPause() { super.onPause(); Core.page = false; Core.changed() }
+
     override fun onResume() {
-        super.onResume()
+        super.onResume(); Core.page = true; Core.changed()
         if (prefs.quit) return
         CarService.send(this, CarService.SHOW)
         Thread {

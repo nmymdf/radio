@@ -82,7 +82,7 @@ class CarService : Service() {
     private val am by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val focus = AudioManager.OnAudioFocusChangeListener { }
     @Suppress("DEPRECATION") private fun hushMusic() { val r = am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT); Core.log(if (r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "音樂先讓開" else "音樂沒有讓開") }
-    @Suppress("DEPRECATION") private fun musicBack() { am.abandonAudioFocus(focus); Core.log("音樂可以回來了") }
+    @Suppress("DEPRECATION") private fun musicBack() { am.abandonAudioFocus(focus); Core.log("音樂可以回來了"); if (Tube.hold) { Tube.hold = false; Core.main.postDelayed({ Tube.key(this, true) }, 700) } }
 
     // ---- 麥克風 ----
     private val frame = 1600                      // 0.1 秒
