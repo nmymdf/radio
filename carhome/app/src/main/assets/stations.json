@@ -1,0 +1,401 @@
+[
+{
+"id": "http://n03.rcs.revma.com/x27mfpztxp3vv",
+"name": "ICRT",
+"rb": "ICRT",
+"url": "http://n03.rcs.revma.com/x27mfpztxp3vv",
+"hls": false
+},
+{
+"id": "https://n10.rcs.revma.com/em90w4aeewzuv",
+"name": "飛碟電台",
+"rb": "飛碟聯播網 飛碟電台",
+"url": "https://n10.rcs.revma.com/em90w4aeewzuv",
+"hls": false
+},
+{
+"id": "https://n02-eu1.rcs.revma.com/s1zttsg3qtzuv",
+"name": "中廣流行網",
+"rb": "i like radio",
+"url": "https://n02-eu1.rcs.revma.com/s1zttsg3qtzuv",
+"hls": false
+},
+{
+"id": "https://n03.rcs.revma.com/78fm9wyy2tzuv",
+"name": "中廣新聞網",
+"rb": "中廣新聞網",
+"url": "https://n03.rcs.revma.com/78fm9wyy2tzuv",
+"hls": false
+},
+{
+"id": "https://stream.pbs.gov.tw/live/PBS/playlist.m3u8",
+"name": "警察廣播電台",
+"rb": "警察廣播電臺 - 全國治安交通網 FM 104.9",
+"url": "https://stream.pbs.gov.tw/live/PBS/playlist.m3u8",
+"hls": true
+},
+{
+"id": "http://202.39.43.67:1935/live/RA000012/chunklist.m3u8",
+"name": "好事聯播網",
+"rb": "好事聯播網 高雄港都",
+"url": "http://202.39.43.67:1935/live/RA000012/chunklist.m3u8",
+"hls": true
+},
+{
+"id": "http://202.39.43.67:1935/live/RA000076/chunklist.m3u8",
+"name": "漢聲廣播電台",
+"rb": "漢聲調頻",
+"url": "http://202.39.43.67:1935/live/RA000076/chunklist.m3u8",
+"hls": true
+},
+{
+"id": "https://n13.rcs.revma.com/xpgtqc74hv8uv",
+"name": "亞洲電台",
+"rb": "AsiaFM 亞洲電台",
+"url": "https://n13.rcs.revma.com/xpgtqc74hv8uv",
+"hls": false
+},
+{
+"id": "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/chunklist.m3u8",
+"name": "中央廣播電台",
+"rb": "RTI 臺灣之音",
+"url": "https://streamak0138.akamaized.net/live0138lh-mbm9/_definst_/rti3/chunklist.m3u8",
+"hls": true
+},
+{
+"id": "http://125.227.87.206:8000/FM98.5",
+"name": "寶島聯播網",
+"rb": "寶島聯播網",
+"url": "http://125.227.87.206:8000/FM98.5",
+"hls": false
+},
+{
+"id": "http://taiwan-radio.tw:8000/ML.FM97.1",
+"name": "大千電台",
+"rb": "大千電台",
+"url": "http://taiwan-radio.tw:8000/ML.FM97.1",
+"hls": false
+},
+{
+"id": "https://flv.ccdntech.com/live/_definst_/mp4:vod117_Live/live1/chunklist_w872521607.m3u8",
+"name": "正聲廣播",
+"rb": "正聲廣播電台FM104",
+"url": "https://flv.ccdntech.com/live/_definst_/mp4:vod117_Live/live1/chunklist_w872521607.m3u8",
+"hls": true
+},
+{
+"id": "https://stream.ginnet.cloud/live0130lo-yfyo/_definst_/fm/playlist.m3u8",
+"name": "台北廣播電台",
+"rb": "台北廣播電台",
+"url": "https://stream.ginnet.cloud/live0130lo-yfyo/_definst_/fm/playlist.m3u8",
+"hls": true
+},
+{
+"id": "https://n08.rcs.revma.com/akqrbx94gbkvv",
+"name": "講客廣播",
+"rb": "講客廣播電台",
+"url": "https://n08.rcs.revma.com/akqrbx94gbkvv",
+"hls": false
+},
+{
+"id": "https://n06.rcs.revma.com/srn5f9kmwxhvv",
+"name": "環宇廣播",
+"rb": "環宇廣播電台",
+"url": "https://n06.rcs.revma.com/srn5f9kmwxhvv",
+"hls": false
+},
+{
+"id": "https://stream.ginnet.cloud/live0119lo-p4rb/_definst_/classic/playlist.m3u8",
+"name": "佳音電台",
+"rb": "佳音經典音樂網",
+"url": "https://stream.ginnet.cloud/live0119lo-p4rb/_definst_/classic/playlist.m3u8",
+"hls": true
+},
+{
+"id": "http://npr-ice.streamguys1.com/live.mp3",
+"name": "NPR",
+"rb": "NPR 24 Hour Program Stream",
+"url": "http://npr-ice.streamguys1.com/live.mp3",
+"hls": false
+},
+{
+"id": "http://fm939.wnyc.org/wnycfm.aac",
+"name": "WNYC 紐約",
+"rb": "WNYC 93.9 FM",
+"url": "http://fm939.wnyc.org/wnycfm.aac",
+"hls": false
+},
+{
+"id": "https://hls.kqed.org/hls/kqed_app/playlist.m3u8",
+"name": "KQED 舊金山",
+"rb": "KQED 88.5FM NPR - San Francisco, CA (128 AAC)",
+"url": "https://hls.kqed.org/hls/kqed_app/playlist.m3u8",
+"hls": true
+},
+{
+"id": "https://kexp.streamguys1.com/kexp160.aac?listenerid=f4bcb5c771d830fbdd4195088a946ea6&awparams=companionAds%3Atrue",
+"name": "KEXP 西雅圖",
+"rb": "KEXP",
+"url": "https://kexp.streamguys1.com/kexp160.aac?listenerid=f4bcb5c771d830fbdd4195088a946ea6&awparams=companionAds%3Atrue",
+"hls": false
+},
+{
+"id": "https://streams.kcrw.com/e24_mp3",
+"name": "KCRW 洛杉磯",
+"rb": "KCRW ECLECTIC 24",
+"url": "https://streams.kcrw.com/e24_mp3",
+"hls": false
+},
+{
+"id": "https://knkx-live-a.edge.audiocdn.com/6285_256k",
+"name": "Jazz24",
+"rb": "Jazz24",
+"url": "https://knkx-live-a.edge.audiocdn.com/6285_256k",
+"hls": false
+},
+{
+"id": "https://ais-sa8.cdnstream1.com/3629_128.mp3",
+"name": "WBGO 爵士",
+"rb": "WBGO Jazz 88.3 FM",
+"url": "https://ais-sa8.cdnstream1.com/3629_128.mp3",
+"hls": false
+},
+{
+"id": "https://stream.wqxr.org/wqxr-web?nyprBrowserId=32c67956bf1d5600",
+"name": "WQXR 古典",
+"rb": "WQXR",
+"url": "https://stream.wqxr.org/wqxr-web?nyprBrowserId=32c67956bf1d5600",
+"hls": false
+},
+{
+"id": "https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP256.mp3",
+"name": "KUSC 古典",
+"rb": "KUSC",
+"url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP256.mp3",
+"hls": false
+},
+{
+"id": "https://hls.somafm.com/hls/groovesalad/FLAC/program.m3u8",
+"name": "SomaFM Groove Salad",
+"rb": "SomaFM Groove Salad (HLS FLAC)",
+"url": "https://hls.somafm.com/hls/groovesalad/FLAC/program.m3u8",
+"hls": true
+},
+{
+"id": "http://stream01048.westreamradio.com/wsm-am-mp3",
+"name": "WSM 鄉村",
+"rb": "WSM 650 Nashville, TN",
+"url": "http://stream01048.westreamradio.com/wsm-am-mp3",
+"hls": false
+},
+{
+"id": "https://ice24.securenetsystems.net/WWKC?playSessionID=426A3439-F802-AB34-B26FD241D2991F78&type=.mp3&autoPlay=true",
+"name": "181.fm 鄉村",
+"rb": "Kickin Country 104.9",
+"url": "https://ice24.securenetsystems.net/WWKC?playSessionID=426A3439-F802-AB34-B26FD241D2991F78&type=.mp3&autoPlay=true",
+"hls": false
+},
+{
+"id": "https://streaming.live365.com/a71055",
+"name": "181.fm 80 年代",
+"rb": "Awesome 80s",
+"url": "https://streaming.live365.com/a71055",
+"hls": false
+},
+{
+"id": "http://listen.181fm.com/181-goodtime_128k.mp3",
+"name": "181.fm 老歌",
+"rb": "181.FM - Good Time Oldies Radio",
+"url": "http://listen.181fm.com/181-goodtime_128k.mp3",
+"hls": false
+},
+{
+"id": "http://stream0.wfmu.org/freeform-high.aac",
+"name": "WFMU",
+"rb": "WFMU",
+"url": "http://stream0.wfmu.org/freeform-high.aac",
+"hls": false
+},
+{
+"id": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+"name": "BBC World Service",
+"rb": "BBC World Service",
+"url": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+"hls": false
+},
+{
+"id": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/ak/bbc_radio_one.m3u8",
+"name": "BBC Radio 1",
+"rb": "BBC Radio 1",
+"url": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/ak/bbc_radio_one.m3u8",
+"hls": true
+},
+{
+"id": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/cf/bbc_radio_two.m3u8",
+"name": "BBC Radio 2",
+"rb": "BBC Radio 2",
+"url": "http://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/pc_hd_abr_v2/cf/bbc_radio_two.m3u8",
+"hls": true
+},
+{
+"id": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio=320000.norewind.m3u8",
+"name": "BBC Radio 3",
+"rb": "BBC Radio 3",
+"url": "http://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio=320000.norewind.m3u8",
+"hls": true
+},
+{
+"id": "http://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio=320000.norewind.m3u8",
+"name": "BBC Radio 4",
+"rb": "BBC Radio 4",
+"url": "http://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio=320000.norewind.m3u8",
+"hls": true
+},
+{
+"id": "http://media-ice.musicradio.com/ClassicFMMP3",
+"name": "Classic FM",
+"rb": "Classic FM",
+"url": "http://media-ice.musicradio.com/ClassicFMMP3",
+"hls": false
+},
+{
+"id": "http://media-ice.musicradio.com/LBCLondon",
+"name": "LBC",
+"rb": "Lbc",
+"url": "http://media-ice.musicradio.com/LBCLondon",
+"hls": false
+},
+{
+"id": "http://media-the.musicradio.com/HeartNorthLancsCumbria",
+"name": "Heart",
+"rb": "Heart",
+"url": "http://media-the.musicradio.com/HeartNorthLancsCumbria",
+"hls": false
+},
+{
+"id": "https://media-ssl.musicradio.com/Capital",
+"name": "Capital",
+"rb": "Capital FM",
+"url": "https://media-ssl.musicradio.com/Capital",
+"hls": false
+},
+{
+"id": "https://stream-ar.hellorayo.co.uk/absoluteradio.aac?aw_0_1st.skey=1602676850&direct=true&rp_source=1",
+"name": "Absolute Radio",
+"rb": "Absolute Radio",
+"url": "https://stream-ar.hellorayo.co.uk/absoluteradio.aac?aw_0_1st.skey=1602676850&direct=true&rp_source=1",
+"hls": false
+},
+{
+"id": "http://media-the.musicradio.com/SmoothLondon",
+"name": "Smooth Radio",
+"rb": "Smooth Radio (London, UK) 48k aac+",
+"url": "http://media-the.musicradio.com/SmoothLondon",
+"hls": false
+},
+{
+"id": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4OTAzMzR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lwn~VFlnfM8yrR1xModlVBK5779EqKLIkwhfIjhM~F1xN9Zh~BcdpJBBdiEOp-eYSz37JuzrZIX5g2sJ37wswURs~OE9M--UQvOJJS1foES2UZ2MRnd9ex12MgCA1migPikkhrfHLv1EcTdN3N6Hmsbab1uIfN0YG6AmOJsu-g9BLEIqdkuf-jS24nzU8cve5r-BSti-saXWRFnMzvLn~RzY3qI2uPALTFyhNfAF~THxKRnuWelkXnT3VdZWRBPDuZr0U2lD3z0YBAB9udHpWr5e8rGsrwt~j~3O1SfzDxdkOZjiDwDZAcQl58DOLNgTC-faK4eqBvaBQt8w2LKwSw__",
+"name": "KBS Cool FM",
+"rb": "KBS Classic FM",
+"url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4OTAzMzR9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=lwn~VFlnfM8yrR1xModlVBK5779EqKLIkwhfIjhM~F1xN9Zh~BcdpJBBdiEOp-eYSz37JuzrZIX5g2sJ37wswURs~OE9M--UQvOJJS1foES2UZ2MRnd9ex12MgCA1migPikkhrfHLv1EcTdN3N6Hmsbab1uIfN0YG6AmOJsu-g9BLEIqdkuf-jS24nzU8cve5r-BSti-saXWRFnMzvLn~RzY3qI2uPALTFyhNfAF~THxKRnuWelkXnT3VdZWRBPDuZr0U2lD3z0YBAB9udHpWr5e8rGsrwt~j~3O1SfzDxdkOZjiDwDZAcQl58DOLNgTC-faK4eqBvaBQt8w2LKwSw__",
+"hls": true
+},
+{
+"id": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4ODczOTF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=EVCWJ0l4JCx17FsPwpO7pUDgGOWNpQkyK~gPNo6AUxMApmAyKDmkgjpd1~O3ld-B4Qw2WS8mD4NZurWiIOcNIUeXJ5PHGcB4aaPloBPmVbhnVYC6HJMzJnlenpAgNwgQikzqqFWVKe3RvznSgmBU1LC2jv08FpXevgA9uuHGWJ1yjoA0cz3moLTsF~AL~Jdst3MAfvQHQ~s6UC-h4Nc2WfwEJWtGoHkQnfPStBFaHTZi4Xedj1VObGK3jkc7TlQ2uADLhUviRRdGNqYByj20XKK1k4pPAAP-Q7y6RNarqtcCQheaq5~rzWvAROF-AG6WWqWfFxx674TeAdUjuXnCiQ__",
+"name": "KBS Classic FM",
+"rb": "KBS Classic FM",
+"url": "https://1fm.gscdn.kbs.co.kr/1fm_192_2.m3u8?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly8xZm0uZ3NjZG4ua2JzLmNvLmtyLyoiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTc4ODczOTF9fX1dfQ__&Key-Pair-Id=APKAICDSGT3Y7IXGJ3TA&Signature=EVCWJ0l4JCx17FsPwpO7pUDgGOWNpQkyK~gPNo6AUxMApmAyKDmkgjpd1~O3ld-B4Qw2WS8mD4NZurWiIOcNIUeXJ5PHGcB4aaPloBPmVbhnVYC6HJMzJnlenpAgNwgQikzqqFWVKe3RvznSgmBU1LC2jv08FpXevgA9uuHGWJ1yjoA0cz3moLTsF~AL~Jdst3MAfvQHQ~s6UC-h4Nc2WfwEJWtGoHkQnfPStBFaHTZi4Xedj1VObGK3jkc7TlQ2uADLhUviRRdGNqYByj20XKK1k4pPAAP-Q7y6RNarqtcCQheaq5~rzWvAROF-AG6WWqWfFxx674TeAdUjuXnCiQ__",
+"hls": true
+},
+{
+"id": "http://211.33.246.4:32954/radio_fm/myStream.sdp/playlist.m3u8",
+"name": "MBC FM4U",
+"rb": "MBC Munhwa Bangsong FM 4U",
+"url": "http://211.33.246.4:32954/radio_fm/myStream.sdp/playlist.m3u8",
+"hls": true
+},
+{
+"id": "https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8",
+"name": "CBS Music FM",
+"rb": "CBS 음악 FM",
+"url": "https://m-aac.cbs.co.kr/cbs939/_definst_/cbs939.stream/playlist.m3u8",
+"hls": true
+},
+{
+"id": "http://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/arirang_3ch_audio/chunklist_b128000.m3u8",
+"name": "Arirang Radio",
+"rb": "Arirang Radio",
+"url": "http://amdlive-ch03-ctnd-com.akamaized.net/arirang_3ch/arirang_3ch_audio/chunklist_b128000.m3u8",
+"hls": true
+},
+{
+"id": "https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8",
+"name": "TBS eFM",
+"rb": "TBS eFM",
+"url": "https://cdnefm.tbs.seoul.kr/tbs/_definst_/tbs_efm_web_360.smil/playlist.m3u8",
+"hls": true
+},
+{
+"id": "https://nhkworld-radio.nhkworld.jp/hls/live/nhkworld-radio-media2/index.m3u8",
+"name": "NHK World 國際台",
+"rb": "NHK WORLD RADIO",
+"url": "https://nhkworld-radio.nhkworld.jp/hls/live/nhkworld-radio-media2/index.m3u8",
+"hls": true
+},
+{
+"id": "https://kathy.torontocast.com:3560/;",
+"name": "J-Pop Powerplay",
+"rb": "J-Pop Powerplay",
+"url": "https://kathy.torontocast.com:3560/;",
+"hls": false
+},
+{
+"id": "http://quincy.torontocast.com:2020/stream.mp3",
+"name": "Japan Hits",
+"rb": "Japan Hits - asia DREAM radio",
+"url": "http://quincy.torontocast.com:2020/stream.mp3",
+"hls": false
+},
+{
+"id": "http://shonanbeachfm.out.airtime.pro:8000/shonanbeachfm_a",
+"name": "Shonan Beach FM",
+"rb": "Shonan Beach FM 78.9",
+"url": "http://shonanbeachfm.out.airtime.pro:8000/shonanbeachfm_a",
+"hls": false
+},
+{
+"id": "https://rthkradio1-live.akamaized.net/hls/live/2035313/radio1/index_64_a.m3u8",
+"name": "香港電台第一台",
+"rb": "香港電台第一台",
+"url": "https://rthkradio1-live.akamaized.net/hls/live/2035313/radio1/index_64_a.m3u8",
+"hls": true
+},
+{
+"id": "https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/index_56_a-p.m3u8",
+"name": "香港電台第二台",
+"rb": "RTHK radio 2",
+"url": "https://rthkaudio2-lh.akamaihd.net/i/radio2_1@355865/index_56_a-p.m3u8",
+"hls": true
+},
+{
+"id": "https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/index_64_a.m3u8",
+"name": "香港電台第四台",
+"rb": "香港電台第四台",
+"url": "https://rthkradio4-live.akamaized.net/hls/live/2040080/radio4/index_64_a.m3u8",
+"hls": true
+},
+{
+"id": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8",
+"name": "香港電台第五台",
+"rb": "香港電台第五台",
+"url": "https://rthkradio5-live.akamaized.net/hls/live/2040081/radio5/index_64_a.m3u8",
+"hls": true
+},
+{
+"id": "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8",
+"name": "新城電台",
+"rb": "香港新城电台知讯台",
+"url": "https://1603884249.rsc.cdn77.org/1603884249/index.m3u8",
+"hls": true
+}
+]

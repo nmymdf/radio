@@ -198,6 +198,45 @@ class CarApp : Application() {
         }
     }
 
+    /** 小寶：直接導航到指定座標（座標是 GPS 的，請高德自己換算） */
+    fun navTo(name: String, lat: Double, lon: Double): Boolean {
+        val pkg = navPackage() ?: return false
+        return when {
+            isAmapAuto(pkg) -> {
+                apps.launch(pkg)
+                scope.launch {
+                    delay(1800)
+                    amapBroadcast(pkg, 10038) { putExtra("POINAME", name); putExtra("LAT", lat); putExtra("LON", lon); putExtra("DEV", 1); putExtra("STYLE", 0) }
+                }
+                true
+            }
+            pkg == "com.autonavi.minimap" -> runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("androidamap://navi?sourceApplication=CarHome&poiname=" + android.net.Uri.encode(name) + "&lat=$lat&lon=$lon&dev=1&style=0"))
+                    .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+            }.getOrDefault(false)
+            pkg == "com.google.android.apps.maps" -> runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("google.navigation:q=$lat,$lon")).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+            }.getOrDefault(false)
+            else -> false
+        }
+    }
+
+    /** 小寶：結束導航 */
+    fun navStop(): Boolean {
+        val pkg = navPackage() ?: return false
+        if (!isAmapAuto(pkg)) return false
+        amapBroadcast(pkg, 10010) {}
+        return true
+    }
+
+    /** 小寶：不走高速、避開收費、恢復最快 */
+    fun navPrefer(how: String): Boolean {
+        val pkg = navPackage() ?: return false
+        if (!isAmapAuto(pkg)) return false
+        amapBroadcast(pkg, 10005) { putExtra("NAVI_ROUTE_PREFER", when (how) { "no_toll" -> 1; "no_highway" -> 3; else -> 2 }) }
+        return true
+    }
+
     /** 回家（0）或去公司（1） */
     fun navHome(company: Boolean) {
         val pkg = navPackage() ?: run { say("找不到導航 App，請長按「導航」方塊選擇"); return }
@@ -355,6 +394,17 @@ class CarApp : Application() {
         radio.pause()
         local.playSong(id)
     }
+
+    /** 小寶：說歌名＝從全部歌曲裡播那首；說歌手＝只播那幾首 */
+    fun playLocalList(ids: List<String>, one: Boolean) {
+        autoSwitchedToFm = false
+        prefs.mode.set("local")
+        radio.pause()
+        if (one) local.playSong(ids.first()) else local.playList(ids)
+    }
+
+    /** 小寶請桌面打開哪一頁（桌面看過就清掉） */
+    val pageRequest = MutableStateFlow<String?>(null)
 
     /** 切換播放模式 */
     fun switchMode(m: String) {

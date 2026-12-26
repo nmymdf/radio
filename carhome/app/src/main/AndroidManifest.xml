@@ -93,6 +93,11 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- 小寶車機版下指令的入口（程式裡會檢查簽章，只有自己的 App 能用） -->
+        <provider
+            android:name=".voice.CmdProvider"
+            android:authorities="com.archiekuo.carhome.cmd"
+            android:exported="true" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

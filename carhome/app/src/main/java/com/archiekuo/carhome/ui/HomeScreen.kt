@@ -112,6 +112,24 @@ fun HomeScreen(
 
     // 按車機的「首頁」鍵：關掉所有面板、YouTube 縮回小畫面（繼續播）
     LaunchedEffect(homeTick) { if (homeTick > 0) overlay = Overlay.None }
+    // 小寶請桌面打開某一頁
+    val asked by app.pageRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(asked) {
+        val q = asked ?: return@LaunchedEffect
+        overlay = when (q) {
+            "settings" -> Overlay.Settings
+            "weather" -> Overlay.Weather
+            "music" -> Overlay.Music
+            "apps" -> Overlay.Drawer
+            "nav" -> Overlay.NavMenu
+            "pigeon" -> Overlay.Pigeon
+            "pair" -> Overlay.PigeonPair
+            "usb" -> Overlay.UsbFolders
+            "memory" -> Overlay.Background
+            else -> Overlay.None
+        }
+        app.pageRequest.value = null
+    }
     // 桌面本身不能被「返回」關掉
     BackHandler(enabled = true) {
         when {

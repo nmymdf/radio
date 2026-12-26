@@ -118,12 +118,12 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
     private var again = false
     private val afterAgain = ArrayList<() -> Unit>()
 
+    private fun item(s: Song): MediaItem = MediaItem.Builder().setUri(s.uri).setMediaId(s.id)
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(s.title).setArtist(s.artist).build()).build()
+
     private fun load(c: MediaController) {
         if (loaded) return
-        val items = songs.map { s ->
-            MediaItem.Builder().setUri(s.uri).setMediaId(s.id)
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(s.title).setArtist(s.artist).build()).build()
-        }
+        val items = songs.map(::item)
         // 用「哪一首」找位置；那首被搬到 USB 就用檔名找；真的不在了才用第幾首
         val last = prefs.localId
         var idx = songs.indexOfFirst { it.id == last }
@@ -152,6 +152,19 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
             c.seekTo(i, 0L)
             c.prepare()
             c.play()
+        }
+    }
+
+    /** 只播這幾首（例如某位歌手的歌），播完從頭再來 */
+    fun playList(ids: List<String>) {
+        val by = songs.associateBy { it.id }
+        val pick = ids.mapNotNull { by[it] }
+        if (pick.isEmpty()) return
+        with { c ->
+            c.setMediaItems(pick.map(::item), 0, 0L)
+            c.shuffleModeEnabled = prefs.localShuffle
+            c.prepare(); c.play()
+            loaded = true // 清單換過了；點別首歌時 playSong 會發現首數不同，重新放回全部
         }
     }
 
