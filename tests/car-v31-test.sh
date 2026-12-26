@@ -57,6 +57,7 @@ listen() { adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher 
 adb root; sleep 3; adb wait-for-device; adb shell settings put system accelerometer_rotation 0; adb logcat -G 8M
 adb shell getprop ro.build.version.release > $OUT/android.txt
 
+top_() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"; }
 say "== 準備"
 for a in radio carhome xiaobao-test; do adb install -r -g apks/$a.apk | tail -1; done
 for a in apks/stub-*.apk; do adb install -r $a 2>&1 | tail -1; done
@@ -64,8 +65,10 @@ adb shell cmd package set-home-activity $H/.MainActivity; adb shell appops set $
 mk a.mp3 300 月亮代表我的心 鄧麗君; adb push a.mp3 /sdcard/Music/a.mp3; mk b.mp3 330 小城故事 鄧麗君; adb push b.mp3 /sdcard/Music/b.mp3; for f in a b; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Music/$f.mp3" >/dev/null; done; sleep 4
 listen; python3 xiaobao-car/ci/mock.py > $OUT/gemini.txt 2>&1 & MOCK=$!
 adb logcat -c; home; sleep 10; app --es ws ws://10.0.2.2:8765 --es key TESTKEY12345678901234567890 --ez bg true; home; sleep 5
-adb shell pm uninstall --user 0 com.google.android.youtube; YT=app.revanced.android.youtube; sleep 14
-top_() { adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity"; }
+YT=com.google.android.youtube; sleep 12
+T=60 t "真的 YouTube：播楊乃一" car_youtube '{"query":"楊乃一|杨乃一"}' "正在播《"; sleep 15; top_ | tee -a $R | grep -q "youtube" && pass "停在 YouTube，沒有跑去瀏覽器" || fail "跑去瀏覽器了"; shot 00-真的YouTube 1; adb logcat -d | grep -aE "START u0.*(youtube|chrome)" | tail -5 | cut -c1-260 >> $R; say "  真的 YouTube 狀態 $(playing $YT)"
+home; adb shell pm uninstall --user 0 com.google.android.youtube; YT=app.revanced.android.youtube; sleep 14
+
 yt() { say "  YouTube 狀態 $(playing $YT)（3＝播放中、2＝暫停）；$(top_ | grep -o 'u0 [^ ]*')"; }
 shot 01-時鐘 1
 
