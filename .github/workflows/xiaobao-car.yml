@@ -20,7 +20,8 @@ jobs:
         run: |
           set -o pipefail; mkdir ../o
           gradle :app:assembleRelease -Phooks=true --no-daemon 2>&1 | tee ../o/log.txt; cp app/build/outputs/apk/release/app-release.apk ../o/xiaobao-test.apk
-          gradle :app:assembleRelease --no-daemon 2>&1 | tail -5; cp app/build/outputs/apk/release/app-release.apk ../o/xiaobao.apk; ls -la ../o
+          gradle :app:assembleRelease --no-daemon 2>&1 | tail -5; cp app/build/outputs/apk/release/app-release.apk ../o/xiaobao.apk; 
+          gradle :stub:assembleDebug --no-daemon 2>&1 | tail -5; for a in $(find stub/build/outputs/apk -name "*.apk"); do cp $a ../o/$(basename $a); done; ls -la ../o
       - name: Publish
         if: always()
         run: |

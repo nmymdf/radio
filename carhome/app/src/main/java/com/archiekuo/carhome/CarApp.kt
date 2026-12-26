@@ -154,7 +154,8 @@ class CarApp : Application() {
 
     fun fmPackage(): String? =
         prefs.fmPkg.value.takeIf { it.isNotBlank() && apps.isInstalled(it) }
-            ?: apps.findByLabel("收音機", "收音机", "Radio", "FM")?.pkg?.takeIf { it != RadioRemote.PKG }
+            // 「網路收音機」名字裡也有收音機，要跳過它再找
+            ?: listOf("收音機", "收音机", "Radio", "FM").firstNotNullOfOrNull { w -> apps.apps.value.firstOrNull { it.pkg != RadioRemote.PKG && it.label.contains(w, ignoreCase = true) } }?.pkg
 
     // ---- 高德導航 ----
     private val amapAuto = listOf("com.autonavi.amapauto", "com.autonavi.amapautolite", "com.autonavi.amapauto.gongban")

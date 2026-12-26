@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="${label}" android:icon="@android:drawable/sym_def_app_icon" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name="stub.app.Main" android:exported="true" android:launchMode="singleTask">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <intent-filter><action android:name="android.intent.action.SEARCH" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
+        <receiver android:name="stub.app.Ear" android:exported="true">
+            <intent-filter><action android:name="AUTONAVI_STANDARD_BROADCAST_RECV" /><action android:name="stub.EXIT" /></intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -9,21 +9,26 @@ async def sound(ws, n):
 async def h(ws):
     s = json.loads(await ws.recv())["setup"]; fs = [f["name"] for t in s.get("tools", []) for f in t.get("functionDeclarations", [])]
     print("ENGLISH" if "ONLY IN AMERICAN" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, s.get("realtimeInputConfig"), flush=True)
-    await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0
+    await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0; print("PROMPT", s["systemInstruction"]["parts"][0]["text"], flush=True)
     async for m in ws:
         o = json.loads(m)
         if "toolResponse" in o:
             for r in o["toolResponse"]["functionResponses"]: print("TOOLRESP", r["id"], r["name"], J(r["response"])[:160], flush=True)
             await sound(ws, len(pcm))
-            await ws.send(J({"serverContent": {"outputTranscription": {"text": "明天下午可能會下雨，出門記得帶傘喔。"}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
+            await ws.send(J({"serverContent": {"outputTranscription": {"text": getattr(ws, "say", "明天下午可能會下雨，出門記得帶傘喔。")}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         ri = o["realtimeInput"]
         if "text" in ri:
             print("SAY", ri["text"], flush=True); await sound(ws, 60000)
             await ws.send(J({"serverContent": {"outputTranscription": {"text": ri["text"]}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
-        if done == 0 and n >= 20 and not os.path.exists("hold"):
+        if (done == 0 and n >= 20 or os.path.exists("script.json") and n >= 20) and not os.path.exists("hold"):
             done = 1
+            if os.path.exists("script.json"):
+                k = json.load(open("script.json")); os.remove("script.json"); print("SCRIPT", J(k), flush=True)
+                await ws.send(J({"serverContent": {"inputTranscription": {"text": k["heard"]}}}))
+                if k.get("calls"): await ws.send(J({"toolCall": {"functionCalls": [{"id": "c%d" % i, "name": c[0], "args": c[1]} for i, c in enumerate(k["calls"])]}})); ws.say = k.get("say", "好了"); continue
+                await ws.send(J({"serverContent": {"outputTranscription": {"text": k["say"]}}})); await sound(ws, 48000 * k.get("sec", 3)); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
             if os.path.exists("voice"):
                 os.remove("voice"); print("ASK new voice", flush=True)
                 await ws.send(J({"toolCall": {"functionCalls": [{"id": "v1", "name": "change_voice", "args": {"voice": "next"}}]}})); continue

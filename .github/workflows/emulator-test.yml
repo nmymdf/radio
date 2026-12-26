@@ -25,7 +25,7 @@ jobs:
             PAT=$(cat tests/CARAPK.txt 2>/dev/null || echo "carhome-test-x86_64.apk")
             gh release download carhome-latest -p "$PAT" -O apks/carhome.apk
           fi
-          git fetch --depth 1 origin apk-xiaobao && git show FETCH_HEAD:xiaobao-test.apk > apks/xiaobao-test.apk && git show FETCH_HEAD:xiaobao.apk > apks/xiaobao.apk || true
+          git fetch --depth 1 origin apk-xiaobao && git show FETCH_HEAD:xiaobao-test.apk > apks/xiaobao-test.apk && git show FETCH_HEAD:xiaobao.apk > apks/xiaobao.apk && for f in $(git ls-tree --name-only FETCH_HEAD | grep stub); do git show FETCH_HEAD:$f > apks/$f; done || true
           git fetch --depth 1 origin apk-restore && git show FETCH_HEAD:carhome-restore.apk > apks/carhome-restore.apk || true
           git fetch --depth 1 origin keep-carhome-v2.1 && git show FETCH_HEAD:keep/carhome-v2.1.zip > k.zip && unzip -p k.zip > apks/carhome-v2.1.apk || true
           pip install websockets
