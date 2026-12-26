@@ -65,23 +65,24 @@ fun NavBig(g: NavGuide, modifier: Modifier, onClick: () -> Unit) {
 
 /** 平時：這一趟開了多久、多遠、平均時速 */
 @Composable
-fun TripCard(t: Trip, modifier: Modifier) {
-    Column(modifier.card(RoundedCornerShape(24.dp)).padding(horizontal = 26.dp, vertical = 14.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+fun TripCard(t: Trip, modifier: Modifier, ball: Boolean = false) {
+    // 有裝小寶：右邊讓出圓球的位置，數字不會被壓到
+    Column(modifier.card(RoundedCornerShape(24.dp)).padding(start = 26.dp, end = if (ball) 128.dp else 26.dp, top = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.SpaceEvenly) {
         Text("這一趟", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = C.Gold)
-        TripRow("開了", "${t.minutes}", "分鐘")
+        TripRow("開了", "${t.minutes}", "分鐘", ball)
         HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-        TripRow("里程", String.format(Locale.US, "%.1f", t.km), "公里")
+        TripRow("里程", String.format(Locale.US, "%.1f", t.km), "公里", ball)
         HorizontalDivider(color = Color.White.copy(alpha = 0.12f))
-        TripRow("平均", if (t.km < 0.1 || t.minutes < 1) "--" else "${t.avgKmh}", "km/h")
+        TripRow("平均", if (t.km < 0.1 || t.minutes < 1) "--" else "${t.avgKmh}", "km/h", ball)
     }
 }
 
 @Composable
-private fun TripRow(label: String, value: String, unit: String) {
+private fun TripRow(label: String, value: String, unit: String, small: Boolean = false) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 28.sp, color = C.Sub, modifier = Modifier.weight(1f))
-        Text(value, fontSize = 54.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 58.sp, maxLines = 1)
-        Text(" $unit", fontSize = 24.sp, color = Color.White, maxLines = 1, modifier = Modifier.width(92.dp))
+        Text(value, fontSize = if (small) 44.sp else 54.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 58.sp, maxLines = 1)
+        Text(" $unit", fontSize = 24.sp, color = Color.White, maxLines = 1, modifier = Modifier.width(if (small) 76.dp else 92.dp))
     }
 }
 

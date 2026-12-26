@@ -125,6 +125,22 @@ class CarService : Service() {
     }
     private fun wav(b: ByteArray) = ShortArray((b.size - 44) / 2) { ((b[44 + it * 2].toInt() and 255) or (b[45 + it * 2].toInt() shl 8)).toShort() }
     private fun rms(b: ShortArray): Double { var s = 0.0; for (x in b) s += x.toDouble() * x; return sqrt(s / b.size) }
+    /**
+     * 車噪過濾：引擎和路上一直有的聲音換成安靜，Gemini 才知道他說完了。
+     * 晚 0.3 秒送出，所以每句話的開頭不會被切掉；話跟話中間 0.7 秒內照樣送。
+     */
+    private inner class Gate {
+        private val wait = ArrayDeque<ShortArray>(); private var open = 0
+        fun reset() { wait.clear(); open = 0 }
+        fun pass(b: ShortArray, level: Double, floor: Double): ByteArray {
+            if (level > floor * 1.7 + 45) open = 10 else if (open > 0) open--
+            wait.addLast(b.copyOf())
+            if (wait.size <= 3) return ByteArray(0)
+            val x = wait.removeFirst()
+            return if (open > 0) bytes(x) else ByteArray(frame * 2)
+        }
+    }
+
     private fun bytes(b: ShortArray) = ByteArray(b.size * 2) { (b[it / 2].toInt() shr (8 * (it and 1))).toByte() }
 
     // ---- 對話 ----
@@ -168,7 +184,7 @@ class CarService : Service() {
         var l = Live(this, player) { m -> failText = m }.also { it.start() }; live = l
         var why = ""
         val buf = ShortArray(frame); val silent = ByteArray(frame * 2)
-        var floor = 0.0; var n = 0
+        var floor = 0.0; var n = 0; val gate = Gate()
         var heardAt = woke; var wasBusy = false; var said = false; var hushed = 0L
         while (run && why.isEmpty()) {
             val w = want; want = null
@@ -195,7 +211,8 @@ class CarService : Service() {
             }
             val now = System.currentTimeMillis()
             val talking = player.busy; val busy = talking || l.working
-            l.audio(if (busy) silent else bytes(buf))              // 自己說話時送安靜的，才不會聽到自己
+            // 自己說話時送安靜的，才不會聽到自己
+            if (busy) { gate.reset(); l.audio(silent) } else gate.pass(buf, level, floor).let { if (it.isNotEmpty()) l.audio(it) }
             val asked = maxOf(l.lastUser, l.lastTool)
             val waiting = asked > l.lastModel && now - asked < MAX_WAIT_REPLY
             Core.level = if (talking) 0f else ((level - floor) / 3000).toFloat().coerceIn(0f, 1f)

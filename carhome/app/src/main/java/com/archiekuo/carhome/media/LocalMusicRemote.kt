@@ -109,6 +109,7 @@ class LocalMusicRemote(private val ctx: Context, private val prefs: Prefs) {
         scope.launch {
             songs = runCatching { LocalLibrary.scan(ctx, prefs.usbPath.value) }.getOrDefault(emptyList())
             _library.value = songs
+            TagBook.fill(ctx, songs)
             loaded = false
             _state.update { it.copy(scanning = false, scanned = true, count = songs.size) }
             then?.invoke()

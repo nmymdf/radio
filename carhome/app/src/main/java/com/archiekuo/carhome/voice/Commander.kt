@@ -3,6 +3,7 @@ package com.archiekuo.carhome.voice
 import com.archiekuo.carhome.CarApp
 import com.archiekuo.carhome.media.Song
 import com.archiekuo.carhome.media.Stations
+import com.archiekuo.carhome.media.TagBook
 import com.archiekuo.carhome.pigeon.Engine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -83,7 +84,8 @@ class Commander(private val app: CarApp) {
         if (hit.isEmpty()) return no("車機裡沒有這首歌，可以改到 YouTube 找")
         app.playLocalList(hit.map { it.id }, title.isNotBlank())
         val s = hit.first()
-        return ok("正在放《${s.title}》${s.artist}" + if (title.isBlank() && hit.size > 1) "，共找到 ${hit.size} 首" else "")
+        val tag = TagBook.of(s.path)
+        return ok("正在放《${tag.substringBefore('\n').ifBlank { s.title }}》${tag.substringAfter('\n').ifBlank { s.artist }}" + if (title.isBlank() && hit.size > 1) "，共找到 ${hit.size} 首" else "")
     }
 
     private fun music(action: String): Reply {
@@ -186,9 +188,9 @@ object SongFinder {
     fun find(all: List<Song>, title: String, artist: String): List<Song> {
         val ts = title.split("|").map(::norm).filter { it.isNotEmpty() }.distinct()
         val ar = artist.split("|").map(::norm).filter { it.isNotEmpty() }.distinct()
-        fun name(s: Song) = norm(s.title) + "\n" + norm(s.path.substringAfterLast('/').substringBeforeLast('.'))
+        fun name(s: Song) = norm(s.title) + "\n" + norm(s.path.substringAfterLast('/').substringBeforeLast('.')) + "\n" + norm(TagBook.of(s.path).substringBefore('\n'))
         // 歌手可能寫在歌曲資料、檔名或資料夾裡
-        fun who(s: Song) = norm(s.artist) + "\n" + norm(s.path)
+        fun who(s: Song) = norm(s.artist) + "\n" + norm(s.path) + "\n" + norm(TagBook.of(s.path).substringAfter('\n'))
         fun byArtist(l: List<Song>) = l.filter { s -> val w = who(s); ar.any { w.contains(it) } }
         if (ts.isEmpty()) return byArtist(all)
         val exact = all.filter { s -> val n = name(s); ts.any { n.contains(it) } }

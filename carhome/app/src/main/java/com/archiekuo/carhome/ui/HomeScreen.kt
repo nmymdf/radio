@@ -241,7 +241,7 @@ fun HomeScreen(
                                 onVoice = { onVoice("請說目的地") { q -> app.navSearch(q) } },
                                 onHome = { app.navHome(false) }, onWork = { app.navHome(true) },
                             )
-                            key(tripTick) { TripCard(trip, Modifier.fillMaxWidth().weight(1f)) }
+                            key(tripTick) { TripCard(trip, Modifier.fillMaxWidth().weight(1f), ball = !shieldLeft && remember { app.apps.isInstalled("com.archiekuo.xiaobao") }) }
                         }
                     }
                 }

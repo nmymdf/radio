@@ -22,6 +22,7 @@ async def h(ws):
             await ws.send(J({"serverContent": {"outputTranscription": {"text": ri["text"]}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
+        if n == 100: print("FRAMES 100 loud", loud, flush=True)
         if (done == 0 and n >= 20 or os.path.exists("script.json") and n >= 20) and not os.path.exists("hold"):
             done = 1
             if os.path.exists("script.json"):
