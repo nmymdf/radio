@@ -89,3 +89,4 @@ adb shell am start -n com.test.game/stub.app.Main >/dev/null; sleep 2; adb shell
 [ -z "$(adb shell pidof com.test.game)" ] && pass "沒用的關掉了" || fail "小遊戲沒關"; for p in com.autonavi.amapauto $X $H; do [ -n "$(adb shell pidof $p)" ] && pass "$p 還在" || fail "$p 被關了"; done; plays "歌沒斷" $H 3; is "神盾還開著" "神盾.:.開著"; [ -n "$(ballwin)" ] && pass "圓球還在" || fail "圓球不見"
 sleep 3; P=$(findText 清記憶體); adb shell input swipe $P $P 900; sleep 2; shot 10-長按看詳細 0; adb logcat -d -b crash > $OUT/crash.txt; N=$(grep -c archiekuo $OUT/crash.txt); [ "$N" = 0 ] && pass "沒有當機" || fail "有當機"
 true
+# Sun Dec 27 11:16:35 UTC 2026
