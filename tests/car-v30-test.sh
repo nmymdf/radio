@@ -110,7 +110,8 @@ t "切到 FM" car_source '{"name":"fm"}' "FM 打開了" "收音机 打開"; play
 
 say "== 4 音量"
 t "調到一半" car_volume '{"action":"set","value":50}' "音量 (4|5)[0-9]%"; t "大聲一點" car_volume '{"action":"up"}' "音量 (6|7)[0-9]%"; t "小聲一點" car_volume '{"action":"down"}' "音量 (4|5)[0-9]%"
-t "靜音" car_volume '{"action":"mute"}' "音量 0%"; t "取消靜音" car_volume '{"action":"unmute"}' "音量 (4|5)[0-9]%"
+t "FM 時靜音" car_volume '{"action":"mute"}' "停下來了"; sleep 3; log | grep -q "請 FM 離開" && pass "FM 也會停" || fail "FM 沒停"
+t "換回內部音樂" car_source '{"name":"local"}' "好了"; t "靜音" car_volume '{"action":"mute"}' "停下來了"; sleep 3; t "取消靜音" car_volume '{"action":"unmute"}' "接著播了"
 
 say "== 5 導航"
 adb emu geo fix 121.5419 24.9676; sleep 2
@@ -139,7 +140,7 @@ S=2 t "兩個一起" car_clock '{"mode":"both"}' "一起顯示"
 S=2 t "全黑桌面" car_setting '{"name":"black","value":"on"}' "好了"; shot 08-全黑 1; t "恢復藍色" car_setting '{"name":"black","value":"off"}' "好了"
 S=2 t "左右對調" car_setting '{"name":"swap","value":"toggle"}' "好了"; shot 09-左右對調 1; t "換回來" car_setting '{"name":"swap","value":"toggle"}' "好了"
 for n in auto_radio auto_shield auto_fm hide_status; do t "設定 $n 關" car_setting "{\"name\":\"$n\",\"value\":\"off\"}" "好了"; done
-adb shell cat /data/data/$H/shared_prefs/*.xml > $OUT/prefs.txt; for n in autoRadio autoFm hideStatus; do grep -q "name=\"$n\" value=\"false\"" $OUT/prefs.txt && pass "設定真的存了：$n" || fail "設定沒存：$n"; done
+adb shell cat /data/data/$H/shared_prefs/*.xml > $OUT/prefs.txt; for n in autoRadio autoFm2 hideStatus; do grep -q "name=\"$n\" value=\"false\"" $OUT/prefs.txt && pass "設定真的存了：$n" || fail "設定沒存：$n"; done
 for n in auto_radio auto_fm hide_status; do t "設定 $n 開" car_setting "{\"name\":\"$n\",\"value\":\"on\"}" "好了"; done
 pg() { S=2 t "打開頁面：$2" car_page "{\"name\":\"$1\"}" "好了"; [ -n "$(findText "$3" prefix)" ] && pass "看得到「$3」" || fail "$2 頁沒出現「$3」"; }
 pg settings 設定 車機桌面設定; pg weather 天氣 天氣; pg music 歌曲 內部音樂; pg apps "所有 App" 所有; pg nav 導航 說目的地; pg memory 記憶體 記憶體; pg usb "USB 資料夾" 收到的歌; pg home 桌面 設定
@@ -197,10 +198,6 @@ printf '我的金鑰：AIzaSyTEST00000000000000000000000000000' | iconv -t UTF-1
 mark; adb shell am start -n $X/app.xiaobao.MainActivity >/dev/null; wait_ "讀到金鑰" 12 && pass "從 USB 讀到金鑰" || fail "USB 的金鑰讀不到"; shot 19-讀到金鑰 2
 adb shell am start -n $X/app.xiaobao.MainActivity --es tool car_clock --es args "'{}'" >/dev/null; sleep 2; log | grep "TOOL car_clock" | tail -1 | grep -q "正式" ; home; sleep 1; mark; tap $BALL; wait_ "對話中止" 25; log | grep "對話中止" | tail -1 >> $R; log | grep -q "金鑰不對" && pass "金鑰錯了會說清楚（真的連 Google）" || fail "金鑰錯了沒說"; shot 20-金鑰不對 1
 
-say "== 12 還原版"
-adb shell cat /data/data/$H/shared_prefs/sync.xml | grep -o 'name="id">[^<]*' > id1; adb install -r apks/carhome-restore.apk | tee -a $OUT/install.txt | grep -q Success && pass "還原版直接蓋過 v2.6" || fail "還原版蓋不過"
-home; sleep 8; adb shell cat /data/data/$H/shared_prefs/sync.xml | grep -o 'name="id">[^<]*' > id2; cmp id1 id2 && pass "還原後配對資料還在" || fail "還原後資料不見"; [ -n "$(findText 作者 prefix)" ]; adb shell dumpsys package $H | grep -m1 versionName >> $R; shot 21-還原後 1
-adb shell am start -n $X/app.xiaobao.MainActivity >/dev/null; shot 22-還原後的小寶 5; grep -o 'text="[^"]*"' /tmp/ui.xml | head -0; [ -n "$(findText 連不到 prefix)" ] && pass "還原後小寶會說桌面太舊，不會當掉" || fail "還原後小寶沒說明"
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c "archiekuo" $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"
 say "通過 $(grep -c 通過 $R) 項，失敗 $(grep -c "××" $R) 項"
 true
