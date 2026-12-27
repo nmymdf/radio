@@ -186,6 +186,7 @@ say "== 10 出狀況的時候"
 mark; app --ez realmic true --ez bg true; home; sleep 1; touch hold; tap $BALL; sleep 6; log | tail -n +$((MARK+1)) | grep -E "麥克風|回音|降噪" >> $R; log | tail -n +$((MARK+1)) | grep -q "麥克風打不開" && fail "真的麥克風打不開" || pass "真的麥克風打得開"; app --es cmd stop --ez bg true; sleep 2; app --ez realmic false --ez bg true; rm -f hold
 adb shell svc wifi disable; adb shell svc data disable; sleep 6; home; sleep 1; mark; tap $BALL; wait_ "沒有網路" 8 && pass "沒網路會說" || fail "沒網路沒說"; shot 17-沒網路 1; tap 800 440; wait_ "KEY_TYPE=10040" 12 && pass "沒網路時按「回家」可以" || fail "沒網路時按回家不行"
 adb shell svc wifi enable; adb shell svc data enable; sleep 14
+hm() { say "  預設桌面[$1]：$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tail -1)"; }; hm 還原網路後; adb logcat -d | grep -iE "preferred act|PACKAGE_(ADDED|REPLACED|CHANGED|REMOVED)|Result set changed|dropping" | tail -12 | cut -c1-230 >> $R
 home; sleep 2; adb shell am start -n com.android.settings/.Settings >/dev/null; sleep 2; adb shell am force-stop $X; mark; home; wait_ "圓球出來了" 10 && pass "小寶被關掉後，回桌面會自動出來" || fail "小寶沒有自己回來"
 adb shell input swipe 1208 330 200 500 600; sleep 2; echo "拖過去：$(ballwin)" >> $R; ballwin | grep -q "\[6," && pass "拖到左邊會貼邊" || fail "拖不動"; adb shell input swipe 72 500 1200 330 600; sleep 1
 adb shell input swipe $BALL $BALL 1200; sleep 3; adb shell dumpsys window | grep mCurrentFocus | grep -q xiaobao && pass "長按開設定" || fail "長按沒開設定"
