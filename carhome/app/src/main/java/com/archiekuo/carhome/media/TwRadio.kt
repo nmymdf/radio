@@ -22,7 +22,8 @@ object TwRadio {
     /** 要在背景執行緒叫用。force：不管現在是不是收音機都送；hard：連收音機的電源也關 */
     @Synchronized
     fun leave(force: Boolean, hard: Boolean): Result {
-        val k = try { byName.invoke(null, "android.tw.john.TWUtil") as Class<*> } catch (e: Throwable) { return Result(false, false, null, null, "沒有原廠指令") }
+        val k = try { Class.forName("android.tw.john.TWUtil") } catch (e: Throwable) {
+            try { byName.invoke(null, "android.tw.john.TWUtil") as Class<*> } catch (e: Throwable) { return Result(false, false, null, null, "沒有原廠指令") } }
         var o: Any? = null
         val heard = java.util.concurrent.ConcurrentHashMap<Int, String>(); var on: Boolean? = null; var src: Int? = null
         try {
