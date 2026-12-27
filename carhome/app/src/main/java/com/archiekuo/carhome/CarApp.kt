@@ -46,6 +46,18 @@ class CarApp : Application() {
     /** 畫面上方的大字提示（3 秒後消失） */
     val message = MutableStateFlow<String?>(null)
     private var messageJob: Job? = null
+    private var cleaning = false
+    /** 清掉背景沒在用的 App，把結果說出來 */
+    fun cleanMemory() {
+        if (cleaning) return
+        cleaning = true; say("正在清記憶體…")
+        val keep = setOfNotNull(shieldPackage(), navPackage(), fmPackage())
+        scope.launch {
+            val r = runCatching { kotlinx.coroutines.withContext(Dispatchers.IO) { com.archiekuo.carhome.data.Cleaner.run(this@CarApp, keep) } }.getOrDefault("這次清不了")
+            cleaning = false; say(r)
+        }
+    }
+
     fun say(text: String) {
         if (!homeVisible) runCatching { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show() }
         message.value = text

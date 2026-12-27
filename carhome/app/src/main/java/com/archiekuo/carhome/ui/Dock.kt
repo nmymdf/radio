@@ -33,17 +33,19 @@ enum class Role(val label: String, val icon: ImageVector) {
     OEM("原廠桌面", Icons.Rounded.Home),
     /** v0.8 新增（放在最後，舊的方塊設定才不會亂掉；畫面上排在第 4 個） */
     PIGEON("飛鴿傳書", Icons.Rounded.Send),
+    /** v2.7 新增 */
+    CLEAN("清記憶體", Icons.Rounded.CleaningServices),
 }
 
 /** 下方方塊的排列順序 */
-val DockOrder = listOf(Role.SHIELD, Role.YOUTUBE, Role.NAV, Role.PIGEON, Role.PHONE, Role.SETTINGS, Role.APPS, Role.OEM)
+val DockOrder = listOf(Role.SHIELD, Role.YOUTUBE, Role.NAV, Role.PIGEON, Role.PHONE, Role.SETTINGS, Role.APPS, Role.CLEAN, Role.OEM)
 
 /** on：神盾開著（綠色）／關著（灰色）／null＝一般 */
 data class TileUi(val role: Role, val label: String, val appIcon: ImageBitmap?, val on: Boolean? = null, val badge: String? = null)
 
 @Composable
 fun Dock(tiles: List<TileUi>, onTap: (Int) -> Unit, onLong: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(112.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(Modifier.fillMaxWidth().height(112.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         tiles.forEachIndexed { i, t ->
           Box(Modifier.weight(1f).fillMaxHeight()) {
             Column(
@@ -59,7 +61,7 @@ fun Dock(tiles: List<TileUi>, onTap: (Int) -> Unit, onLong: (Int) -> Unit) {
                 if (t.appIcon != null) Image(t.appIcon, null, Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)))
                 else Icon(t.role.icon, null, tint = when (t.on) { true -> Color.White; false -> C.Sub; else -> C.Gold }, modifier = Modifier.size(46.dp))
                 Spacer(Modifier.height(8.dp))
-                Text(t.label, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 6.dp))
+                Text(t.label, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 3.dp))
             }
             if (t.badge != null) Text(
                 t.badge, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = C.Ink,

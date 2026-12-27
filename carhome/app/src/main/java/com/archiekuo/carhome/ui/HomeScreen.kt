@@ -190,6 +190,7 @@ fun HomeScreen(
         when (r) {
             Role.SETTINGS -> overlay = Overlay.Settings
             Role.APPS -> overlay = Overlay.Drawer
+            Role.CLEAN -> app.cleanMemory()
             Role.OEM -> if (!app.apps.launchOtherHome()) runCatching { ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             Role.NAV -> overlay = Overlay.NavMenu
             Role.YOUTUBE -> overlay = Overlay.YtChoice
@@ -264,7 +265,8 @@ fun HomeScreen(
                 }
                 if (shieldLeft) { navSide(); player(); clockSide() } else { clockSide(); player(); navSide() }
             }
-            Dock(tiles, ::tap) { i -> overlay = Overlay.PickTile(roles[i].ordinal) }
+            // 長按「清記憶體」看詳細；其他方塊長按是換 App
+            Dock(tiles, ::tap) { i -> overlay = if (roles[i] == Role.CLEAN) Overlay.Background else Overlay.PickTile(roles[i].ordinal) }
         }
 
         when (val o = overlay) {
