@@ -1,1 +1,1 @@
-car-v32-test.sh
+car-shot.sh
