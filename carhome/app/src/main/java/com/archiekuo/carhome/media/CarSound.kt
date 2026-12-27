@@ -60,6 +60,8 @@ class CarSound(private val app: CarApp) {
     private fun askXiaobao() = runCatching { app.sendBroadcast(Intent("com.archiekuo.xiaobao.FM_OFF").setClassName("com.archiekuo.xiaobao", "app.xiaobao.WakeReceiver")) }
     private fun killFm() { val p = app.fmPackage() ?: return; runCatching { (app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).killBackgroundProcesses(p) } }
 
+    fun run() { app.scope.launch { rescue() } }
+
     /** 一鍵救聲音：把會搶走聲音的都請走，再播一聲測試音 */
     @Suppress("DEPRECATION")
     suspend fun rescue(): String {

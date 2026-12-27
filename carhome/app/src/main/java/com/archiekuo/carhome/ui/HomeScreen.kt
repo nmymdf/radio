@@ -336,7 +336,7 @@ fun HomeScreen(
             ) { overlay = Overlay.None }
             Overlay.Background -> BackgroundPage(app.apps, setOfNotNull(app.shieldPackage(), app.navPackage(), app.fmPackage(), RadioRemote.PKG)) { overlay = Overlay.Settings }
             Overlay.Sound -> com.archiekuo.carhome.ui.SoundPage(app.sound,
-                onRun = { app.scope.launch { app.sound.rescue() } },
+                onRun = app.sound::run,
                 onLocal = { overlay = Overlay.None; app.switchMode("local") },
                 onFactory = { if (!app.sound.factoryMusic()) app.say("找不到原廠音樂，請從「原廠桌面」打開") },
             ) { overlay = Overlay.None }
