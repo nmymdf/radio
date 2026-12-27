@@ -119,6 +119,11 @@ class Prefs(c: Context) {
     var sens: String get() = p.getString("sens", "high")!!; set(v) { p.edit().putString("sens", v).commit() }
     /** 小寶自己說話的大小聲，1 到 6，4 是原來的聲音 */
     var say: Int get() = p.getInt("say", 4); set(v) { p.edit().putInt("say", v.coerceIn(1, 6)).commit(); Player.gain = Player.STEPS[v.coerceIn(1, 6) - 1] }
+    /** 叫名字後說「我在」 */
+    var greet: Boolean get() = p.getBoolean("greet", true); set(v) { p.edit().putBoolean("greet", v).commit() }
+    /** 回答完等幾秒才離開：8、15、30 */
+    var stay: Int get() = p.getInt("stay", 15); set(v) { p.edit().putInt("stay", v).commit() }
+    var skipAds: Boolean get() = p.getBoolean("skipAds", false); set(v) { p.edit().putBoolean("skipAds", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */

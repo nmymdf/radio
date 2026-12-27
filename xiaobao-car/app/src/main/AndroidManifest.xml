@@ -33,6 +33,10 @@
             </intent-filter>
         </activity>
         <service android:name=".CarService" android:exported="false" />
+        <service android:name=".SkipAd" android:label="小寶" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/skip_ad" />
+        </service>
         <!-- 發動車子、或車機桌面打開時，把圓球叫出來。只會顯示圓球，不會開始聽 -->
         <receiver android:name=".WakeReceiver" android:exported="true">
             <intent-filter>

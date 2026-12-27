@@ -17,6 +17,8 @@ object Tube {
 
     /** 他說「暫停」：等小寶把聲音還給 YouTube 以後，要再按一次暫停，不然它會自己接著播 */
     @Volatile var hold = false
+    /** 聊完要不要幫被我們按暫停的那個接著播；他自己換了別的就不要 */
+    @Volatile var again = true
     /** 這次開機後有用過 YouTube：說「暫停」時順便也請它停（有些版本會在背景繼續播） */
     @Volatile var used = false
 

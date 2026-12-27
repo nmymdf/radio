@@ -13,7 +13,10 @@ class Main : Activity() {
         val label = applicationInfo.loadLabel(packageManager)
         Log.i("STUB", "$label 打開 ${show(i)}")
         setContentView(TextView(this).apply { text = "$label（替身）\n${show(i)}"; textSize = 40f; setPadding(60, 60, 60, 60) })
-        if (packageName.contains("youtube") && i.action == Intent.ACTION_VIEW) Tube.play(applicationContext, i.dataString ?: "")
+        if (packageName.contains("youtube")) { if (i.hasExtra("deaf")) Tube.deaf = i.getStringExtra("deaf") == "1"
+            if (i.action == Intent.ACTION_VIEW) Tube.play(applicationContext, i.dataString ?: "")
+            if (i.hasExtra("ad")) setContentView(android.widget.LinearLayout(this).apply { orientation = 1; addView(TextView(context).apply { text = "廣告 略過前情提要 可在 5 秒後略過"; textSize = 40f; setOnClickListener { Log.i("STUB", "按錯了") } })
+                postDelayed({ addView(android.widget.Button(context).apply { text = i.getStringExtra("ad"); textSize = 40f; setOnClickListener { Log.i("STUB", "廣告被略過了") } }) }, 5000) }) }
         if (packageName.contains("shield")) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("s", "s", NotificationManager.IMPORTANCE_LOW))
@@ -38,6 +41,7 @@ object Tube {
     private var tr: android.media.AudioTrack? = null
     private var se: android.media.session.MediaSession? = null
     private var again = false
+    @Volatile var deaf = false
     private var ear: android.media.AudioManager.OnAudioFocusChangeListener? = null
     private fun state(c: Context, on: Boolean) {
         if (on) tr?.play() else tr?.pause()
@@ -49,7 +53,7 @@ object Tube {
         Log.i("STUB", "YouTube 影片 $url")
         val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
         val f = ear ?: android.media.AudioManager.OnAudioFocusChangeListener { g ->
-            when (g) { 1 -> if (again) { again = false; state(c, true) }
+            if (!deaf) when (g) { 1 -> if (again) { again = false; state(c, true) }
                 -1 -> { again = false; state(c, false) }
                 else -> if (se?.controller?.playbackState?.state == 3) { again = true; state(c, false) } } }.also { ear = it }
         if (tr == null) {

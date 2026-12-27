@@ -77,6 +77,7 @@ object Tools {
 
     fun run(c: Context, name: String, a: JSONObject): JSONObject {
         if (again(name, a)) { Core.log("$name 剛做過，不重複"); return JSONObject().put("result", "這個剛剛已經做好了，不要再呼叫，也不用再說") }
+        if (name in setOf("car_play_song", "car_radio", "car_source", "car_music", "car_youtube", "car_youtube_other") || (name == "car_volume" && a.optString("action").contains("mute"))) Tube.again = false
         return try {
             when (name) {
                 "get_weather" -> Info(c).weather(a.optString("place"), a.getDouble("latitude"), a.getDouble("longitude"))
