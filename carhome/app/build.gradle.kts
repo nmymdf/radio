@@ -12,8 +12,8 @@ android {
         applicationId = "com.archiekuo.carhome"
         minSdk = 21
         targetSdk = 34
-        versionCode = 101
-        versionName = "2.5"
+        versionCode = 102
+        versionName = "2.6"
     }
     signingConfigs {
         create("release") {

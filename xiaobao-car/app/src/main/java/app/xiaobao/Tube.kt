@@ -55,6 +55,7 @@ object Tube {
 
     private fun go(c: Context, p: String, i: Int): String {
         try { Desk.run(c, "music", "action" to "pause") } catch (e: Throwable) { Core.log("請音樂停：${e.message}") }
+        try { Desk.run(c, "leave_fm") } catch (e: Throwable) {}
         val x = list[i]; at = i; on = true; used = true; hold = false
         // vnd.youtube 會直接進播放畫面；用網址的話，有些舊版 YouTube 會轉去開瀏覽器
         fun open(u: String) = c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

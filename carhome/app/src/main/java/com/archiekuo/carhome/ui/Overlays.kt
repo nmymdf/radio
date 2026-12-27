@@ -121,10 +121,14 @@ fun SettingsPanel(
     onNotify: () -> Unit = {},
     onAmapLog: () -> Unit = {},
     onUsb: () -> Unit = {},
+    onSound: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     PanelFrame("車機桌面設定", onBack) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 120.dp)) {
+            Group("聲音") {
+                ActionRow("沒有聲音時按這裡", "自動處理", onSound)
+            }
             Group("發動車子後") {
                 SwitchRow("自動播網路收音機", "接著播上次的電台（會先等網路連上）", m.autoRadio, onAutoRadio)
                 SwitchRow("自動打開神盾（在背景）", "預設關閉：要用時按下方「神盾」方塊（神盾說話會讓 YouTube 暫停）", m.autoShield, onAutoShield)
@@ -132,7 +136,7 @@ fun SettingsPanel(
                 ActionRow("讀取通知（看神盾開或關）", if (m.notifyOk) "已允許" + (if (m.shieldButtons.isNotBlank()) " ・ 神盾按鈕：${m.shieldButtons}" else "") else "尚未允許，點這裡開啟", onNotify)
             }
             Group("收音機") {
-                SwitchRow("沒網路時自動切 FM", "網路收音機斷網超過 10 秒，改開原廠 FM；網路恢復再切回來", m.autoFm, onAutoFm)
+                SwitchRow("沒網路時自動切 FM", "建議關閉。打開＝斷網超過 10 秒，自動改開原廠 FM，網路恢復再切回來", m.autoFm, onAutoFm)
                 ActionRow("FM 收音機 App", m.fmLabel, onPickFm)
             }
             Group("飛鴿傳書") {

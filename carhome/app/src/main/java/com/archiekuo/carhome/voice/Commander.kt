@@ -29,6 +29,8 @@ class Commander(private val app: CarApp) {
             "fm" -> { app.switchMode("fm"); val f = app.fmPackage(); if (f != null && app.apps.launch(f)) ok("FM 打開了") else no("找不到 FM 收音機 App，請在車機桌面設定裡選") }
             else -> no("沒有這個音樂來源")
         }
+        "leave_fm" -> { app.sound.leaveFm("YouTube"); ok() }
+        "sound_fix" -> { page("sound"); ok("沒有聲音的畫面打開了，正在自動處理") }
         "nav" -> nav(a)
         "youtube" -> {
             val q = a.optString("query").trim()

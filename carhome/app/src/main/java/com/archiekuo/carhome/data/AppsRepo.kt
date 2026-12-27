@@ -50,7 +50,11 @@ class AppsRepo(private val ctx: Context) {
 
     fun isInstalled(pkg: String): Boolean = runCatching { pm.getPackageInfo(pkg, 0); true }.getOrDefault(false)
 
+    /** 打開某個 App 時通知（聲音管理要知道 FM 開了沒） */
+    var onLaunch: ((String) -> Unit)? = null
+
     fun launch(pkg: String): Boolean {
+        onLaunch?.invoke(pkg)
         val app = find(pkg)
         val intent = if (app != null) {
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(app.component)

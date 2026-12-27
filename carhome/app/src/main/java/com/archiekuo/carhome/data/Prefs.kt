@@ -42,7 +42,7 @@ class Prefs(ctx: Context) {
     val autoShield = BoolPref("autoShield06", false)
     val shieldPkg = StrPref("shieldPkg", "")
     /** 沒網路時自動切 FM */
-    val autoFm = BoolPref("autoFm", true)
+    val autoFm = BoolPref("autoFm2", false)   // 預設關閉：FM 會把整台車機的聲音拿走
     val fmPkg = StrPref("fmPkg", "")
     /** 行駛中 YouTube 只播聲音 */
     val ytRestrict = BoolPref("ytRestrict", true)

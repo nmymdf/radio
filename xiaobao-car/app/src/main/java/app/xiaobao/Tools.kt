@@ -33,15 +33,16 @@ object Tools {
             s("title", "歌名，繁體|簡體|原文，用 | 隔開，例如 月亮代表我的心|月亮代表我的心；沒說就空白"), s("artist", "歌手，繁體|簡體|原文，例如 鄧麗君|邓丽君|Teresa Teng；沒說就空白")))
         .put(f("car_music", "控制正在播的歌或電台", s("action", "play 播放或繼續、pause 暫停、next 下一首或下一台、previous 上一首或上一台、shuffle_on 隨機播放車機裡的歌、shuffle_off 照順序播")))
         .put(f("car_radio", "用網路收音機播某個電台", s("station", "電台名稱，中文名|英文名|台號，例如 ICRT、飛碟電台、好事聯播網；繼續播上次的電台就空白")))
-        .put(f("car_source", "切換音樂來源", s("name", "radio 網路收音機、local 車機裡的歌、fm 原廠 FM 收音機")))
+        .put(f("car_source", "切換音樂來源", s("name", "radio 網路收音機、local 車機裡的歌、fm 原廠 FM。只有他清楚說出「FM」才用 fm，因為會把全車的聲音拿走；說「收音機」「內部音樂」都不是 fm")))
         .put(f("say_volume", "調小寶（BoBo）你自己說話的大小聲，音樂不變。他說「小寶大聲一點」「你講話小聲一點」「speak louder」時用", s("action", "up 大聲、down 小聲、max 最大聲、normal 原來的聲音"), need = 1))
-        .put(f("car_volume", "調整台車機的音量。他只說「大聲一點」、或說音樂、音量時用這個；說的是小寶的聲音時用 say_volume", s("action", "up 大聲、down 小聲、set 調到指定百分比、mute 靜音、unmute 取消靜音"), n("value", "set 時是 0 到 100；up、down 時是幾格，沒說就 2"), need = 1))
+        .put(f("car_volume", "調整台車機的音量。他只說「大聲一點」、或說音樂、音量時用這個；說的是小寶的聲音時用 say_volume", s("action", "up 大聲、down 小聲、set 調到指定百分比、mute 靜音（先停止播放）、unmute 取消靜音（接著播）"), n("value", "set 時是 0 到 100；up、down 時是幾格，沒說就 2"), need = 1))
         .put(f("car_navigate", "導航到某個地方。店名、地標、地址都可以。找到一個就直接開始導航，找到好幾個會回清單",
             s("query", "要去的地方，寫正式的名稱；有說地區就加在前面，例如 新店 鼎泰豐。地址要完整，含縣市、路名、門牌"), Triple("near", "BOOLEAN", "他說附近的、最近的，填 true"), need = 1))
         .put(f("car_go_number", "導航到剛才清單裡的第幾個", n("number", "編號")))
         .put(f("car_nav", "其他導航動作", s("action", "home 回家、work 去公司、open 打開導航、stop 結束導航、no_highway 不走高速公路、no_toll 避開收費、fast 恢復最快的路")))
         .put(f("car_youtube", "用車機的 YouTube 播放影片、歌、某位歌手，會自動找到並直接播第一部；只要打開 YouTube 就留空白", s("query", "要播的內容，繁體|簡體|原文，用 | 隔開；沒聽過的人名就照他說的音寫，不要換成別人，例如 周杰倫 青花瓷|周杰伦 青花瓷"), need = 0))
         .put(f("car_youtube_other", "換播剛才找到的另一部 YouTube 影片", s("which", "next 下一部、previous 上一部，或第幾部的數字")))
+        .put(f("car_sound_fix", "他說車機沒有聲音、只有雜音時用"))
         .put(f("car_clean", "清除車機用不到的記憶體，關掉背景沒在用的 App。他說清記憶體、車機好慢、變順一點時用"))
         .put(f("car_shield", "打開或關閉神盾（測速照相提醒 App）", s("state", "on 或 off")))
         .put(f("car_clock", "桌面上的圓要顯示什麼", s("mode", "compass 指南針、clock 大時鐘、both 時鐘和指南針一起")))
@@ -104,6 +105,7 @@ object Tools {
                 "car_nav" -> done(Desk.run(c, "nav", a))
                 "car_youtube" -> { val q = a.optString("query").trim(); if (q.isEmpty()) done(Desk.run(c, "youtube")).also { Tube.on = true } else done(Tube.play(c, q)) }
                 "car_youtube_other" -> { val w = a.optString("which"); done(when { w.startsWith("n") -> Tube.step(c, 1); w.startsWith("p") -> Tube.step(c, -1); else -> Tube.number(c, w.filter { it.isDigit() }.toIntOrNull() ?: 0) }) }
+                "car_sound_fix" -> done(Desk.run(c, "sound_fix"))
                 "car_clean" -> tell(Cleaner.run(c))
                 "car_shield" -> done(Desk.run(c, "shield", a))
                 "car_clock" -> done(Desk.run(c, "circle", a))
@@ -124,17 +126,18 @@ object Tools {
     // ---- 音量 ----
     private fun am(c: Context) = c.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private fun percent(c: Context) = am(c).let { it.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / it.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }
-    private var before = 0
+    private var muted = false
     private fun volume(c: Context, action: String, value: Double): String {
         val m = am(c); val max = m.getStreamMaxVolume(AudioManager.STREAM_MUSIC); val now = m.getStreamVolume(AudioManager.STREAM_MUSIC)
         val step = maxOf(1, max / 15) * (if (value.isNaN() || value <= 0) 2 else value.toInt().coerceIn(1, 10))
+        if (action == "mute") { Desk.run(c, "music", "action" to "pause"); if (Tube.used) { Tube.hold = true; Tube.key(c, true) }; muted = true; return "停下來了" }
+        if (action == "unmute" && now > 0 && muted) { muted = false; if (Tube.on) { Tube.hold = false; Tube.key(c, false) } else Desk.run(c, "music", "action" to "play"); return "接著播了" }
         val to = when (action) {
             "up" -> now + step; "down" -> maxOf(1, now - step)
             "set" -> Math.round((if (value.isNaN()) throw IllegalStateException("沒說要調到多少") else value) * max / 100.0).toInt()
-            "mute" -> { if (now > 0) before = now; 0 }
-            "unmute" -> if (now > 0) now else if (before > 0) before else max / 3
+            "unmute" -> if (now > 0) now else maxOf(1, max / 3)
             else -> throw IllegalStateException("沒有這個動作")
-        }.coerceIn(0, max)
+        }.coerceIn(1, max)
         m.setStreamVolume(AudioManager.STREAM_MUSIC, to, AudioManager.FLAG_SHOW_UI)
         if (m.getStreamVolume(AudioManager.STREAM_MUSIC) != to) throw IllegalStateException("這台車機不讓 App 調音量，請用旋鈕")
         return "音量 ${percent(c)}%"

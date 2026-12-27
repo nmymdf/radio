@@ -14,8 +14,8 @@ android {
         applicationId = "com.archiekuo.xiaobao"
         minSdk = 21
         targetSdk = 22      // 權限在安裝時就給好，車上不用一個一個按
-        versionCode = 32
-        versionName = "3.2"
+        versionCode = 33
+        versionName = "3.3"
         buildConfigField("boolean", "HOOKS", "$hooks")
         ndk { abiFilters += if (hooks || project.hasProperty("x86")) listOf("x86", "x86_64") else listOf("armeabi-v7a", "arm64-v8a") }
     }
@@ -46,6 +46,8 @@ android {
         jniLibs.useLegacyPackaging = true
         jniLibs.excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
     }
+    // 測試用：模擬車機沒有原廠的 TWUtil，放一個假的來記錄送了什麼
+    if (hooks) sourceSets.getByName("main").java.srcDir("src/fake/java")
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
 

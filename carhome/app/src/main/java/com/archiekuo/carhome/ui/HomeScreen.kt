@@ -49,6 +49,7 @@ private sealed interface Overlay {
     data object Pigeon : Overlay
     data object PigeonPair : Overlay
     data object UsbFolders : Overlay
+    data object Sound : Overlay
 }
 
 /** 版面位置（照 1280×720 設計） */
@@ -125,6 +126,7 @@ fun HomeScreen(
             "pigeon" -> Overlay.Pigeon
             "pair" -> Overlay.PigeonPair
             "usb" -> Overlay.UsbFolders
+            "sound" -> Overlay.Sound
             "memory" -> Overlay.Background
             else -> Overlay.None
         }
@@ -297,6 +299,7 @@ fun HomeScreen(
                     onNotify = { openNotifySettings(ctx) },
                     onAmapLog = { overlay = Overlay.AmapLog },
                     onUsb = { overlay = Overlay.UsbFolders },
+                    onSound = { overlay = Overlay.Sound },
                     onAutoRadio = p.autoRadio::set, onAutoShield = p.autoShield::set, onPickShield = { overlay = Overlay.PickShield(Overlay.Settings) },
                     onAutoFm = p.autoFm::set, onPickFm = { overlay = Overlay.PickFm }, onYt = p.ytRestrict::set,
                     onViz = { v -> p.viz.set(v); if (v) app.viz.start() else app.viz.stop() }, onVizTempo = p.vizTempo::set,
@@ -332,6 +335,11 @@ fun HomeScreen(
                 onPlay = { id -> app.playLocalSong(id) }, onShuffle = app.local::toggleShuffle, onRescan = { app.local.rescan() },
             ) { overlay = Overlay.None }
             Overlay.Background -> BackgroundPage(app.apps, setOfNotNull(app.shieldPackage(), app.navPackage(), app.fmPackage(), RadioRemote.PKG)) { overlay = Overlay.Settings }
+            Overlay.Sound -> com.archiekuo.carhome.ui.SoundPage(app.sound,
+                onRun = { app.scope.launch { app.sound.rescue() } },
+                onLocal = { overlay = Overlay.None; app.switchMode("local") },
+                onFactory = { if (!app.sound.factoryMusic()) app.say("找不到原廠音樂，請從「原廠桌面」打開") },
+            ) { overlay = Overlay.None }
             Overlay.YtChoice -> ChoiceBox(
                 "YouTube",
                 listOf(

@@ -41,6 +41,7 @@ class CarApp : Application() {
     /** 飛鴿傳書 */
     lateinit var pigeon: com.archiekuo.carhome.pigeon.PigeonHub
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val sound by lazy { com.archiekuo.carhome.media.CarSound(this) }
 
     /** 畫面上方的大字提示（3 秒後消失） */
     val message = MutableStateFlow<String?>(null)
@@ -73,6 +74,7 @@ class CarApp : Application() {
         local = LocalMusicRemote(this, prefs)
         nav = NavInfo(this, scope)
         trip = com.archiekuo.carhome.nav.TripTracker(scope, location.fix)
+        sound.start()
         pigeon = com.archiekuo.carhome.pigeon.PigeonHub(this).also { it.init() }
         com.archiekuo.carhome.ui.Look.black = prefs.black.value
         scope.launch { prefs.black.flow.collect { com.archiekuo.carhome.ui.Look.black = it } }
@@ -264,6 +266,7 @@ class CarApp : Application() {
             ?: apps.findByLabel("YouTube")?.pkg
 
     fun openYouTube() {
+        sound.leaveFm("YouTube")
         val p = youtubePackage() ?: run { say("車機上找不到 YouTube App"); return }
         if (!apps.launch(p)) say("YouTube 打不開，請再試一次")
     }
@@ -337,6 +340,7 @@ class CarApp : Application() {
 
     /** 語音說的關鍵字交給 YouTube App 搜尋 */
     fun searchYouTube(q: String) {
+        sound.leaveFm("YouTube")
         val p = youtubePackage() ?: run { say("車機上找不到 YouTube App"); return }
         val search = Intent(Intent.ACTION_SEARCH).setPackage(p).putExtra(android.app.SearchManager.QUERY, q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val view = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/results?search_query=" + android.net.Uri.encode(q))).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -381,6 +385,7 @@ class CarApp : Application() {
                     autoSwitchedToFm = false
                     prefs.mode.set("radio")
                     bringHome()
+                    sound.leaveFm("網路收音機")
                     delay(1500)
                     radio.resumeLast()
                 }
@@ -412,8 +417,8 @@ class CarApp : Application() {
         autoSwitchedToFm = false
         prefs.mode.set(m)
         when (m) {
-            "radio" -> { local.pause(); radio.resumeLast() }
-            "local" -> { radio.pause(); local.play() }
+            "radio" -> { local.pause(); sound.leaveFm("網路收音機"); radio.resumeLast() }
+            "local" -> { radio.pause(); sound.leaveFm("內部音樂"); local.play() }
             "fm" -> { radio.pause(); local.pause() }
         }
     }
