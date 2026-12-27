@@ -17,7 +17,7 @@ android {
         versionCode = 32
         versionName = "3.2"
         buildConfigField("boolean", "HOOKS", "$hooks")
-        ndk { abiFilters += if (hooks) listOf("x86", "x86_64") else listOf("armeabi-v7a", "arm64-v8a") }
+        ndk { abiFilters += if (hooks || project.hasProperty("x86")) listOf("x86", "x86_64") else listOf("armeabi-v7a", "arm64-v8a") }
     }
     buildFeatures { buildConfig = true }
     signingConfigs {
