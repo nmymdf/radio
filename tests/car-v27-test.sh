@@ -90,3 +90,4 @@ adb shell am start -n com.test.game/stub.app.Main >/dev/null; sleep 2; adb shell
 sleep 3; P=$(findText 清記憶體); adb shell input swipe $P $P 900; sleep 2; shot 10-長按看詳細 0; adb logcat -d -b crash > $OUT/crash.txt; N=$(grep -c archiekuo $OUT/crash.txt); [ "$N" = 0 ] && pass "沒有當機" || fail "有當機"
 true
 # Sun Dec 27 11:16:35 UTC 2026
+# 3
