@@ -74,7 +74,8 @@ class Prefs(ctx: Context) {
     /** YouTube 上次的網址 */
     val ytUrl = StrPref("ytUrl", "https://m.youtube.com")
 
-    private val tileFlows = List(8) { i -> StrPref("tile$i", "") }
+    // 每個方塊一格；方塊增加時會自己跟著變
+    private val tileFlows = List(com.archiekuo.carhome.ui.Role.entries.size) { i -> StrPref("tile$i", "") }
     fun tile(i: Int) = tileFlows[i]
 
     /** 上次聽的是哪一首（新歌加進來順序會變，不能只記第幾首） */
