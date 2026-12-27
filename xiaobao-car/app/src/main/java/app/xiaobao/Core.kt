@@ -117,6 +117,8 @@ class Prefs(c: Context) {
     var ear: Boolean get() = p.getBoolean("ear", true); set(v) { p.edit().putBoolean("ear", v).commit() }
     /** 聽名字的靈敏度 low、mid、high。車上吵，量過以後預設用高 */
     var sens: String get() = p.getString("sens", "high")!!; set(v) { p.edit().putString("sens", v).commit() }
+    /** 小寶自己說話的大小聲，1 到 6，4 是原來的聲音 */
+    var say: Int get() = p.getInt("say", 4); set(v) { p.edit().putInt("say", v.coerceIn(1, 6)).commit(); Player.gain = Player.STEPS[v.coerceIn(1, 6) - 1] }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */

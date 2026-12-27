@@ -91,6 +91,7 @@ class MainActivity : Activity() {
             catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
         row("叫名字就會聽", if (prefs.ear) "開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "關著：只有按圓球才會聽", if (prefs.ear) true else null, if (prefs.ear) "關掉" else "打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
+        row("小寶說話的音量", "現在是：${prefs.say} 格（最大 6 格），音樂不受影響", null, "換一種") { prefs.say = if (prefs.say >= 6) 1 else prefs.say + 1; draw(); if (Core.st == St.IDLE) { sample?.close(); sample = Player().also { s -> Voice.play(this, s, "here", false); Core.main.postDelayed({ s.close() }, 7000) } } }
         if (prefs.ear) row("聽名字的靈敏度", when (prefs.sens) { "high" -> "現在是：高（車上建議用這個）"; "mid" -> "現在是：中（比較不會自己醒來）"; else -> "現在是：低（要叫得很清楚）" }, null, "換一種") {
             prefs.sens = when (prefs.sens) { "high" -> "mid"; "mid" -> "low"; else -> "high" }; CarService.send(this, CarService.EAR); draw() }
         row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }

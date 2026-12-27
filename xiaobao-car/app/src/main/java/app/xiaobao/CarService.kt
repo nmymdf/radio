@@ -54,7 +54,7 @@ class CarService : Service() {
         prefs = Prefs(this)
         Core.book = getExternalFilesDir(null)?.let { File(it, "log.txt") }
         Core.log("小寶車機版 ${BuildConfig.VERSION_NAME} 開始")
-        player = Player()
+        player = Player(); prefs.say = prefs.say
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("小寶").setContentText("叫「小寶小寶」或按圓球").setContentIntent(open).build())

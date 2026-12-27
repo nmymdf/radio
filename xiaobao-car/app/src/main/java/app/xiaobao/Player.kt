@@ -8,6 +8,22 @@ import java.util.concurrent.TimeUnit
 
 /** Plays 24 kHz mono speech. */
 class Player {
+    companion object {
+        /** 小寶自己的六段音量；車機的音量不動 */
+        val STEPS = floatArrayOf(0.25f, 0.45f, 0.7f, 1f, 1.6f, 2.4f)
+        @Volatile var gain = 1f
+        /** 放大時把尖峰壓圓，才不會破音 */
+        fun loudness(b: ByteArray): ByteArray {
+            val g = gain; if (g == 1f || b.size < 2) return b
+            val o = b.copyOf(); var i = 0
+            while (i + 1 < b.size) {
+                var v = ((b[i].toInt() and 255) or (b[i + 1].toInt() shl 8)).toShort() * g / 32768f
+                val a = kotlin.math.abs(v); if (a > 0.7f) v = kotlin.math.sign(v) * (0.7f + 0.29f * (1f - kotlin.math.exp(-(a - 0.7f) / 0.29f)))
+                val s = (v * 32767).toInt(); o[i] = s.toByte(); o[i + 1] = (s shr 8).toByte(); i += 2
+            }
+            return o
+        }
+    }
     private val q = LinkedBlockingQueue<ByteArray>()
     private val rate = 24000
     @Volatile private var closed = false
@@ -67,9 +83,9 @@ class Player {
                 if (k == null && BuildConfig.HOOKS) { deaf = true; Core.log("模擬器喇叭卡住"); continue }
                 if (k == null) { if (!flush && !closed) { q.clear(); Core.log("喇叭打不開（$why）") }; continue }     // do not wait again for every piece
                 val from = maxOf(endAt, System.currentTimeMillis()); measure(b, from); endAt = from + b.size * 1000L / (rate * 2); if (b !== pad) voiceEnd = endAt
-                var off = 0; var broken = 0
+                val z = loudness(b); var off = 0; var broken = 0
                 while (off < b.size && !flush && !closed) {
-                    val n = k!!.write(b, off, minOf(4800, b.size - off))
+                    val n = k!!.write(z, off, minOf(4800, b.size - off))
                     if (n < 0) {                                      // the loudspeaker went away: open it again and go on from here
                         Core.log("喇叭中斷 $n，接著播"); shut(); Thread.sleep(100); k = open()
                         if (k == null || broken++ > 3) throw IllegalStateException("write $n")

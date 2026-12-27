@@ -34,7 +34,8 @@ object Tools {
         .put(f("car_music", "控制正在播的歌或電台", s("action", "play 播放或繼續、pause 暫停、next 下一首或下一台、previous 上一首或上一台、shuffle_on 隨機播放車機裡的歌、shuffle_off 照順序播")))
         .put(f("car_radio", "用網路收音機播某個電台", s("station", "電台名稱，中文名|英文名|台號，例如 ICRT、飛碟電台、好事聯播網；繼續播上次的電台就空白")))
         .put(f("car_source", "切換音樂來源", s("name", "radio 網路收音機、local 車機裡的歌、fm 原廠 FM 收音機")))
-        .put(f("car_volume", "調車機音量", s("action", "up 大聲、down 小聲、set 調到指定百分比、mute 靜音、unmute 取消靜音"), n("value", "set 時是 0 到 100；up、down 時是幾格，沒說就 2"), need = 1))
+        .put(f("say_volume", "調小寶（BoBo）你自己說話的大小聲，音樂不變。他說「小寶大聲一點」「你講話小聲一點」「speak louder」時用", s("action", "up 大聲、down 小聲、max 最大聲、normal 原來的聲音"), need = 1))
+        .put(f("car_volume", "調整台車機的音量。他只說「大聲一點」、或說音樂、音量時用這個；說的是小寶的聲音時用 say_volume", s("action", "up 大聲、down 小聲、set 調到指定百分比、mute 靜音、unmute 取消靜音"), n("value", "set 時是 0 到 100；up、down 時是幾格，沒說就 2"), need = 1))
         .put(f("car_navigate", "導航到某個地方。店名、地標、地址都可以。找到一個就直接開始導航，找到好幾個會回清單",
             s("query", "要去的地方，寫正式的名稱；有說地區就加在前面，例如 新店 鼎泰豐。地址要完整，含縣市、路名、門牌"), Triple("near", "BOOLEAN", "他說附近的、最近的，填 true"), need = 1))
         .put(f("car_go_number", "導航到剛才清單裡的第幾個", n("number", "編號")))
@@ -90,6 +91,10 @@ object Tools {
                 }
                 "car_radio" -> done(Desk.run(c, "radio_play", a)).also { Tube.on = false }
                 "car_source" -> done(Desk.run(c, "source", a)).also { Tube.on = false }
+                "say_volume" -> { val p = Prefs(c); val old = p.say
+                    p.say = when (a.optString("action")) { "up" -> old + 1; "down" -> old - 1; "max" -> 6; else -> 4 }
+                    Core.log("小寶自己的音量：$old → ${p.say}")
+                    JSONObject().put("result", if (p.say == old && old == 6) "已經最大聲了，只說這句" else if (p.say == old && old == 1) "已經最小聲了，只說這句" else "調好了。用新的音量只說「這樣可以嗎」（英文時說 How is this?）").put("_say", true) }
                 "car_volume" -> done(volume(c, a.optString("action"), a.optDouble("value", Double.NaN)))
                 "car_navigate" -> navigate(c, a.getString("query").trim(), a.optBoolean("near"))
                 "car_go_number" -> {
