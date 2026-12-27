@@ -209,7 +209,7 @@ class Live(private val c: Context, private val player: Player, private val hello
                             tvMode = name.startsWith("car_")
                             val key = "$name$args"; val old = done[key]
                             // asked for the very same thing twice: one search is enough
-                            val x = if (!name.startsWith("car_") && old != null && System.currentTimeMillis() - old.first < 20_000) old.second
+                            val x = if (!name.startsWith("car_") && name != "say_volume" && old != null && System.currentTimeMillis() - old.first < 20_000) old.second
                                 else Tools.run(c, name, args).also { done[key] = System.currentTimeMillis() to it }
                             val talk = x.remove("_say") == true       // this one needs a spoken answer
                             if (talk) tvMode = false
