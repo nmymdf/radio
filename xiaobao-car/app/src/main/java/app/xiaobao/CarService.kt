@@ -27,6 +27,7 @@ class CarService : Service() {
         const val HUSH = "hush"; const val EAR = "ear"
         fun send(c: Context, cmd: String) { try { c.startService(Intent(c, CarService::class.java).setAction(cmd)) } catch (e: Throwable) { Core.log("服務叫不起來：${e.message}") } }
         const val QUIET_FIRST = 10_000L          // 按了之後一直沒說話
+        const val QUIET_DONE = 8_000L            // 叫它做事，做完就早點走；聊天才等久一點
         const val MAX_WAIT_REPLY = 20_000L
         const val NOISE_ONLY = 20_000L           // 一直有聲音卻沒有半個字：是車子和路上的聲音
         @Volatile var testWav: String? = null    // 只給模擬車機測試用
@@ -314,11 +315,11 @@ class CarService : Service() {
             val st = if (talking) St.SPEAK else St.LISTEN; val th = !talking && (l.working || (waiting && now - l.lastUser > 1200))
             if (Core.st != st || Core.thinking != th) { Core.st = st; Core.thinking = th; Core.changed() }
             if (busy) { heardAt = now; if (!greet) said = true }
-            if (wasBusy && !busy) Core.log("說完了，接著聽（等 ${prefs.stay} 秒）"); wasBusy = busy
+            if (wasBusy && !busy) Core.log("說完了，接著聽"); wasBusy = busy
             // 還在說、字還沒回來：等他。車子的聲音只能撐一下子
             if (!busy && level > floor * 2.2 + 60 && now - maxOf(l.lastUser, l.lastModel, l.lastTool, woke, hushed) < NOISE_ONLY) heardAt = maxOf(heardAt, now)
             val last = maxOf(heardAt, l.lastUser)
-            val limit = if (Core.cards.isNotEmpty()) 15_000L else if (!said) maxOf(QUIET_FIRST, prefs.stay * 1000L) else prefs.stay * 1000L
+            val limit = if (Core.cards.isNotEmpty()) 15_000L else if (!said) QUIET_FIRST else if (l.tvMode && l.lastTool > l.lastUser) QUIET_DONE else prefs.stay * 1000L
             if (!busy && l.wantsEnd) why = "做好了"
             else if (!busy && !waiting && now - last > limit) why = "沒人說話，收起來"
             else if (now - woke > 10 * 60_000 && now - heardAt > 3_000) why = "聊了十分鐘，先休息"
