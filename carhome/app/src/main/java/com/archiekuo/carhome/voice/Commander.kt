@@ -93,7 +93,7 @@ class Commander(private val app: CarApp) {
     private fun music(action: String): Reply {
         val radio = p.mode.value == "radio" || app.radio.isPlaying
         when (action) {
-            "pause" -> { app.local.pause(); app.radio.pause() }
+            "pause" -> { app.local.pause(); app.radio.pause(); if (p.mode.value == "fm") app.sound.leaveFm("安靜") }
             "play" -> if (p.mode.value == "local") app.local.play() else if (p.mode.value == "radio") app.radio.resumeLast() else return no("FM 要在 FM 的畫面操作")
             "next" -> if (radio) app.radio.step(1) else app.local.next()
             "previous" -> if (radio) app.radio.step(-1) else app.local.previous()
