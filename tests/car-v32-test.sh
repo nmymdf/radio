@@ -102,10 +102,16 @@ mark; adb shell am broadcast -a com.archiekuo.xiaobao.HUSH -n $X/app.xiaobao.Wak
 mark; adb shell service call audio 0 >/dev/null 2>&1; adb emu gsm call 0912345678 >/dev/null; sleep 3; wait_ "麥克風先讓出來" 8 && pass "來電時讓開" || fail "來電時沒有讓開（$(adb shell dumpsys audio | grep -m1 -i 'mode')）"; adb emu gsm cancel 0912345678 >/dev/null; mark; wait_ "開始等名字" 12 && pass "掛掉後回來" || fail "掛掉後沒回來"; home; sleep 3
 
 say "== E 設定頁"
-app; sleep 4; for i in 1; do adb shell input swipe 600 600 600 250 500; sleep 1; done; shot 04-設定頁 1; tapText 挑聲音; sleep 2; shot 05-挑聲音 1; tapText "溫暖"; sleep 2; pref | grep -q Sulafat && pass "小寶換成溫暖" || fail "挑聲音沒存"; tapText "BoBo（英文）"; sleep 1; tapText "年輕"; sleep 2; pref | grep -q 'voiceEn">Leda' && pass "BoBo 另外選" || fail "BoBo 沒存"; shot 06-挑BoBo 1; tapText 回設定; sleep 1
-adb shell input swipe 600 600 600 500 300; sleep 1; mark; tapText 關掉; sleep 3; pref | grep -q 'ear" value="false"' && pass "開關關掉" || fail "開關沒關"; home; mark; hear xb; wait_ "聽到「" 8 && fail "關掉還在聽" || pass "關掉後叫名字不理"
+top() { adb shell input swipe 600 250 600 680 120; adb shell input swipe 600 250 600 680 120; sleep 2; }
+# 捲到看得見再按；$2 是同一行的標題時，按那一行右邊的按鈕
+row() { top; for i in 1 2 3 4 5 6 7 8; do P=$(findText "$1"); Y=$(echo $P | awk '{print $2}'); [ -n "$Y" ] && [ "$Y" -gt 170 ] && [ "$Y" -lt 660 ] && { tap 1115 $((Y+15)); sleep 2; return 0; }; adb shell input swipe 600 560 600 380 500; sleep 1; done; fail "找不到「$1」"; return 1; }
+app; sleep 4; row 說話的聲音; shot 05-挑聲音 1; tapText "溫暖"; sleep 2; pref | grep -q Sulafat && pass "小寶換成溫暖" || fail "挑聲音沒存"; tapText "BoBo（英文）"; sleep 1; tapText "年輕"; sleep 2; pref | grep -q 'voiceEn">Leda' && pass "BoBo 另外選" || fail "BoBo 沒存"; shot 06-挑BoBo 1; tapText 回設定; sleep 1
+row "叫名字後說「我在」"; pref | grep -q 'greet" value="false"' && pass "「我在」關掉" || fail "「我在」沒關"; row "叫名字後說「我在」"; pref | grep -q 'greet" value="true"' && pass "「我在」又打開" || fail "「我在」沒打開"
+row "聊天時等多久才離開"; pref | grep -q 'stay" value="30"' && pass "等多久換成 30 秒" || fail "等多久沒存"; row "聊天時等多久才離開"; pref | grep -q 'stay" value="8"' && pass "再換成 8 秒" || fail "8 秒沒存"
+row "自動略過 YouTube 廣告"; adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -qi accessibility && pass "帶他到協助工具" || fail "沒有打開協助工具"; pref | grep -q 'skipAds" value="true"' && pass "略過廣告記住了" || fail "略過廣告沒存"; shot 08-協助工具 1; app; sleep 3
+row "叫名字就會聽"; pref | grep -q 'ear" value="false"' && pass "開關關掉" || fail "開關沒關"; shot 07-關掉的設定 1; home; sleep 2; mark; hear xb; wait_ "聽到「" 8 && fail "關掉還在聽" || pass "關掉後叫名字不理"
 mark; touch hold; tap $BALL; wait_ "開始聽" 8 && pass "關掉後按圓球照樣可以" || fail "按圓球不行"; rm -f hold; idle
-app; sleep 3; adb shell input swipe 600 300 600 650 200; adb shell input swipe 600 300 600 650 200; sleep 2; adb shell input swipe 600 600 600 500 300; sleep 1; shot 07-關掉的設定 0; tapText 打開; sleep 2; home; sleep 4; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "再打開又聽得到" || fail "再打開沒反應"; idle
+app; sleep 3; row "叫名字就會聽"; pref | grep -q 'ear" value="true"' && pass "再打開" || fail "沒再打開"; home; sleep 6; idle; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "再打開又聽得到" || fail "再打開沒反應"; idle
 
 say "== F 連續叫 10 次、耗電"
 M1=$(adb shell dumpsys meminfo $X | grep TOTAL | head -1 | awk '{print $2}'); K=0; for i in $(seq 10); do mark; dlg '{"heard":"換一下","calls":[["car_clock",{"mode":"clock"}],["end_conversation",{}]],"say":"掰掰"}'; hear xb; wait_ "聽到「小寶小寶」" 12 && K=$((K+1)); wait_ "開始等名字" 25; done; M2=$(adb shell dumpsys meminfo $X | grep TOTAL | head -1 | awk '{print $2}'); say "  記憶體 $M1 → $M2 KB"; [ $K = 10 ] && pass "10 次都有反應" || fail "10 次只有 $K 次"; [ $((M2-M1)) -lt 25000 ] && pass "記憶體沒有一直變多" || fail "記憶體變多"
