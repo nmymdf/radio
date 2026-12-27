@@ -237,7 +237,7 @@ fun HomeScreen(
                 val navSide: @Composable () -> Unit = {
                     Column(Modifier.width(Layout.SIDE_W.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         val g = guide
-                        if (g != null) NavBig(g, Modifier.fillMaxSize(), onClick = ::openNav)
+                        if (g != null) NavBig(g, Modifier.fillMaxSize(), ball = !shieldLeft && remember { app.apps.isInstalled("com.archiekuo.xiaobao") }, onClick = ::openNav)
                         else {
                             NavQuick(
                                 Modifier.fillMaxWidth().height(Layout.NAV_H.dp),
