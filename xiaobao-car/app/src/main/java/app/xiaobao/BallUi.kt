@@ -33,13 +33,13 @@ class BallUi(private val c: Context, private val player: Player) {
         fun allowed(c: Context) = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c)
         fun paint(size: Float, bold: Boolean = true) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = Color.WHITE; typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
         /** 一顆球：光環（可轉）、深色圓心、白字 */
-        fun ball(cv: Canvas, x: Float, y: Float, r: Float, turn: Float, gray: Boolean = false) {
+        fun ball(cv: Canvas, x: Float, y: Float, r: Float, turn: Float, gray: Boolean = false, name: String = "小寶") {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             p.shader = LinearGradient(x - r, y - r, x + r, y + r, if (gray) intArrayOf(0xFF9AA0B5.toInt(), 0xFF6B7088.toInt(), 0xFF9AA0B5.toInt()) else intArrayOf(CYAN, VIOLET, PINK), null, Shader.TileMode.CLAMP)
             cv.save(); cv.rotate(turn, x, y); cv.drawCircle(x, y, r, p); cv.restore()
             p.shader = null; p.color = INK; cv.drawCircle(x, y, r * 0.8f, p)
-            val t = paint(r * 0.56f); t.textAlign = Paint.Align.CENTER
-            cv.drawText("小寶", x, y - (t.ascent() + t.descent()) / 2, t)
+            val t = paint(r * (if (name.length > 2) 0.5f else 0.56f)); t.textAlign = Paint.Align.CENTER
+            cv.drawText(name, x, y - (t.ascent() + t.descent()) / 2, t)
         }
     }
 
@@ -139,7 +139,7 @@ class BallUi(private val c: Context, private val player: Player) {
             f.shader = null; f.style = Paint.Style.FILL; f.color = INK; cv.drawRoundRect(box, r, r, f)
             f.style = Paint.Style.STROKE; f.strokeWidth = 6 * s; f.shader = LinearGradient(0f, 0f, width.toFloat(), 0f, intArrayOf(CYAN, VIOLET, PINK), null, Shader.TileMode.CLAMP)
             cv.drawRoundRect(box, r, r, f); f.style = Paint.Style.FILL; f.shader = null
-            ball(cv, r + 4 * s, top + r, r - 18 * s, turn, idle)
+            ball(cv, r + 4 * s, top + r, r - 18 * s, turn, idle, if (Core.en) "BoBo" else "小寶")
             // 聲波：聽的時候跟著他，說的時候跟著小寶
             val waveW = if (idle) 0f else 190 * s
             if (!idle) {
