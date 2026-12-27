@@ -77,7 +77,7 @@ log | grep -E "認名字|等名字" | head -3 >> $R; log | grep -q "開始等名
 t "先放歌" car_play_song '{"title":"月亮代表我的心","artist":""}' "正在放"; home; plays "等名字時歌照放" $H 3
 mark; dlg '{"heard":"換成指南針","calls":[["car_clock",{"mode":"compass"}]]}'; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "叫「小寶小寶」有反應" || fail "叫小寶沒反應"; wait_ "→ true" 15 && pass "接著就做事" || fail "沒做事"; shot 01-叫小寶 0; wait_ "音樂可以回來了" 20; plays "歌接回來" $H 3; wait_ "開始等名字" 10 && pass "做完又回去等名字" || fail "沒有回去等名字"
 gem "SETUP" | grep -q ENGLISH && fail "小寶變成英文" || pass "小寶是中文"
-mark; dlg '{"heard":"今天晚上吃什麼","say":"新店有很多小吃。"}'; hear xbgo; wait_ "聽到「小寶小寶」" 12; wait_ "說完：" 20 && pass "一口氣說完也行" || fail "一口氣說完不行"; idle; gem "FRAMES 100" >> $R
+mark; dlg '{"heard":"今天晚上吃什麼","say":"新店有很多小吃。"}'; hear xbgo; wait_ "聽到「小寶小寶」" 12; wait_ "說完：" 20 && pass "一口氣說完也行" || fail "一口氣說完不行"; idle; touch hold; mark; hear xbgo; wait_ "聽到「小寶小寶」" 12; sleep 11; F=$(gem "FRAMES 100"); say "  $F"; [ "$(echo "$F" | awk '{print $4}')" -gt 8 ] && pass "名字後面接著說的話有送出去" || fail "接著說的話掉了"; rm -f hold; idle
 mark; hear xbcar; wait_ "聽到「小寶小寶」" 14 && pass "有車子聲音時叫得醒" || fail "有車子聲音時叫不醒"; idle
 mark; hear talk; wait_ "聽到「" 28 && fail "別人聊天就自己醒來" || pass "別人聊天 25 秒，沒有自己醒來"
 mark; touch hold; tap $BALL; wait_ "開始聽" 8 && pass "按圓球照樣可以" || fail "按圓球不行"; rm -f hold; idle
@@ -105,7 +105,7 @@ say "== E 設定頁"
 app; sleep 4; for i in 1; do adb shell input swipe 600 600 600 250 500; sleep 1; done; shot 04-設定頁 1; tapText 挑聲音; sleep 2; shot 05-挑聲音 1; tapText "溫暖"; sleep 2; pref | grep -q Sulafat && pass "小寶換成溫暖" || fail "挑聲音沒存"; tapText "BoBo（英文）"; sleep 1; tapText "年輕"; sleep 2; pref | grep -q 'voiceEn">Leda' && pass "BoBo 另外選" || fail "BoBo 沒存"; shot 06-挑BoBo 1; tapText 回設定; sleep 1
 adb shell input swipe 600 600 600 500 300; sleep 1; mark; tapText 關掉; sleep 3; pref | grep -q 'ear" value="false"' && pass "開關關掉" || fail "開關沒關"; home; mark; hear xb; wait_ "聽到「" 8 && fail "關掉還在聽" || pass "關掉後叫名字不理"
 mark; touch hold; tap $BALL; wait_ "開始聽" 8 && pass "關掉後按圓球照樣可以" || fail "按圓球不行"; rm -f hold; idle
-app; sleep 3; adb shell input swipe 600 600 600 300 500; sleep 1; shot 07-關掉的設定 0; tapText 打開; sleep 2; home; sleep 4; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "再打開又聽得到" || fail "再打開沒反應"; idle
+app; sleep 3; adb shell input swipe 600 300 600 650 200; adb shell input swipe 600 300 600 650 200; sleep 2; adb shell input swipe 600 600 600 500 300; sleep 1; shot 07-關掉的設定 0; tapText 打開; sleep 2; home; sleep 4; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "再打開又聽得到" || fail "再打開沒反應"; idle
 
 say "== F 連續叫 10 次、耗電"
 M1=$(adb shell dumpsys meminfo $X | grep TOTAL | head -1 | awk '{print $2}'); K=0; for i in $(seq 10); do mark; dlg '{"heard":"換一下","calls":[["car_clock",{"mode":"clock"}],["end_conversation",{}]],"say":"掰掰"}'; hear xb; wait_ "聽到「小寶小寶」" 12 && K=$((K+1)); wait_ "開始等名字" 25; done; M2=$(adb shell dumpsys meminfo $X | grep TOTAL | head -1 | awk '{print $2}'); say "  記憶體 $M1 → $M2 KB"; [ $K = 10 ] && pass "10 次都有反應" || fail "10 次只有 $K 次"; [ $((M2-M1)) -lt 25000 ] && pass "記憶體沒有一直變多" || fail "記憶體變多"
