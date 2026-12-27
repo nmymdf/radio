@@ -30,7 +30,9 @@ import java.util.Locale
 
 /** 導航中：右邊整欄的大字導航卡 */
 @Composable
-fun NavBig(g: NavGuide, modifier: Modifier, onClick: () -> Unit) {
+fun NavBig(g: NavGuide, modifier: Modifier, ball: Boolean = false, onClick: () -> Unit) {
+    // 有小寶的圓球在右邊：箭頭和距離一起往左移一點，字才不會被蓋到
+    val dx = if (ball) (-38).dp else 0.dp
     val (d, u) = distText(g.segDist)
     val shape = RoundedCornerShape(24.dp)
     Column(
@@ -38,10 +40,10 @@ fun NavBig(g: NavGuide, modifier: Modifier, onClick: () -> Unit) {
             .border(1.5.dp, C.GreenText, shape).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
     ) {
-        Box(Modifier.size(132.dp).clip(RoundedCornerShape(26.dp)).background(GoldBrush), contentAlignment = Alignment.Center) {
+        Box(Modifier.offset(x = dx).size(132.dp).clip(RoundedCornerShape(26.dp)).background(GoldBrush), contentAlignment = Alignment.Center) {
             Icon(turnIcon(g.icon), g.action, tint = C.Ink, modifier = Modifier.size(100.dp))
         }
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.offset(x = dx), verticalAlignment = Alignment.Bottom) {
             Text(d, fontSize = 64.sp, fontWeight = FontWeight.Black, color = Color.White, lineHeight = 66.sp, maxLines = 1)
             Text(" $u", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, modifier = Modifier.padding(bottom = 8.dp))
         }
