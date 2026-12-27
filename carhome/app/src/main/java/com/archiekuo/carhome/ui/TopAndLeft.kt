@@ -43,38 +43,55 @@ fun rememberNow(): Long {
 @Composable
 fun TopBar(now: Long, online: Boolean, road: String?, roadStale: Boolean, speed: Float?, navLabel: String? = null, onNav: () -> Unit = {}) {
     val date = remember(now / 60000) { SimpleDateFormat("M 月 d 日 EEEE", Locale.TAIWAN).format(Date(now)) }
-    Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(date, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (online) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, null, tint = if (online) C.GreenText else C.Red, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(if (online) "網路已連線" else "沒有網路", fontSize = 22.sp, color = if (online) C.GreenText else C.Red, maxLines = 1)
+    // 三段各自固定：左邊日期網路、正中間作者（對齊音樂卡）、右邊路名車速（對齊導航按鈕），誰變長都不會擠到別人
+    Box(Modifier.fillMaxWidth().height(44.dp)) {
+        Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(date, fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (online) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, null, tint = if (online) C.GreenText else C.Red, modifier = Modifier.size(24.dp))
+                // 導航中只留圖示，位置讓給「回導航」
+                if (navLabel == null) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (online) "網路已連線" else "沒有網路", fontSize = 22.sp, color = if (online) C.GreenText else C.Red, maxLines = 1)
+                }
+            }
+            if (navLabel != null) Row(
+                Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(C.Gold.copy(alpha = 0.15f))
+                    .border(1.5.dp, C.Gold, RoundedCornerShape(19.dp)).clickable(onClick = onNav).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Navigation, null, tint = C.Gold, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("回導航", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = C.Gold, maxLines = 1)
+            }
         }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Box(Modifier.align(Alignment.Center)) { AuthorLine(27.sp) }
+        Row(Modifier.align(Alignment.CenterEnd).width(446.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
             Icon(Icons.Rounded.Place, null, tint = C.Gold, modifier = Modifier.size(26.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                (road ?: "正在找目前的路名…") + if (roadStale) "（未更新）" else "",
-                fontSize = 29.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(6.dp))
+            RoadText(road ?: "正在找路名…", if (roadStale) "（未更新）" else "", Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(12.dp))
             Box(Modifier.clip(RoundedCornerShape(18.dp)).background(GoldBrush).padding(horizontal = 14.dp, vertical = 3.dp)) {
                 Text(if (speed != null) "${speed.toInt()} km/h" else "-- km/h", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Ink, maxLines = 1)
             }
         }
-        if (navLabel != null) {
-            Row(
-                Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(C.Gold.copy(alpha = 0.15f))
-                    .border(1.5.dp, C.Gold, RoundedCornerShape(19.dp)).clickable(onClick = onNav).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Navigation, null, tint = C.Gold, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("回到 $navLabel", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = C.Gold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
-            }
+    }
+}
+
+/** 路名放不下時：先縮小一點，再放不下就只留路名、不寫區名 */
+@Composable
+private fun RoadText(road: String, note: String, modifier: Modifier) {
+    val m = androidx.compose.ui.text.rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val max = constraints.maxWidth
+        val (text, size) = remember(road, note, max) {
+            val short = road.substringAfter("・", road).trim()
+            var got: Pair<String, Int>? = null
+            for (t in listOf(road + note, short + note, short).distinct()) for (z in listOf(29, 26, 24)) if (got == null &&
+                m.measure(t, androidx.compose.ui.text.TextStyle(fontSize = z.sp, fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false).size.width <= max) got = t to z
+            got ?: (short to 24)
         }
-        AuthorLine()
+        Text(text, fontSize = size.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
