@@ -1,5 +1,5 @@
 #!/bin/bash
-# 雲端模擬車機（Android 9）：小寶車機版 v3.4＋車機桌面 v2.6，逐項測試 — 作者：ArchieKUO
+# 雲端模擬車機（Android 9）：小寶車機版 v3.4＋車機桌面 v2.7，逐項測試 — 作者：ArchieKUO
 OUT=results; mkdir -p $OUT; R=$OUT/report.txt; X=com.archiekuo.xiaobao; H=com.archiekuo.carhome
 shot() { sleep ${2:-1}; adb exec-out screencap -p > $OUT/$1.png; }
 tap() { adb shell input tap $1 $2; }
@@ -56,7 +56,7 @@ mk() { ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=$2:duration=60" ${3
 listen() { adb shell cmd notification allow_listener $H/$H.shield.ShieldWatcher >/dev/null 2>&1; adb shell settings put secure enabled_notification_listeners $H/$H.shield.ShieldWatcher; }
 adb root; sleep 3; adb wait-for-device; adb shell settings put system accelerometer_rotation 0; adb logcat -G 8M
 adb shell getprop ro.build.version.release > $OUT/android.txt
-say "== 1 安裝：先裝 v2.1，再直接蓋 v2.6"
+say "== 1 安裝：先裝 v2.1，再直接蓋 v2.7"
 for a in radio carhome-v2.1; do adb install -r -g apks/$a.apk | tail -1; done
 for a in apks/stub-*.apk; do adb install -r $a 2>&1 | tail -1 | tee -a $OUT/install.txt; done
 adb shell cmd package set-home-activity $H/.MainActivity; adb shell appops set $H SYSTEM_ALERT_WINDOW allow
@@ -73,7 +73,7 @@ adb push a6.mp3 /data/local/tmp/; adb shell "mkdir -p /mnt/media_rw/$UUID/我的
 for f in /sdcard/Music/a1.mp3 /sdcard/Music/a3.mp3 /sdcard/Music/台語/a4.mp3; do adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$f" >/dev/null; done
 listen
 home; sleep 14; tap 170 230; sleep 2; shot 01-舊版v2.1
-adb install -r apks/carhome.apk | tee -a $OUT/install.txt | grep -q Success && pass "v2.6 直接蓋過 v2.1" || fail "v2.6 蓋不過 v2.1"
+adb install -r apks/carhome.apk | tee -a $OUT/install.txt | grep -q Success && pass "v2.7 直接蓋過 v2.1" || fail "v2.7 蓋不過 v2.1"
 adb install -r apks/xiaobao-test.apk | grep -q Success && pass "小寶裝得起來" || fail "小寶裝不起來"
 adb shell dumpsys package $X | grep -E "RECORD_AUDIO|SYSTEM_ALERT|READ_EXTERNAL" >> $OUT/install.txt
 python3 xiaobao-car/ci/mock.py > $OUT/gemini.txt 2>&1 &
@@ -198,6 +198,8 @@ printf '我的金鑰：AIzaSyTEST00000000000000000000000000000' | iconv -t UTF-1
 mark; adb shell am start -n $X/app.xiaobao.MainActivity >/dev/null; wait_ "讀到金鑰" 12 && pass "從 USB 讀到金鑰" || fail "USB 的金鑰讀不到"; shot 19-讀到金鑰 2
 adb shell am start -n $X/app.xiaobao.MainActivity --es tool car_clock --es args "'{}'" >/dev/null; sleep 2; log | grep "TOOL car_clock" | tail -1 | grep -q "正式" ; home; sleep 1; mark; tap $BALL; wait_ "對話中止" 25; log | grep "對話中止" | tail -1 >> $R; log | grep -q "金鑰不對" && pass "金鑰錯了會說清楚（真的連 Google）" || fail "金鑰錯了沒說"; shot 20-金鑰不對 1
 
+g() { adb shell am broadcast -a AUTONAVI_STANDARD_BROADCAST_SEND -p $H --ei KEY_TYPE 10001 --es CUR_ROAD_NAME 北新路三段 --es NEXT_ROAD_NAME 中興路二段 --ei ICON 2 --ei SEG_REMAIN_DIS 350 --ei ROUTE_REMAIN_DIS 8200 --ei ROUTE_REMAIN_TIME 960 --ei CUR_SPEED 45 --ei TYPE 0 >/dev/null; }
+home; sleep 2; g; sleep 2; g; shot 40-導航大卡 1
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c "archiekuo" $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"
 say "通過 $(grep -c 通過 $R) 項，失敗 $(grep -c "××" $R) 項"
 true
