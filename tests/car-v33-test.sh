@@ -76,9 +76,9 @@ adb logcat -c; home; sleep 10; app --es ws ws://10.0.2.2:8765 --es key TESTKEY12
 snd() { adb logcat -d -v time -s CarHomeSound:I STUB:I xiaobao:I | tail -n +$((SM+1)); }
 sm() { SM=$(adb logcat -d -v time -s CarHomeSound:I STUB:I xiaobao:I | wc -l); }
 sw() { for i in $(seq ${2:-10}); do snd | grep -qE "$1" && return 0; sleep 1; done; return 1; }
-vol() { adb shell dumpsys audio | sed -n '/STREAM_MUSIC/,/STREAM_ALARM/p' | grep -oE "streamVolume:[0-9]+" | head -1; }
+vol() { adb shell dumpsys audio | sed -n '/STREAM_MUSIC/,/STREAM_ALARM/p' | grep -oE "(streamVolume:|\(default\): )[0-9]+" | grep -oE "[0-9]+$" | tail -1; }
 FM=$(ls apks | grep stub-fm | head -1); say "FM 替身：$FM"
-LEAVE="TW write 40465,192,129"
+LEAVE="TW write 40465,192,129"; say "  音量讀得到：$(vol)"
 
 say "== A FM 不會再把聲音拿走不還"
 sm; t "開 FM" car_source '{"name":"fm"}' "FM 打開了"; sw "打開 FM" 5 && pass "記下 FM 開了" || fail "沒記到"
@@ -92,12 +92,12 @@ say "== B 沒網路時不會自己跳 FM"
 T=40 t "聽網路收音機" car_radio '{"station":"ICRT"}' "ICRT"; sm; home; adb shell svc wifi disable; adb shell svc data disable; sleep 75; snd | grep -q "打開 FM" && fail "又自己跳去 FM" || pass "斷網 75 秒，沒有跳去 FM"; adb shell svc wifi enable; adb shell svc data enable; sleep 15
 
 say "== C 沒有聲音時按這裡"
-t "先放歌" car_play_song '{"title":"月亮代表我的心","artist":""}' "正在放"; adb shell media volume --stream 3 --set 0 >/dev/null; say "  音量 $(vol)"; sm; t "說「沒有聲音」" car_sound_fix '{}' "沒有聲音的畫面打開了"; sw "救聲音　測試音" 15 && pass "跑完整套處理" || fail "沒跑完"; snd | grep "救聲音" | sed 's/.*救聲音/  /' >> $R; snd | grep -q "$LEAVE" && pass "請 FM 離開" || fail "沒請 FM 離開"; [ "$(vol)" != "streamVolume:0" ] && pass "音量從 0 調回來（$(vol)）" || fail "音量還是 0"; snd | grep -q "麥克風先讓出來" && pass "小寶先放開麥克風" || fail "小寶沒放開麥克風"; shot 02-沒有聲音 1
+t "先放歌" car_play_song '{"title":"月亮代表我的心","artist":""}' "正在放"; adb shell media volume --stream 3 --set 0 >/dev/null; say "  音量 $(vol)"; sm; t "說「沒有聲音」" car_sound_fix '{}' "沒有聲音的畫面打開了"; sw "救聲音　測試音" 15 && pass "跑完整套處理" || fail "沒跑完"; snd | grep "救聲音" | sed 's/.*救聲音/  /' >> $R; sleep 2; snd | grep -q "$LEAVE" && pass "請 FM 離開" || fail "沒請 FM 離開"; [ "$(vol)" != 0 ] && pass "音量從 0 調回來（$(vol)）" || fail "音量還是 0"; snd | grep -q "麥克風先讓出來" && pass "小寶先放開麥克風" || fail "小寶沒放開麥克風"; shot 02-沒有聲音 1
 tapText 放內部音樂; sleep 3; plays "按「放內部音樂」就播" $H 3; sleep 32; adb shell am broadcast -a x >/dev/null; log | tail -5 | grep -q "等名字" && pass "之後又會等名字" || { sleep 6; log | tail -8 | grep -q "開始等名字" && pass "之後又會等名字" || fail "沒有再等名字"; }
 adb shell input tap 890 612; sleep 2; shot 03-設定最上面 1; tapText 自動處理; sleep 6; [ -n "$(findText "再處理一次")" ] && pass "設定裡也能按" || fail "設定裡按不到"; sleep 3; home; sleep 2
 
 say "== D 靜音"
-t "放歌" car_play_song '{"title":"小城故事","artist":""}' "正在放"; V=$(vol); t "靜音" car_volume '{"action":"mute"}' "停下來了"; plays "停了" $H 2; [ "$(vol)" = "$V" ] && pass "音量沒有歸零（$V）" || fail "音量變成 $(vol)"; sleep 3; t "取消靜音" car_volume '{"action":"unmute"}' "接著播了"; plays "接著播" $H 3; t "調到 0" car_volume '{"action":"set","value":0}' "音量"; [ "$(vol)" != "streamVolume:0" ] && pass "不會調到完全沒聲音（$(vol)）" || fail "變成 0 了"
+t "放歌" car_play_song '{"title":"小城故事","artist":""}' "正在放"; V=$(vol); t "靜音" car_volume '{"action":"mute"}' "停下來了"; plays "停了" $H 2; [ "$(vol)" = "$V" ] && pass "音量沒有歸零（$V）" || fail "音量變成 $(vol)"; sleep 3; t "取消靜音" car_volume '{"action":"unmute"}' "接著播了"; plays "接著播" $H 3; t "調到 0" car_volume '{"action":"set","value":0}' "音量"; [ "$(vol)" != 0 ] && pass "不會調到完全沒聲音（$(vol)）" || fail "變成 0 了"
 
 say "== E 從舊版更新"
 adb shell am force-stop $H; adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; adb logcat -d -v time -s CarHomeSound:I STUB:I >> $OUT/log.txt; N=$(grep -c archiekuo $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"
