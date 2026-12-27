@@ -96,7 +96,7 @@ fun HomeScreen(
     val shieldLeft by p.shieldLeft.flow.collectAsStateWithLifecycle()
     val shieldPkg by p.shieldPkg.flow.collectAsStateWithLifecycle()
     val fmPkg by p.fmPkg.flow.collectAsStateWithLifecycle()
-    val tilePkgs = (0 until 8).map { i -> p.tile(i).flow.collectAsStateWithLifecycle().value }
+    val tilePkgs = Role.entries.indices.map { i -> p.tile(i).flow.collectAsStateWithLifecycle().value }
 
     var overlay by remember { mutableStateOf<Overlay>(Overlay.None) }
     val ytPhoto by p.ytPhoto.flow.collectAsStateWithLifecycle()
@@ -405,7 +405,7 @@ fun HomeScreen(
         MessageBanner(message, Modifier.align(Alignment.TopCenter).padding(top = 70.dp))
 
         if (resetTiles) ConfirmBox("恢復預設", "確定把下方七個方塊全部恢復成預設嗎？", "恢復",
-            onOk = { (0 until 8).forEach { p.tile(it).set("") }; resetTiles = false }, onCancel = { resetTiles = false })
+            onOk = { Role.entries.indices.forEach { p.tile(it).set("") }; resetTiles = false }, onCancel = { resetTiles = false })
     }
 }
 
