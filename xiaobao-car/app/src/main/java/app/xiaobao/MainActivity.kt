@@ -83,17 +83,40 @@ class MainActivity : Activity() {
     private fun draw() {
         if (typing) return
         list.removeAllViews()
+        if (picking) { voices(); return }
         val ball = BallUi.allowed(this)
         row("Gemini 金鑰", tip.ifBlank { if (prefs.key.isBlank()) "把金鑰存成文字檔（.txt）放進 USB，插上後按「讀取」" else "已經有了" }, prefs.key.isNotBlank(), "讀取 USB") { readUsb() }
         row("浮在其他畫面上", if (ball) "已允許" else "要允許，高德和 YouTube 上面才看得到圓球", ball, if (ball) null else "去允許") {
             try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
             catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
+        row("叫名字就會聽", if (prefs.ear) "開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "關著：只有按圓球才會聽", if (prefs.ear) true else null, if (prefs.ear) "關掉" else "打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
+        if (prefs.ear) row("聽名字的靈敏度", when (prefs.sens) { "high" -> "現在是：高（車上建議用這個）"; "mid" -> "現在是：中（比較不會自己醒來）"; else -> "現在是：低（要叫得很清楚）" }, null, "換一種") {
+            prefs.sens = when (prefs.sens) { "high" -> "mid"; "mid" -> "low"; else -> "high" }; CarService.send(this, CarService.EAR); draw() }
         row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }
-        row("說話的聲音", "現在是：${Voice.name(prefs.voice)}", null, "換一種") { Voice.change(this, "next", false); draw() }
+        row("說話的聲音", "小寶：${Voice.name(prefs.voice)}　　BoBo：${Voice.name(prefs.voiceEn)}", null, "挑聲音") { picking = true; voiceNote = ""; draw() }
         row("住的地方", "現在是：${prefs.place}（問天氣時用）", null, "修改") { ask("住的地方", prefs.place, InputType.TYPE_CLASS_TEXT) { prefs.place = it } }
         row("手動輸入金鑰", "沒有 USB 時才用", null, "輸入") { ask("Gemini 金鑰", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) { if (it.length > 20) { prefs.key = it; prefs.model = ""; tip = "已經有了"; Voice.prepare(this) } else tip = "金鑰太短，請再看一次" } }
         row("關閉小寶", "圓球會收起來；再打開小寶就會回來", null, "關閉") { prefs.quit = true; stopService(Intent(this, CarService::class.java)); finish() }
+    }
+
+    // ---- 挑聲音：和平板一樣，小寶、BoBo 分開選，點一個就唸給他聽 ----
+    private var picking = false; private var pickEn = false; private var voiceNote = ""; private var sample: Player? = null
+    private fun key(t: String, on: Boolean, act: () -> Unit) = text(t, 34, true).apply { gravity = Gravity.CENTER; background = round(if (on) Color.rgb(0x5A, 0x3F, 0xD6) else Color.rgb(0x1B, 0x13, 0x45), if (on) BallUi.CYAN else 0, 18); setOnClickListener { act() } }
+    private fun line(keys: List<View>, h: Int) = list.addView(LinearLayout(this).apply { keys.forEachIndexed { i, v -> addView(v, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { if (i > 0) leftMargin = px(16) }) } }, LinearLayout.LayoutParams(MATCH_PARENT, px(h)).apply { bottomMargin = px(14) })
+    private fun voices() {
+        line(listOf(key("小寶（中文）", !pickEn) { pickEn = false; voiceNote = ""; draw() }, key("BoBo（英文）", pickEn) { pickEn = true; voiceNote = ""; draw() }, key("回設定", false) { picking = false; sample?.close(); sample = null; draw() }), 92)
+        list.addView(text(voiceNote.ifBlank { "點一個，就唸給你聽" }, 30, false, if (voiceNote.isBlank()) Color.rgb(0xCF, 0xC9, 0xEE) else BallUi.CYAN).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(MATCH_PARENT, px(48)).apply { bottomMargin = px(10) })
+        val now = if (pickEn) prefs.voiceEn else prefs.voice
+        Voice.voices.chunked(3).forEach { r -> line(r.map { (t, v) -> key(t, v == now) { if (pickEn) prefs.voiceEn = v else prefs.voice = v; Core.log("挑聲音：${if (pickEn) "BoBo" else "小寶"} $t"); hear(t) } }, 112) }
+    }
+    private fun hear(name: String) {
+        if (prefs.key.isBlank()) { voiceNote = "已選「$name」。有了金鑰才能試聽"; draw(); return }
+        val en = pickEn; voiceNote = "「$name」準備中，大約十秒後唸給你聽"; draw()
+        Voice.prepare(this) { ok -> Core.main.post {
+            sample?.close(); sample = null; voiceNote = if (ok) "" else "已選「$name」，現在沒辦法試聽，聊天時會用這個聲音"
+            if (picking) { draw(); if (ok && Core.st == St.IDLE) sample = Player().also { s -> Voice.play(this, s, "here", en); Core.main.postDelayed({ s.close() }, 7000) } }
+        } }
     }
 
     private fun readUsb() {
@@ -121,7 +144,7 @@ class MainActivity : Activity() {
         e.requestFocus(); e.post { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(e, 0) }
     }
 
-    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else super.onBackPressed() }
+    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else if (picking) { picking = false; draw() } else super.onBackPressed() }
 
     /** 只給雲端模擬車機測試用；正式版不會動 */
     private fun hook(i: Intent) {

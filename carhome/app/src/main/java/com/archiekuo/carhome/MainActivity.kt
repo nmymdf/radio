@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
         val text = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
         val cb = voiceCallback
         voiceCallback = null
+        wakeXiaobao()
         if (!text.isNullOrBlank()) cb?.invoke(text) else app.say("沒有聽到，請再說一次")
     }
 
@@ -106,7 +107,10 @@ class MainActivity : ComponentActivity() {
         val ok = packageManager.queryIntentActivities(intent, 0).isNotEmpty()
         if (!ok) { app.say("這台車機沒有語音辨識服務，請改用打字"); return }
         voiceCallback = onResult
-        runCatching { voiceLauncher.launch(intent) }.onFailure { voiceCallback = null; app.say("語音辨識打不開，請改用打字") }
+        // 小寶在等人叫名字時佔著麥克風：先請它讓開，用完再叫它回來
+        val go = { runCatching { voiceLauncher.launch(intent) }.onFailure { voiceCallback = null; app.say("語音辨識打不開，請改用打字"); wakeXiaobao() }; Unit }
+        val has = runCatching { packageManager.getPackageInfo("com.archiekuo.xiaobao", 0) }.isSuccess
+        if (has) { runCatching { sendBroadcast(Intent("com.archiekuo.xiaobao.HUSH").setPackage("com.archiekuo.xiaobao")) }; window.decorView.postDelayed({ go() }, 450) } else go()
     }
 
     // ---- 從隨身碟選照片（複製一份到桌面裡，之後拔掉隨身碟也還在） ----

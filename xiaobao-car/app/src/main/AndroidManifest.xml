@@ -40,6 +40,7 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.archiekuo.xiaobao.WAKE" />
+                <action android:name="com.archiekuo.xiaobao.HUSH" />
             </intent-filter>
         </receiver>
     </application>

@@ -32,6 +32,6 @@ object Cleaner {
         Thread.sleep(1500)
         val m = mem(c); val mb = (m.availMem - before) / 1048576; val used = ((m.totalMem - m.availMem) * 100 / m.totalMem).toInt()
         Core.log("清記憶體：檢查了 ${gone.size} 個（${gone.take(12).joinToString("、")}），多出 $mb MB")
-        return if (mb >= 15) "清出 $mb MB，現在用了 $used%" else "背景沒有什麼好清的，現在用了 $used%"
+        return (if (mb >= 15) "多出 $mb MB，現在用了 $used%" else "背景沒有什麼好清的，現在用了 $used%") + "（他如果問為什麼開過的視窗還在：那只是最近開過的紀錄，不佔什麼記憶體，要在那個畫面自己按全部清除）"
     }
 }

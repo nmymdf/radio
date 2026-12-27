@@ -113,6 +113,10 @@ class Prefs(c: Context) {
     var ballRight: Boolean get() = p.getBoolean("ballRight", true); set(v) { p.edit().putBoolean("ballRight", v).apply() }
     var ballY: Float get() = p.getFloat("ballY", 0.45f); set(v) { p.edit().putFloat("ballY", v).apply() }
     var place: String get() = p.getString("place", "新店")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
+    /** 叫名字就會聽 */
+    var ear: Boolean get() = p.getBoolean("ear", true); set(v) { p.edit().putBoolean("ear", v).commit() }
+    /** 聽名字的靈敏度 low、mid、high。車上吵，量過以後預設用高 */
+    var sens: String get() = p.getString("sens", "high")!!; set(v) { p.edit().putString("sens", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */

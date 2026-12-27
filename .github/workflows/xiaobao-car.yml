@@ -16,6 +16,10 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
+      - name: Offline wake-word engine
+        run: |
+          mkdir -p app/libs && curl -sSfL --retry 5 -o app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.0/sherpa-onnx-1.12.0.aar
+          echo "e25961f914c8955c66dc9d47bc518d0a6a11763214d72e6e97762be51640da70  app/libs/sherpa-onnx.aar" | sha256sum -c
       - name: Build
         run: |
           set -o pipefail; mkdir ../o

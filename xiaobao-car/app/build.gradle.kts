@@ -14,9 +14,10 @@ android {
         applicationId = "com.archiekuo.xiaobao"
         minSdk = 21
         targetSdk = 22      // 權限在安裝時就給好，車上不用一個一個按
-        versionCode = 31
-        versionName = "3.1"
+        versionCode = 32
+        versionName = "3.2"
         buildConfigField("boolean", "HOOKS", "$hooks")
+        ndk { abiFilters += if (hooks) listOf("x86", "x86_64") else listOf("armeabi-v7a", "arm64-v8a") }
     }
     buildFeatures { buildConfig = true }
     signingConfigs {
@@ -40,10 +41,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    androidResources { noCompress += listOf("onnx") }
+    packaging {
+        jniLibs.useLegacyPackaging = true
+        jniLibs.excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
+    }
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
 
 dependencies {
+    implementation(files("libs/sherpa-onnx.aar"))      // 在車機裡認名字用，編譯時下載
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:okhttp-tls:4.12.0")
 }
