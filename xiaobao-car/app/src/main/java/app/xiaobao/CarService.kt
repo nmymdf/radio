@@ -219,7 +219,7 @@ class CarService : Service() {
             if (open > 0) heard++
             if (heard == 300) { val pct = busy / 300; Core.earLoad = pct.toInt(); if (pct > 60 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } else Core.log("認名字用了 $pct% 的時間"); busy = 0; heard = 0 }
             if (hit) {
-                mic.good(); rounds = 0
+                rounds = 0
                 Core.log(if (k.word == "BoBo") "聽到「Hi BoBo」，用英文" else "聽到「小寶小寶」")
                 chat(true); return true
             }
@@ -271,7 +271,7 @@ class CarService : Service() {
                 if (++swaps > Mic.KINDS.size || !mic.next()) { closeMic(); why = "麥克風沒有聲音"; Core.note = "麥克風沒有聲音，請長按圓球按「測試」"; break }
                 n = 0; heardAt = maxOf(heardAt, System.currentTimeMillis()); continue
             }
-            if (!words && l.lastUser > 0) { words = true; mic.good() }
+            if (!words && l.lastUser > 0) { words = true; mic.good(); if (!prefs.micWords) prefs.micWords = true; if (prefs.falseWake != 0) prefs.falseWake = 0 }
             if (!player.busy && n > 6) peak = maxOf(peak, rms(buf))
             val level = rms(buf)
             // 車子本身的聲音：先抓最小的，之後安靜時快快下降、吵的時候慢慢上升
@@ -318,7 +318,11 @@ class CarService : Service() {
         l.close(); live = null; closeMic(); Core.carry()
         // 有聲音但太小、一個字都沒聽懂：下次放大一點再試
         if (!words && why.startsWith("沒人說話")) {
-            if (peak in 25.0..700.0 && peak > floor * 2.5) { prefs.boost = prefs.boost * (1800 / peak).toFloat().coerceIn(1.5f, 4f); Core.log("聲音太小（${peak.toInt()}），下次放大 ${"%.1f".format(prefs.boost)} 倍") }
+            if (byName) { prefs.falseWake = prefs.falseWake + 1
+                if (prefs.falseWake >= 2 && prefs.sens == "high") { prefs.sens = "mid"; prefs.falseWake = 0; ww?.release(); ww = null; Core.log("自己醒來兩次都沒人說話，靈敏度降到中") } }
+            if (prefs.boost <= 1f && peak in 25.0..700.0 && peak > floor * 2.5) { prefs.boost = prefs.boost * (1800 / peak).toFloat().coerceIn(1.5f, 4f); Core.log("聲音太小（${peak.toInt()}），下次放大 ${"%.1f".format(prefs.boost)} 倍") }
+            // 有夠大的聲音，卻從來沒有一個字聽得懂：這種收音方式的聲音是變形的，換下一種
+            else if (!prefs.micWords && peak > 200 && peak > floor * 2.5) { prefs.micKind = (mic.now + 1) % Mic.KINDS.size; prefs.boost = 1f; Core.log("有聲音但聽不懂（${peak.toInt()}），下次換「${Mic.KINDS[prefs.micKind].name}」收音") }
             else Core.log("沒聽到人說話（最大 ${peak.toInt()}，底噪 ${floor.toInt()}）")
         }
         if (why.startsWith("按圓球") || why == "結束對話") player.stop()

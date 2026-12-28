@@ -7,6 +7,7 @@ import android.media.AudioTrack
 
 /** 測試麥克風：每一種收音方式聽 1.5 秒，挑最好的記住，再錄一句放給他聽，最後看連不連得到 Gemini。 */
 class MicTest(private val c: Context, private val prefs: Prefs, private val mic: Mic, private val beat: () -> Unit, private val stop: () -> Boolean) {
+    private var said: List<ShortArray> = emptyList()
     private val lines = ArrayList<Pair<Boolean?, String>>()
     private fun show(title: String, done: Boolean = false) { Core.test = Core.Test(title, lines.toList(), done); Core.log("測試麥克風：$title") }
     private fun add(ok: Boolean?, s: String) { lines += ok to s; Core.log("測試麥克風　${when (ok) { true -> "可以"; false -> "不行"; null -> "－" }}　$s") }
@@ -42,7 +43,7 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
         }
         // 夠大聲的裡面，挑排在最前面的（前面的比較會濾雜音）
         val use = peaks.indices.first { peaks[it] >= best * 0.4 }
-        prefs.micKind = use; prefs.micOk = true
+        prefs.micKind = use; prefs.micOk = true; prefs.micWords = false
         val g = (1800 / peaks[use]).toFloat(); prefs.boost = if (g > 1.8f) g else 1f
         add(true, "麥克風：好的，用第 ${use + 1} 種「${Mic.KINDS[use].name}」" + if (prefs.boost > 1f) "，放大 ${"%.1f".format(prefs.boost)} 倍" else "")
         show("現在說一句話，等一下播給你聽")
@@ -50,10 +51,10 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
             val rec = ArrayList<ShortArray>()
             for (i in 0 until 35) { if (stop()) return; beat(); if (!mic.read(b)) break; rec += b.copyOf(); Core.level = (Mic.rms(b) / 4000).toFloat() }
             mic.close(); Core.level = 0f
-            show("這是剛才錄到的聲音"); play(rec); add(null, "剛才播出來的，就是小寶聽到的聲音")
+            said = rec; show("這是剛才錄到的聲音"); play(rec); add(null, "剛才播出來的，就是小寶聽到的聲音")
         }
         add(null, all); show("正在連 Gemini…"); val ok = net()
-        show(if (ok) "好了，可以跟小寶說話了" else "麥克風好了，但連不到 Gemini", true)
+        show(if (!ok) "麥克風好了，但連不到 Gemini" else if (text.isBlank()) "有聲音，但 Gemini 聽不懂" else "好了，可以跟小寶說話了", true)
     }
 
     private fun play(r: List<ShortArray>) {
@@ -67,13 +68,25 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
         } catch (e: Throwable) { Core.log("播不出來：$e") }
     }
 
+    private var text = ""
     private fun net(): Boolean {
         if (prefs.key.isBlank()) { add(false, "Gemini：還沒有金鑰"); return false }
         var bad: String? = null; val p = Player(); val l = Live(c, p) { bad = it }
         l.start(); val t = System.currentTimeMillis()
         while (!l.ready && bad == null && !stop() && System.currentTimeMillis() - t < 25_000) { beat(); Thread.sleep(100) }
-        val ok = l.ready; l.close(); p.close()
-        add(ok, if (ok) "Gemini：連得到（${"%.1f".format((System.currentTimeMillis() - t) / 1000.0)} 秒）" else "Gemini：${bad ?: "連不到，等太久"}")
+        val ok = l.ready; val sec = (System.currentTimeMillis() - t) / 1000.0
+        add(ok, if (ok) "Gemini：連得到（${"%.1f".format(sec)} 秒）" else "Gemini：${bad ?: "連不到，等太久"}")
+        // 把剛才錄的那句給 Gemini 聽，看它聽成什麼
+        if (ok && said.isNotEmpty()) {
+            show("Gemini 正在聽剛才那句…")
+            for (s in said + List(15) { ShortArray(Mic.FRAME) }) { beat(); l.audio(ByteArray(s.size * 2) { (s[it / 2].toInt() shr (8 * (it and 1))).toByte() }); Thread.sleep(40) }
+            val w = System.currentTimeMillis()
+            while (l.allHeard.isBlank() && bad == null && !stop() && System.currentTimeMillis() - w < 9_000) { beat(); Thread.sleep(100) }
+            if (l.allHeard.isNotBlank()) Thread.sleep(600)
+            text = l.allHeard.trim(); if (text.isNotEmpty()) prefs.micWords = true
+            add(text.isNotEmpty(), if (text.isEmpty()) "Gemini 聽到：沒有聽懂任何字" else "Gemini 聽到：「${text.take(40)}」")
+        }
+        l.close(); p.close()
         return ok
     }
 }

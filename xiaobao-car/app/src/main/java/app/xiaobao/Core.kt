@@ -131,6 +131,10 @@ class Prefs(c: Context) {
     /** 這台車機能用的收音方式、有沒有確定聽得到、要放大幾倍 */
     var micKind: Int get() = p.getInt("micKind", 0); set(v) { p.edit().putInt("micKind", v).commit() }
     var micOk: Boolean get() = p.getBoolean("micOk", false); set(v) { p.edit().putBoolean("micOk", v).commit() }
+    /** 用這種收音方式，Gemini 真的聽懂過他說的話 */
+    var micWords: Boolean get() = p.getBoolean("micWords", false); set(v) { p.edit().putBoolean("micWords", v).commit() }
+    /** 自己醒來、結果沒人說話，連續幾次 */
+    var falseWake: Int get() = p.getInt("falseWake", 0); set(v) { p.edit().putInt("falseWake", v).commit() }
     private var gain = -1f
     var boost: Float
         get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }

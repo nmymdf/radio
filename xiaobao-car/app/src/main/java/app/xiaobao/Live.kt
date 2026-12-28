@@ -51,6 +51,8 @@ class Live(private val c: Context, private val player: Player, private val hello
         if (!other(heardText)) return false
         flip = heardText.trim(); drop = true; player.stop(); return true
     }
+    /** 這次連線裡，他說的話聽成了什麼 */
+    @Volatile var allHeard = ""; private set
     private var heardText = ""                        // what came in since the last answer
     private var spoken = ""                           // what was answered lately
     /** Its own voice, caught by the microphone, must not count as a new question. */
@@ -237,7 +239,7 @@ class Live(private val c: Context, private val player: Player, private val hello
         val sc = o.optJSONObject("serverContent") ?: return
         if (sc.optBoolean("interrupted")) { Core.log("Gemini 自己停下來了"); talking = false; drop = false; seg = ""; segOpen = false; held.clear(); before = "" }
         sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
-            heardText += it
+            heardText += it; allHeard += it
             if (echo(heardText)) { if (!drop) Core.log("聽到自己的聲音，不理它"); drop = true }
             else {
                 lastUser = System.currentTimeMillis(); drop = false; Core.say(true, it)
