@@ -92,11 +92,11 @@ class MainActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
             catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
-        row("叫名字就會聽", if (prefs.ear && CarService.tooSlow) "這台車機速度跟不上，已停用；請按圓球說話" else if (prefs.ear) "開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "關著：只有按圓球才會聽", if (prefs.ear) !CarService.tooSlow else null, if (prefs.ear) "關掉" else "打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
-        if (prefs.ear) row("叫名字後說「我在」", if (prefs.greet) "開著：小寶說「我在」，BoBo 說 I'm here" else "關著：只有「嗶」一聲", if (prefs.greet) true else null, if (prefs.greet) "關掉" else "打開") { prefs.greet = !prefs.greet; draw() }
+        row("叫名字就會聽", if (prefs.ear && CarService.tooSlow) "這台車機速度跟不上，已停用；請按圓球說話" else if (prefs.ear) "現在開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "現在關著：只有按圓球才會聽", if (prefs.ear) !CarService.tooSlow else null, if (prefs.ear) "按我關掉" else "按我打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
+        if (prefs.ear) row("叫名字後說「我在」", if (prefs.greet) "現在開著：小寶說「我在」，BoBo 說 I'm here" else "現在關著：只有「嗶」一聲", if (prefs.greet) true else null, if (prefs.greet) "按我關掉" else "按我打開") { prefs.greet = !prefs.greet; draw() }
         row("聊天時等多久才離開", "" + when (prefs.stay) { 8 -> "短，等 8 秒"; 30 -> "長，等 30 秒"; else -> "中，等 15 秒" } + "；叫它做事會早點離開", null, "換一種") { prefs.stay = when (prefs.stay) { 8 -> 15; 15 -> 30; else -> 8 }; draw() }
         val skip = SkipAd.allowed(this)
-        row("自動略過 YouTube 廣告", skipNote.ifBlank { if (!prefs.skipAds) "關著" else if (skip) "開著：出現「略過」就幫您按" else "還差一步：在協助工具裡把「小寶」打開" }, if (!prefs.skipAds) null else skip, if (prefs.skipAds && skip) "關掉" else if (prefs.skipAds) "去打開" else "打開") {
+        row("自動略過 YouTube 廣告", skipNote.ifBlank { if (!prefs.skipAds) "現在關著" else if (skip) "現在開著：出現「略過」就幫您按" else "還差一步：在協助工具裡把「小寶」打開" }, if (!prefs.skipAds) null else skip, if (prefs.skipAds && skip) "按我關掉" else if (prefs.skipAds) "去打開" else "按我打開") {
             skipNote = ""
             if (prefs.skipAds && skip) prefs.skipAds = false
             else { prefs.skipAds = true

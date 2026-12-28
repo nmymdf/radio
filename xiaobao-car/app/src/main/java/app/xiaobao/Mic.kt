@@ -14,7 +14,8 @@ import kotlin.math.sqrt
  * 絕對不會一直等：0.1 秒的聲音超過 1.5 秒還沒來，就當作這種方式不能用。
  */
 class Mic(private val prefs: Prefs) {
-    class Kind(val name: String, val src: Int, val rate: Int, val ch: Int, val fx: Boolean)
+    /** side：雙聲道時用哪一邊。-1 兩邊平均、0 只用左、1 只用右 */
+    class Kind(val name: String, val src: Int, val rate: Int, val ch: Int, val fx: Boolean, val side: Int = -1)
     companion object {
         const val FRAME = 1600                    // 16000 Hz 的 0.1 秒
         private const val LATE = 1500L
@@ -26,7 +27,9 @@ class Mic(private val prefs: Prefs) {
             Kind("一般 48K", S, 48000, 1, false),
             Kind("一般 44K 雙聲道", S, 44100, 2, false),
             Kind("攝影", MediaRecorder.AudioSource.CAMCORDER, 48000, 1, false),
-            Kind("語音辨識 8K", MediaRecorder.AudioSource.VOICE_RECOGNITION, 8000, 1, false))
+            Kind("語音辨識 8K", MediaRecorder.AudioSource.VOICE_RECOGNITION, 8000, 1, false),
+            Kind("只用左聲道", S, 16000, 2, false, 0),
+            Kind("只用右聲道", S, 16000, 2, false, 1))
         // 只給模擬車機測試：哪幾種假裝卡住（b）、假裝全是安靜（z）、假裝打不開（x），例如 "0b,1z"
         @Volatile var broken = ""
         @Volatile var quiet = 1f
@@ -102,6 +105,7 @@ class Mic(private val prefs: Prefs) {
             if (g == 0) { if (SystemClock.elapsedRealtime() - last > LATE) { Core.log("「${d.name}」一直沒有聲音來"); return false }; Thread.sleep(10) }
             else { n += g; last = SystemClock.elapsedRealtime() }
         }
+        if (d.side >= 0) { for (i in b.indices) b[i] = raw[i * 2 + d.side]; return done(b) }
         // 換成 16000 Hz：高的取平均、低的補中間
         val per = raw.size.toDouble() / d.ch / b.size
         for (i in b.indices) {

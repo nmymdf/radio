@@ -9,7 +9,10 @@ async def sound(ws, n):
 async def h(ws):
     s = json.loads(await ws.recv())["setup"]; fs = [f["name"] for t in s.get("tools", []) for f in t.get("functionDeclarations", [])]
     print("ENGLISH" if "ONLY IN AMERICAN" in json.dumps(s, ensure_ascii=False) else "", "SETUP", s["model"], s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"], fs, s.get("realtimeInputConfig"), flush=True)
-    await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0; print("PROMPT", s["systemInstruction"]["parts"][0]["text"], flush=True)
+    await ws.send(J({"setupComplete": {}})); n = loud = 0; done = 0; say = None
+    if os.path.exists("heards.json"):
+        q = json.load(open("heards.json")); say = q.pop(0) if q else ""; json.dump(q, open("heards.json", "w")) if q else os.remove("heards.json"); print("HEARDS", say, flush=True)
+    print("PROMPT", s["systemInstruction"]["parts"][0]["text"], flush=True)
     async for m in ws:
         o = json.loads(m)
         if "toolResponse" in o:
@@ -22,6 +25,9 @@ async def h(ws):
             await ws.send(J({"serverContent": {"outputTranscription": {"text": ri["text"]}}})); await ws.send(J({"serverContent": {"turnComplete": True}})); continue
         a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a)//2), a); n += 1
         if max(map(abs, v)) > 500: loud += 1
+        if say is not None:
+            if n == 25 and say: await ws.send(J({"serverContent": {"inputTranscription": {"text": say}}}))
+            continue
         if n == 100: print("FRAMES 100 loud", loud, flush=True)
         if (done == 0 and n >= 20 or os.path.exists("script.json") and n >= 20) and not os.path.exists("hold"):
             done = 1

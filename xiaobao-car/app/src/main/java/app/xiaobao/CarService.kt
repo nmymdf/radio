@@ -136,7 +136,7 @@ class CarService : Service() {
         /** 叫了名字就接著說：一開始先全部送出，不要切到他的話 */
         fun free(n: Int) { open = n }
         fun pass(b: ShortArray, level: Double, floor: Double): ByteArray {
-            if (level > floor * 1.7 + 45) open = maxOf(open, 10) else if (open > 0) open--
+            if (level > floor * 1.5 + 35) open = maxOf(open, 10) else if (open > 0) open--
             wait.addLast(b.copyOf())
             if (wait.size <= 3) return ByteArray(0)
             val x = wait.removeFirst()
@@ -282,7 +282,7 @@ class CarService : Service() {
                 if (++swaps > Mic.KINDS.size || !mic.next()) { closeMic(); why = "麥克風沒有聲音"; Core.note = "麥克風沒有聲音，請長按圓球按「測試」"; break }
                 n = 0; heardAt = maxOf(heardAt, System.currentTimeMillis()); continue
             }
-            if (!words && l.lastUser > 0) { words = true; mic.good(); if (!prefs.micWords) prefs.micWords = true; if (prefs.falseWake != 0) prefs.falseWake = 0 }
+            if (!words && l.understood) { words = true; mic.good(); if (!prefs.micWords) prefs.micWords = true; if (prefs.falseWake != 0) prefs.falseWake = 0 }
             if (!player.busy && n > 6) peak = maxOf(peak, rms(buf))
             val level = rms(buf)
             // 車子本身的聲音：先抓最小的，之後安靜時快快下降、吵的時候慢慢上升
@@ -296,7 +296,8 @@ class CarService : Service() {
                 l = Live(this, player, "（你剛換成「$v」的聲音。用一句很短的話說換好了，問他喜不喜歡。）") { m -> failText = m }.also { it.start() }; live = l
                 heardAt = System.currentTimeMillis() + 5_000; continue
             }
-            l.flip?.let { t ->                         // 他改說另一種語言：換另一個聲音來接
+            l.flip?.let { t -> words = true; mic.good(); prefs.micWords = true; prefs.falseWake = 0
+                                        // 他改說另一種語言：換另一個聲音來接
                 Core.en = !Core.en; player.stop(); l.close(); Core.carry()
                 Core.log(if (Core.en) "他說英文，換 BoBo 接：$t" else "他說中文，換小寶接：$t")
                 l = Live(this, player, if (Core.en) "(He has just said to you in English: \"$t\". Answer it, or do it with your tools, now.)" else "（他剛剛用中文跟你說：「$t」。直接回答，或直接用工具照做。）") { m -> failText = m }.also { it.asked(); it.start() }
@@ -323,14 +324,21 @@ class CarService : Service() {
             val last = maxOf(heardAt, l.lastUser)
             val limit = if (Core.cards.isNotEmpty()) 15_000L else if (!said) QUIET_FIRST else if (l.tvMode && l.lastTool > l.lastUser) QUIET_DONE else prefs.stay * 1000L
             if (!busy && l.wantsEnd) why = "做好了"
+            else if (byName && !busy && l.noise && !words && now - woke > 8_000) why = "只有雜音，收起來"
             else if (!busy && !waiting && now - last > limit) why = "沒人說話，收起來"
             else if (now - woke > 10 * 60_000 && now - heardAt > 3_000) why = "聊了十分鐘，先休息"
         }
         l.close(); live = null; closeMic(); Core.carry()
         // 有聲音但太小、一個字都沒聽懂：下次放大一點再試
-        if (!words && why.startsWith("沒人說話")) {
+        if (!words && (why.startsWith("沒人說話") || why.startsWith("只有雜音"))) {
             if (byName) { prefs.falseWake = prefs.falseWake + 1
-                if (prefs.falseWake >= 2 && prefs.sens == "high") { prefs.sens = "mid"; prefs.falseWake = 0; ww?.release(); ww = null; Core.log("自己醒來兩次都沒人說話，靈敏度降到中") } }
+                // 一直被路上的聲音叫醒：先調低，再不行就關掉，不要吵他開車
+                if (prefs.falseWake >= 2) { prefs.falseWake = 0; ww?.release(); ww = null
+                    when (prefs.sens) {
+                        "high" -> { prefs.sens = "mid"; Core.log("自己醒來兩次都沒人說話，靈敏度降到中") }
+                        "mid" -> { prefs.sens = "low"; Core.log("還是自己醒來，靈敏度降到低") }
+                        else -> { prefs.ear = false; Core.note = "車上太吵，先關掉叫名字。請按圓球說話"; Core.log("一直自己醒來，關掉叫名字") }
+                    } } }
             if (prefs.boost <= 1f && peak in 25.0..700.0 && peak > floor * 2.5) { prefs.boost = prefs.boost * (1800 / peak).toFloat().coerceIn(1.5f, 4f); Core.log("聲音太小（${peak.toInt()}），下次放大 ${"%.1f".format(prefs.boost)} 倍") }
             // 有夠大的聲音，卻從來沒有一個字聽得懂：這種收音方式的聲音是變形的，換下一種
             else if (!prefs.micWords && peak > 200 && peak > floor * 2.5) { prefs.micKind = (mic.now + 1) % Mic.KINDS.size; prefs.boost = 1f; Core.log("有聲音但聽不懂（${peak.toInt()}），下次換「${Mic.KINDS[prefs.micKind].name}」收音") }
