@@ -98,7 +98,7 @@ rm -f heards.json; echo '["","","","","","","","",""]' > heards.json; br ""; mar
 br "0b,1z,2x,3z,4b,5x,6z,7b,8z"; app; sleep 3; row "測試麥克風"; wait_ "請拍這一頁" 60 && pass "全部不行時會說" || fail "全部不行時沒說"; sleep 1; shot 05b-都不行 0; tapText 回設定
 say "== D2 有聲音但聽不懂、自己醒來"
 fresh; br ""; touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; tap $BALL; wait_ "聽不懂.*下次換「一般」" 60 && pass "聽不懂就換收音方式" || { fail "沒有換"; log | tail -6 | cut -c1-200 >> $R; }
-W() { sleep 3; mark; dlg "$1"; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; }
+rm -f hold; W() { sleep 3; mark; dlg "$1"; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; }
 NZ='{"heard":"","calls":[["ignore_noise",{}]],"say":"您說什麼"}'; JP='{"heard":"ありがとうございます","say":"亂講話"}'
 W "$NZ"; log | tail -n +$MARK | grep -q "只有雜音，收起來" && pass "只有雜音：不出聲、自己收起來" || { fail "雜音沒收"; log | tail -8 >> $R; }
 W "$JP"; log | tail -n +$MARK | grep -q "聽成外國字" && pass "雜音聽成外國字：不回答" || { fail "外國字沒擋"; log | tail -8 >> $R; }; sleep 1; log | grep -q "靈敏度降到中" && pass "醒來兩次：降到中" || fail "沒降到中"
