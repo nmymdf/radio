@@ -84,7 +84,7 @@ say "== B 等多久才離開"
 stay() { mark; dlg '{"heard":"現在幾度","say":"十四度。"}'; tap $BALL; wait_ "說完了，接著聽" 25; A=$(T_); wait_ "沒人說話，收起來" 45; echo $(( $(T_) - A )); }
 N=$(stay); say "  預設等了 $N 秒"; [ $N -ge 12 ] && [ $N -le 19 ] && pass "預設大約 15 秒" || fail "預設等了 $N 秒"; sleep 2
 app; sleep 3; adb shell input swipe 600 600 600 300 500; sleep 1; shot 01-設定頁 0; mark; X1=$(findText "聊天時等多久才離開"); say "  $X1"
-adb shell am force-stop $X; adb shell "sed -i 's#</map>#<int name=\"stay\" value=\"30\" /></map>#' /data/data/$X/shared_prefs/x.xml"; home; sleep 8; N=$(stay); [ $N -ge 26 ] && [ $N -le 35 ] && pass "選長，等了 $N 秒" || fail "選長，等了 $N 秒"; sleep 2
+home; sleep 4; adb shell am force-stop $X; adb shell "sed -i 's#</map>#<int name=\"stay\" value=\"30\" /></map>#' /data/data/$X/shared_prefs/x.xml"; home; sleep 8; N=$(stay); [ $N -ge 26 ] && [ $N -le 35 ] && pass "選長，等了 $N 秒" || fail "選長，等了 $N 秒"; sleep 2
 mark; dlg '{"heard":"換指南針","calls":[["car_clock",{"mode":"compass"}]]}'; tap $BALL; wait_ "→ true" 20; A=$(T_); wait_ "音樂可以回來了" 50; N=$(( $(T_) - A )); [ $N -ge 6 ] && [ $N -le 16 ] && pass "選長，換時鐘後還是早點走（$N 秒）" || fail "換時鐘後 $N 秒"
 mark; dlg '{"heard":"放歌","calls":[["car_play_song",{"title":"月亮代表我的心","artist":""}]]}'; tap $BALL; wait_ "→ true 正在放" 20; A=$(T_); wait_ "音樂可以回來了" 20; N=$(( $(T_) - A )); [ $N -le 5 ] && pass "放歌後馬上離開（$N 秒）" || fail "放歌後 $N 秒才走"; plays "歌在播" $H 3
 
