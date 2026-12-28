@@ -98,6 +98,9 @@ fresh; br ""; touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg tr
 for i in 1 2; do sleep 3; hear xb; wait_ "聽到「小寶小寶」" 14; mark; wait_ "音樂可以回來了" 40; done; log | grep -q "靈敏度降到中" && pass "自己醒來兩次，靈敏度自動降低" || { fail "沒有降"; log | tail -8 | cut -c1-200 >> $R; }; rm -f hold; adb shell "am force-stop $X; sed -i 's/>mid</>high</' /data/data/$X/shared_prefs/x.xml"
 say "== E 聲音太小"
 fresh; br ""; mark; dlg '{"heard":"今天天氣很好","say":"對啊"}'; app --es quiet 0.02; sleep 2; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "說一句話" 25; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了" 30; adb shell cat /data/data/$X/shared_prefs/x.xml | grep boost | tee -a $R | grep -q boost && pass "會自動放大" || fail "沒放大"; tapText 回設定; home; sleep 6; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "很小聲也叫得醒" || fail "很小聲叫不醒"; idle; app --es quiet 1 --ez bg true
+say "== E2 很慢的車機"
+fresh; br ""; app --es slow 150 --ez bg true; home; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; wait_ "跟不上叫名字" 30 && pass "太慢就自動停用" || { fail "沒停用"; log | tail -5 >> $R; }; app; sleep 3; shot 06-太慢 0; home; do_; tap $BALL; wait_ "→ true" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"
+fresh; app --es slow 0 --ez bg true; app; sleep 3; row "叫名字就會聽"; home; sleep 1; mark; hear xb; wait_ "聽到「" 10 && fail "關掉還會跑出來" || pass "關掉後絕不會自己跑出來"; app; sleep 3; row "叫名字就會聽"; home; sleep 3
 say "== F 真的麥克風（每一種都真的打開一次）"
 fresh; app --ez realmic true; sleep 3; row "測試麥克風"; wait_ "請拍這一頁|可以跟小寶說話了|連不到 Gemini" 70 && pass "真的麥克風跑得完" || fail "真的麥克風卡住"; log | grep "收音方式 [0-9]" | tail -7 >> $R; tapText 回設定; app --ez realmic false --ez bg true
 say "== G 認名字開不起來"
