@@ -72,7 +72,7 @@ class CarService : Service() {
             else -> { want = i.action; synchronized(bell) { bell.notifyAll() }
                 // 按了四秒還沒人理：卡住了，整個重來
                 val a = i.action
-                Core.main.postDelayed({ if (run && want == a && SystemClock.elapsedRealtime() - beat > 6_000) { Core.log("小寶卡住了，重新開始"); Process.killProcess(Process.myPid()) } }, 6_500) }
+                Core.main.postDelayed({ if (run && want == a && !loadingNow && SystemClock.elapsedRealtime() - beat > 6_000) { Core.log("小寶卡住了，重新開始"); Process.killProcess(Process.myPid()) } }, 6_500) }
         }
         return START_STICKY
     }
@@ -117,6 +117,7 @@ class CarService : Service() {
     // ---- 麥克風 ----
     private val frame = Mic.FRAME
     private val mic by lazy { Mic(prefs) }
+    @Volatile private var loadingNow = false                         // 比較慢的車機載入要好幾秒，不算卡住
     @Volatile private var beat = SystemClock.elapsedRealtime()       // 主迴圈還活著
     private fun openMic() = mic.openAny()
     private fun closeMic() = mic.close()
@@ -190,9 +191,9 @@ class CarService : Service() {
         if (ww == null) {
             val t = SystemClock.elapsedRealtime()
             if (prefs.loading >= 2) { bad = true; Core.log("認名字的程式在這台車機開不起來，先不用；按圓球照樣可以"); return false }
-            prefs.loading = prefs.loading + 1
-            try { ww = WakeWord(this, prefs.sens); prefs.loading = 0; Core.log("認名字的程式準備好了（${prefs.sens}，${SystemClock.elapsedRealtime() - t} 毫秒）") }
-            catch (e: Throwable) { bad = true; prefs.loading = 0; Core.log("認名字的程式無法啟動：$e"); return false }
+            prefs.loading = prefs.loading + 1; loadingNow = true
+            try { ww = WakeWord(this, prefs.sens); prefs.loading = 0; loadingNow = false; Core.log("認名字的程式準備好了（${prefs.sens}，${SystemClock.elapsedRealtime() - t} 毫秒）") }
+            catch (e: Throwable) { loadingNow = false; bad = true; prefs.loading = 0; Core.log("認名字的程式無法啟動：$e"); return false }
         }
         val k = ww!!
         if (!openMic()) { if (!micMiss) Core.log("等名字：麥克風打不開，等一下再試"); micMiss = true; return false }

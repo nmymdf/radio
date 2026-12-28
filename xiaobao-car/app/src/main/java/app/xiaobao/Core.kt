@@ -132,7 +132,9 @@ class Prefs(c: Context) {
     var micKind: Int get() = p.getInt("micKind", 0); set(v) { p.edit().putInt("micKind", v).commit() }
     var micOk: Boolean get() = p.getBoolean("micOk", false); set(v) { p.edit().putBoolean("micOk", v).commit() }
     private var gain = -1f
-    var boost: Float get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }; set(v) { gain = v.coerceIn(1f, 10f); p.edit().putFloat("boost", gain).commit() }
+    var boost: Float
+        get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }
+        set(v) { gain = v.coerceIn(1f, 10f); p.edit().putFloat("boost", gain).commit() }
     /** 正在載入認名字的程式；如果每次載入都害小寶關掉，就不要再載 */
     var loading: Int get() = p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
