@@ -1,1 +1,1 @@
-car-v30-test.sh
+car-all-test.sh
