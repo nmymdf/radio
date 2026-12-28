@@ -24,7 +24,7 @@ import kotlin.math.sqrt
 class CarService : Service() {
     companion object {
         const val SHOW = "show"; const val TAP = "tap"; const val TALK = "talk"; const val STOP = "stop"; const val QUIT = "quit"
-        const val HUSH = "hush"; const val EAR = "ear"
+        const val HUSH = "hush"; const val EAR = "ear"; const val TEST = "test"
         fun send(c: Context, cmd: String) { try { c.startService(Intent(c, CarService::class.java).setAction(cmd)) } catch (e: Throwable) { Core.log("服務叫不起來：${e.message}") } }
         const val QUIET_FIRST = 10_000L          // 按了之後一直沒說話
         const val QUIET_DONE = 8_000L            // 叫它做事，做完就早點走；聊天才等久一點
@@ -69,7 +69,10 @@ class CarService : Service() {
             QUIT -> { prefs.quit = true; stopSelf(); return START_NOT_STICKY }
             SHOW, null -> { ui.show(); hushUntil = 0; synchronized(bell) { bell.notifyAll() } }
             HUSH -> { hushUntil = System.currentTimeMillis() + 30_000; synchronized(bell) { bell.notifyAll() } }
-            else -> { want = i.action; synchronized(bell) { bell.notifyAll() } }
+            else -> { want = i.action; synchronized(bell) { bell.notifyAll() }
+                // 按了四秒還沒人理：卡住了，整個重來
+                val a = i.action
+                Core.main.postDelayed({ if (run && want == a && SystemClock.elapsedRealtime() - beat > 6_000) { Core.log("小寶卡住了，重新開始"); Process.killProcess(Process.myPid()) } }, 6_500) }
         }
         return START_STICKY
     }
@@ -112,47 +115,13 @@ class CarService : Service() {
     }
 
     // ---- 麥克風 ----
-    private val frame = 1600                      // 0.1 秒
-    private var rec: AudioRecord? = null
-    private var file: ShortArray? = null
-    private var filePos = 0
-    private var fileNext = 0L
-    private val fake get() = BuildConfig.HOOKS && !realMic
-
-    private fun openMic(): Boolean {
-        if (fake) { fileNext = 0; return true }
-        if (rec != null) return true
-        val min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        for (src in intArrayOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)) {
-            val r = try { AudioRecord(src, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 16000 * 2 * 4)) } catch (e: Throwable) { Core.log("麥克風 $src：${e.message}"); continue }
-            if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); continue }
-            r.startRecording()
-            if (r.recordingState != AudioRecord.RECORDSTATE_RECORDING) { r.release(); continue }
-            rec = r
-            try { if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.let { it.enabled = true; Core.log("回音消除：${it.enabled}") } } catch (e: Throwable) {}
-            try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(r.audioSessionId)?.let { it.enabled = true; Core.log("降噪：${it.enabled}") } } catch (e: Throwable) {}
-            return true
-        }
-        return false
-    }
-    private fun closeMic() { try { rec?.stop() } catch (e: Throwable) {}; try { rec?.release() } catch (e: Throwable) {}; rec = null }
-
-    private fun read(b: ShortArray): Boolean {
-        if (fake) {
-            testWav?.let { f -> testWav = null; file = wav(File(f).readBytes()); filePos = 0 }
-            val now = SystemClock.elapsedRealtime()
-            if (fileNext < now - 2000) fileNext = now
-            if (fileNext > now) Thread.sleep(fileNext - now)
-            fileNext += 100
-            for (i in b.indices) b[i] = file?.getOrNull(filePos++) ?: 0
-            return true
-        }
-        var n = 0
-        while (n < b.size) { val g = rec?.read(b, n, b.size - n) ?: return false; if (g <= 0) return false; n += g }
-        return true
-    }
-    private fun wav(b: ByteArray) = ShortArray((b.size - 44) / 2) { ((b[44 + it * 2].toInt() and 255) or (b[45 + it * 2].toInt() shl 8)).toShort() }
-    private fun rms(b: ShortArray): Double { var s = 0.0; for (x in b) s += x.toDouble() * x; return sqrt(s / b.size) }
+    private val frame = Mic.FRAME
+    private val mic by lazy { Mic(prefs) }
+    @Volatile private var beat = SystemClock.elapsedRealtime()       // 主迴圈還活著
+    private fun openMic() = mic.openAny()
+    private fun closeMic() = mic.close()
+    private fun read(b: ShortArray): Boolean { beat = SystemClock.elapsedRealtime(); return mic.read(b) }
+    private fun rms(b: ShortArray) = Mic.rms(b)
     /**
      * 車噪過濾：引擎和路上一直有的聲音換成安靜，Gemini 才知道他說完了。
      * 晚 0.3 秒送出，所以每句話的開頭不會被切掉；話跟話中間 0.7 秒內照樣送。
@@ -187,13 +156,15 @@ class CarService : Service() {
     private fun main() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
         while (run) {
+            beat = SystemClock.elapsedRealtime()
             var w = want; want = null
             if (w == null) {
                 val ok = try { ear() } catch (e: Throwable) { Core.log("聽名字出錯：$e"); closeMic(); false }
-                if (!ok) synchronized(bell) { if (want == null && run) bell.wait(if (prefs.ear) 2_000 else 60_000) }
+                if (!ok) synchronized(bell) { if (want == null && run) bell.wait(2_000) }
                 continue
             }
-            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; continue }
+            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; prefs.loading = 0; rounds = 0; continue }
+            if (w == TEST) { try { MicTest(this, prefs, mic, { beat = SystemClock.elapsedRealtime() }, { want != null || !run }).run() } catch (e: Throwable) { Core.log("測試麥克風出錯：$e"); Core.test = null }; closeMic(); continue }
             if (w == TAP) { if (Core.cards.isNotEmpty() || Core.note.isNotBlank()) { Core.cards = emptyList(); Core.note = "" }; w = TALK }
             if (w == TALK) chat(false)
         }
@@ -206,36 +177,48 @@ class CarService : Service() {
     private var bad = false                       // 這台車機跑不動認名字的程式
     private var earFloor = 100.0
     private var micMiss = false
+    private var pause = 0L
+    private var rounds = 0                        // 試過幾種還是沒聲音；全試過就慢慢來
+    @Volatile private var slow = false            // 這台比較慢：聲音要明顯一點才去認
     /** 正在講電話、或別的 App 要用麥克風時，不聽 */
     private fun away() = System.currentTimeMillis() < hushUntil || am.mode != AudioManager.MODE_NORMAL
     private fun floats(b: ShortArray) = FloatArray(b.size) { b[it] / 32768f }
 
     /** 一直聽，直到有人叫名字、按了圓球，或麥克風要讓出去。回傳 false：等一下再試 */
     private fun ear(): Boolean {
-        if (!prefs.ear || bad || away()) return false
+        if (!prefs.ear || bad || away() || SystemClock.elapsedRealtime() < pause) return false
         if (ww == null) {
             val t = SystemClock.elapsedRealtime()
-            try { ww = WakeWord(this, prefs.sens); Core.log("認名字的程式準備好了（${prefs.sens}，${SystemClock.elapsedRealtime() - t} 毫秒）") }
-            catch (e: Throwable) { bad = true; Core.log("認名字的程式無法啟動：$e"); return false }
+            if (prefs.loading >= 2) { bad = true; Core.log("認名字的程式在這台車機開不起來，先不用；按圓球照樣可以"); return false }
+            prefs.loading = prefs.loading + 1
+            try { ww = WakeWord(this, prefs.sens); prefs.loading = 0; Core.log("認名字的程式準備好了（${prefs.sens}，${SystemClock.elapsedRealtime() - t} 毫秒）") }
+            catch (e: Throwable) { bad = true; prefs.loading = 0; Core.log("認名字的程式無法啟動：$e"); return false }
         }
         val k = ww!!
         if (!openMic()) { if (!micMiss) Core.log("等名字：麥克風打不開，等一下再試"); micMiss = true; return false }
         micMiss = false; k.restart()
         Core.log("開始等名字")
-        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var busy = 0L
+        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var busy = 0L; var heard = 0
         while (run && want == null) {
             if (n++ % 3 == 0 && (away() || !prefs.ear)) { closeMic(); Core.log("麥克風先讓出來"); return false }
-            if (!read(buf)) { closeMic(); Core.log("等名字：麥克風中斷"); return false }
+            if (!read(buf) || mic.dead) {
+                if (want != null) { closeMic(); return true }
+                rounds++; if (rounds % Mic.KINDS.size == 0) { Core.log("每一種收音方式都沒有聲音，三十秒後再試"); closeMic(); synchronized(bell) { if (want == null && run) bell.wait(4_000) }; pause = SystemClock.elapsedRealtime() + 30_000; return false }
+                if (!mic.next()) return false
+                continue
+            }
             val level = rms(buf)
             earFloor = (if (level < earFloor) earFloor * 0.8 + level * 0.2 else earFloor * 0.995 + level * 0.005).coerceIn(5.0, 4000.0)
             val was = open; var hit = false
-            if (level > earFloor * 1.4 + 15) open = 15 else if (open > 0) open--
+            if (level > earFloor * (if (slow) 2.0 else 1.4) + 15) open = 15 else if (open > 0) open--
             val t = SystemClock.elapsedRealtime()
             if (open > 0) { if (was == 0) while (pre.isNotEmpty()) hit = k.feed(floats(pre.removeFirst())) || hit; hit = k.feed(floats(buf)) || hit }
             else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
             busy += SystemClock.elapsedRealtime() - t
-            if (n % 3000 == 0) { Core.log("等名字用了 ${busy / 3000}% 的時間"); busy = 0 }
+            if (open > 0) heard++
+            if (heard == 300) { val pct = busy / 300; Core.earLoad = pct.toInt(); if (pct > 60 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } else Core.log("認名字用了 $pct% 的時間"); busy = 0; heard = 0 }
             if (hit) {
+                mic.good(); rounds = 0
                 Core.log(if (k.word == "BoBo") "聽到「Hi BoBo」，用英文" else "聽到「小寶小寶」")
                 chat(true); return true
             }
@@ -268,6 +251,7 @@ class CarService : Service() {
         var floor = 0.0; var n = 0; val gate = Gate()
         if (byName) { floor = earFloor; n = 3; gate.free(30) }
         var heardAt = woke; var wasBusy = false; var said = false; var hushed = 0L
+        var peak = 0.0; var words = false; var swaps = 0
         // 叫完名字先聽半秒：他接著說就不插話，沒說才回「我在」
         var decide = if (hello) 6 else 0; var loud = 0; var greet = false
         while (run && why.isEmpty()) {
@@ -281,7 +265,13 @@ class CarService : Service() {
                 why = "按圓球結束"; break
             }
             if (am.mode != AudioManager.MODE_NORMAL) { why = "有電話，先讓開"; break }
-            if (!read(buf)) { Core.log("麥克風中斷，重新打開"); closeMic(); Thread.sleep(200); if (!openMic()) { failText = "麥克風被別的 App 拿走了"; } }
+            if (!read(buf) || mic.dead) {
+                // 沒有聲音來：換一種收音方式。每一種都不行才放棄，而且一定說清楚
+                if (++swaps > Mic.KINDS.size || !mic.next()) { closeMic(); why = "麥克風沒有聲音"; Core.note = "麥克風沒有聲音，請長按圓球按「測試」"; break }
+                n = 0; heardAt = maxOf(heardAt, System.currentTimeMillis()); continue
+            }
+            if (!words && l.lastUser > 0) { words = true; mic.good() }
+            if (!player.busy && n > 6) peak = maxOf(peak, rms(buf))
             val level = rms(buf)
             // 車子本身的聲音：先抓最小的，之後安靜時快快下降、吵的時候慢慢上升
             floor = if (n++ < 3) (if (n == 1) level else minOf(floor, level)) else if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
@@ -325,6 +315,11 @@ class CarService : Service() {
             else if (now - woke > 10 * 60_000 && now - heardAt > 3_000) why = "聊了十分鐘，先休息"
         }
         l.close(); live = null; closeMic(); Core.carry()
+        // 有聲音但太小、一個字都沒聽懂：下次放大一點再試
+        if (!words && why.startsWith("沒人說話")) {
+            if (peak in 25.0..700.0 && peak > floor * 2.5) { prefs.boost = prefs.boost * (1800 / peak).toFloat().coerceIn(1.5f, 4f); Core.log("聲音太小（${peak.toInt()}），下次放大 ${"%.1f".format(prefs.boost)} 倍") }
+            else Core.log("沒聽到人說話（最大 ${peak.toInt()}，底噪 ${floor.toInt()}）")
+        }
         if (why.startsWith("按圓球") || why == "結束對話") player.stop()
         else { val t = System.currentTimeMillis(); while (player.busy && run && System.currentTimeMillis() - t < 6_000 && want == null) Thread.sleep(50) }
         musicBack()

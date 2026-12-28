@@ -85,6 +85,7 @@ class MainActivity : Activity() {
         if (typing) return
         list.removeAllViews()
         if (picking) { voices(); return }
+        if (testing) { tests(); return }
         val ball = BallUi.allowed(this)
         row("Gemini 金鑰", tip.ifBlank { if (prefs.key.isBlank()) "把金鑰存成文字檔（.txt）放進 USB，插上後按「讀取」" else "已經有了" }, prefs.key.isNotBlank(), "讀取 USB") { readUsb() }
         row("浮在其他畫面上", if (ball) "已允許" else "要允許，高德和 YouTube 上面才看得到圓球", ball, if (ball) null else "去允許") {
@@ -104,6 +105,7 @@ class MainActivity : Activity() {
         row("小寶說話的音量", "現在是：${prefs.say} 格（最大 6 格），音樂不受影響", null, "換一種") { prefs.say = if (prefs.say >= 6) 1 else prefs.say + 1; draw(); if (Core.st == St.IDLE) { sample?.close(); sample = Player().also { s -> Voice.play(this, s, "here", false); Core.main.postDelayed({ s.close() }, 7000) } } }
         if (prefs.ear) row("聽名字的靈敏度", when (prefs.sens) { "high" -> "現在是：高（車上建議用這個）"; "mid" -> "現在是：中（比較不會自己醒來）"; else -> "現在是：低（要叫得很清楚）" }, null, "換一種") {
             prefs.sens = when (prefs.sens) { "high" -> "mid"; "mid" -> "low"; else -> "high" }; CarService.send(this, CarService.EAR); draw() }
+        row("測試麥克風", if (prefs.micOk) "這台用的是「${Mic.KINDS[prefs.micKind.coerceIn(0, Mic.KINDS.size - 1)].name}」收音" else "小寶聽不到您說話時，按這裡", if (prefs.micOk) true else null, "測試") { testing = true; Core.test = Core.Test("準備中…", emptyList(), false); CarService.send(this, CarService.TEST); draw(); watch() }
         row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }
         row("說話的聲音", "小寶：${Voice.name(prefs.voice)}　　BoBo：${Voice.name(prefs.voiceEn)}", null, "挑聲音") { picking = true; voiceNote = ""; draw() }
         row("住的地方", "現在是：${prefs.place}（問天氣時用）", null, "修改") { ask("住的地方", prefs.place, InputType.TYPE_CLASS_TEXT) { prefs.place = it } }
@@ -130,6 +132,27 @@ class MainActivity : Activity() {
         } }
     }
 
+    // ---- 測試麥克風：自動試每一種，結果用大字寫，拍照就看得懂 ----
+    private var testing = false; private var shown: Core.Test? = null; private var meter: View? = null
+    private fun tests() {
+        val t = Core.test; shown = t
+        list.addView(text(t?.title ?: "測試停了，請再按一次「測試」", 40, true, BallUi.CYAN).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(14) })
+        meter = object : View(this) {
+            private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            override fun onDraw(cv: Canvas) { val r = height / 2f
+                p.color = Color.rgb(0x1B, 0x13, 0x45); cv.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p)
+                p.color = BallUi.CYAN; val w = height + (width - height) * Core.level.coerceIn(0f, 1f); cv.drawRoundRect(0f, 0f, w, height.toFloat(), r, r, p) }
+        }
+        if (t?.done != true) list.addView(meter, LinearLayout.LayoutParams(MATCH_PARENT, px(44)).apply { bottomMargin = px(16) })
+        else line(listOf(key("再測一次", true) { Core.test = Core.Test("準備中…", emptyList(), false); CarService.send(this, CarService.TEST); draw(); watch() }, key("回設定", false) { testing = false; draw() }), 92)
+        t?.lines?.forEach { (ok, x) -> list.addView(text((when (ok) { true -> "✓　"; false -> "✕　"; null -> "・　" }) + x, 30, true, when (ok) { true -> Color.WHITE; false -> BallUi.PINK; null -> Color.rgb(0xCF, 0xC9, 0xEE) }), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8) }) }
+    }
+    private fun watch() { Core.main.postDelayed(object : Runnable { override fun run() {
+        if (!testing || isFinishing) return
+        if (Core.test !== shown) draw() else meter?.invalidate()
+        if (Core.test?.done != true && Core.test != null) Core.main.postDelayed(this, 80)
+    } }, 80) }
+
     private fun readUsb() {
         tip = "正在找…"; draw()
         Thread {
@@ -155,7 +178,7 @@ class MainActivity : Activity() {
         e.requestFocus(); e.post { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(e, 0) }
     }
 
-    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else if (picking) { picking = false; draw() } else super.onBackPressed() }
+    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else if (picking) { picking = false; draw() } else if (testing) { testing = false; if (Core.test?.done != true) CarService.send(this, CarService.STOP); draw() } else super.onBackPressed() }
 
     /** 只給雲端模擬車機測試用；正式版不會動 */
     private fun hook(i: Intent) {
@@ -163,6 +186,8 @@ class MainActivity : Activity() {
         i.getStringExtra("ws")?.let { prefs.ws = it }
         i.getStringExtra("key")?.let { prefs.key = it }
         i.getStringExtra("wav")?.let { CarService.testWav = it }
+        i.getStringExtra("broken")?.let { Mic.broken = it }
+        i.getStringExtra("quiet")?.let { Mic.quiet = it.toFloat() }
         if (i.hasExtra("realmic")) CarService.realMic = i.getBooleanExtra("realmic", false)
         i.getStringExtra("tool")?.let { n -> val a = i.getStringExtra("args") ?: "{}"
             Thread { val r = Tools.run(this, n, org.json.JSONObject(a)); Core.log("TOOL $n → " + r.toString().take(900)) }.start() }

@@ -35,6 +35,10 @@ object Core {
     @Volatile var dark = false
     /** 設定頁開著：圓球先收起來，才不會蓋住按鈕 */
     @Volatile var page = false
+    /** 測試麥克風的進度；null＝沒有在測 */
+    class Test(val title: String, val lines: List<Pair<Boolean?, String>>, val done: Boolean)
+    @Volatile var test: Test? = null
+    @Volatile var earLoad = -1
     /** Called as BoBo: this conversation is in English. */
     @Volatile var en = false
     @Volatile var onDark: ((Boolean) -> Unit)? = null
@@ -124,6 +128,13 @@ class Prefs(c: Context) {
     /** 回答完等幾秒才離開：8、15、30 */
     var stay: Int get() = p.getInt("stay", 15); set(v) { p.edit().putInt("stay", v).commit() }
     var skipAds: Boolean get() = p.getBoolean("skipAds", false); set(v) { p.edit().putBoolean("skipAds", v).commit() }
+    /** 這台車機能用的收音方式、有沒有確定聽得到、要放大幾倍 */
+    var micKind: Int get() = p.getInt("micKind", 0); set(v) { p.edit().putInt("micKind", v).commit() }
+    var micOk: Boolean get() = p.getBoolean("micOk", false); set(v) { p.edit().putBoolean("micOk", v).commit() }
+    private var gain = -1f
+    var boost: Float get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }; set(v) { gain = v.coerceIn(1f, 10f); p.edit().putFloat("boost", gain).commit() }
+    /** 正在載入認名字的程式；如果每次載入都害小寶關掉，就不要再載 */
+    var loading: Int get() = p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */
