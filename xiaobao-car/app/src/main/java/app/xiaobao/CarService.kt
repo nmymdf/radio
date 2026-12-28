@@ -33,6 +33,9 @@ class CarService : Service() {
         @Volatile var testWav: String? = null    // 只給模擬車機測試用
         @Volatile var realMic = false
         @Volatile var up = false
+        /** 這台車機跟不上叫名字 */
+        @Volatile var tooSlow = false
+        @Volatile var slowTest = 0L              // 只給模擬車機測試用
     }
 
     private lateinit var prefs: Prefs
@@ -164,7 +167,7 @@ class CarService : Service() {
                 if (!ok) synchronized(bell) { if (want == null && run) bell.wait(2_000) }
                 continue
             }
-            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; prefs.loading = 0; rounds = 0; continue }
+            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; tooSlow = false; prefs.loading = 0; rounds = 0; continue }
             if (w == TEST) { try { MicTest(this, prefs, mic, { beat = SystemClock.elapsedRealtime() }, { want != null || !run }).run() } catch (e: Throwable) { Core.log("測試麥克風出錯：$e"); Core.test = null }; closeMic(); continue }
             if (w == TAP) { if (Core.cards.isNotEmpty() || Core.note.isNotBlank()) { Core.cards = emptyList(); Core.note = "" }; w = TALK }
             if (w == TALK) chat(false)
@@ -199,7 +202,7 @@ class CarService : Service() {
         if (!openMic()) { if (!micMiss) Core.log("等名字：麥克風打不開，等一下再試"); micMiss = true; return false }
         micMiss = false; k.restart()
         Core.log("開始等名字")
-        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var busy = 0L; var heard = 0
+        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var used = 0L; var heard = 0; var late = 0
         while (run && want == null) {
             if (n++ % 3 == 0 && (away() || !prefs.ear)) { closeMic(); Core.log("麥克風先讓出來"); return false }
             if (!read(buf) || mic.dead) {
@@ -215,9 +218,17 @@ class CarService : Service() {
             val t = SystemClock.elapsedRealtime()
             if (open > 0) { if (was == 0) while (pre.isNotEmpty()) hit = k.feed(floats(pre.removeFirst())) || hit; hit = k.feed(floats(buf)) || hit }
             else { pre.addLast(buf.copyOf()); while (pre.size > 10) pre.removeFirst() }
-            busy += SystemClock.elapsedRealtime() - t
-            if (open > 0) heard++
-            if (heard == 300) { val pct = busy / 300; Core.earLoad = pct.toInt(); if (pct > 60 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } else Core.log("認名字用了 $pct% 的時間"); busy = 0; heard = 0 }
+            val took = SystemClock.elapsedRealtime() - t + slowTest
+            if (slowTest > 0 && open > 0) Thread.sleep(slowTest)
+            if (open > 0) { heard++; used += took }
+            if (heard == 30) {                     // 每聽滿三秒算一次，跟不跟得上
+                val pct = (used / 30).toInt(); Core.earLoad = pct; heard = 0; used = 0
+                if (pct >= 90) { if (++late >= 2) { bad = true; tooSlow = true; closeMic(); Core.log("這台車機跟不上叫名字（$pct%），先停用；按圓球照樣可以"); return false } }
+                else { late = 0; if (pct > 50 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } }
+            }
+            if (took > 400) mic.flush()
+            // 他剛關掉、或按了圓球：剛才聽到的不算
+            if (hit && (!prefs.ear || want != null)) hit = false
             if (hit) {
                 rounds = 0
                 Core.log(if (k.word == "BoBo") "聽到「Hi BoBo」，用英文" else "聽到「小寶小寶」")

@@ -111,6 +111,11 @@ class Mic(private val prefs: Prefs) {
         }
         return done(b)
     }
+    /** 處理不及時：已經積著的舊聲音丟掉，不要隔很久才反應 */
+    fun flush() {
+        val r = rec ?: return
+        if (Build.VERSION.SDK_INT >= 23) { var i = 0; while (i++ < 60 && r.read(raw, 0, raw.size, AudioRecord.READ_NON_BLOCKING) > 0) {} }
+    }
     private fun done(b: ShortArray): Boolean {
         if (b.any { abs(it.toInt()) > 1 }) { alive = true; zeros = 0 } else zeros++
         val g = prefs.boost
