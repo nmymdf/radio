@@ -158,7 +158,7 @@ touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; slee
 wait_ "連線成功" 15 && pass "$(log | grep 連線成功 | tail -1 | sed 's/.*: //')" || fail "連不上"; plays "聽的時候音樂讓開" $H 2; app --es wav /data/local/tmp/talk.wav --ez bg true; home; shot 11-正在聽 2
 dlg '{"heard":"換成指南針","calls":[["car_clock",{"mode":"compass"}]]}'; rm hold; wait_ "換成指南針了|→ true 換成" 15 && pass "聽到「換成指南針」就換了" || fail "對話叫不動桌面"; shot 12-做好了 1
 wait_ "沒人說話，收起來" 25 && pass "沒人說話自己收起來" || fail "沒有收起來"; plays "收起來後音樂回來" $H 3; shot 13-收起來 1
-mark; dlg '{"heard":"明天會下雨嗎","say":"明天下午可能會下雨，出門記得帶傘。","sec":7}'; tap $BALL; wait_ "說完" 20; shot 14-小寶回答 1; tap 100 640; wait_ "先停下來聽" 8 && pass "說到一半按一下就停" || fail "按了不停"; sleep 1; tap 100 640; wait_ "按圓球結束" 8 && pass "再按一下結束" || fail "結束不了"; plays "音樂回來" $H 3
+sleep 6; mark; dlg '{"heard":"明天會下雨嗎","say":"明天下午可能會下雨，出門記得帶傘。","sec":7}'; tap $BALL; wait_ "說完" 20; shot 14-小寶回答 1; tap 100 640; wait_ "先停下來聽" 8 && pass "說到一半按一下就停" || fail "按了不停"; sleep 1; tap 100 640; wait_ "按圓球結束" 8 && pass "再按一下結束" || fail "結束不了"; plays "音樂回來" $H 3
 mark; dlg '{"heard":"放鄧麗君的歌","calls":[["car_play_song",{"title":"","artist":"鄧麗君|邓丽君"}]]}'; tap $BALL; wait_ "做好了" 25 && pass "說「放鄧麗君的歌」後馬上讓開" || fail "放歌後沒讓開"; plays "歌真的在播" $H 3; is "是鄧麗君" "鄧麗君|邓丽君|月亮|小城"
 mark; dlg '{"heard":"附近的便利商店","calls":[["car_navigate",{"query":"7-ELEVEN","near":true}]],"say":"找到三家，一號最近，要去第幾個？"}'; tap $BALL; wait_ "找「7-ELEVEN」" 40; sleep 4; shot 15-三張大卡 1
 dlg '{"heard":"第二個","calls":[["car_go_number",{"number":2}]]}'; wait_ "KEY_TYPE=10038" 30 && pass "說「第二個」就開始導航" || fail "說第二個沒反應"; wait_ "做好了" 20 || fail "導航後沒收起來"; sleep 2; shot 16-導航後收起來 1
