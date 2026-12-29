@@ -108,7 +108,9 @@ rm -f hold; sleep 3; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "�
 say "== E 聲音太小"
 fresh; br ""; mark; echo '["一二三四五"]' > heards.json; app --es quiet 0.02; sleep 2; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了" 60; adb shell cat /data/data/$X/shared_prefs/x.xml | grep boost | tee -a $R | grep -q boost && pass "會自動放大" || fail "沒放大"; tapText 回設定; home; sleep 6; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "很小聲也叫得醒" || fail "很小聲叫不醒"; idle; app --es quiet 1 --ez bg true
 say "== E2 很慢的車機"
-fresh; br ""; app --es slow 150 --ez bg true; home; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; wait_ "跟不上叫名字" 30 && pass "太慢就自動停用" || { fail "沒停用"; log | tail -5 >> $R; }; app; sleep 3; shot 06-太慢 0; home; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"
+fresh; br ""; app --es slow 150 --ez bg true; home; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; wait_ "跟不上叫名字" 30 && pass "太慢就先休息" || { fail "沒停用"; log | tail -5 >> $R; }; app; sleep 3; shot 06-太慢 0; home; sleep 6; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"
+sleep 6; app --es slow 0 --ez bg true; home; mark; sleep 22; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "車機不忙了，叫名字自己恢復" || { fail "叫名字沒有恢復"; log | tail -8 >> $R; }; app --es cmd stop --ez bg true; sleep 5
+mark; dlg '{"heard":"播放羊毛衫","say":"好"}'; home; sleep 2; tap $BALL; wait_ "他說的話聽成：播放羊毛衫" 20 && pass "紀錄寫出聽成什麼" || fail "紀錄沒寫"; grep PROMPT -A60 $OUT/gemini.txt | grep -q "常講的人名：楊乃一" && pass "人名有告訴 Gemini" || fail "人名沒帶到"; app --es cmd stop --ez bg true; sleep 5; app; sleep 3; row "常講的人名"; sleep 1; shot 06b-人名 0; back; back; home; sleep 3
 fresh; app --es slow 0 --ez bg true; app; sleep 3; row "叫名字就會聽"; home; sleep 1; mark; hear xb; wait_ "聽到「" 10 && fail "關掉還會跑出來" || pass "關掉後絕不會自己跑出來"; app; sleep 3; row "叫名字就會聽"; home; sleep 3
 say "== F 真的麥克風（每一種都真的打開一次）"
 fresh; app --ez realmic true; sleep 3; row "測試麥克風"; wait_ "請拍|可以跟小寶說話了|連不到 Gemini" 70 && pass "真的麥克風跑得完" || fail "真的麥克風卡住"; log | grep "收音方式 [0-9]" | tail -7 >> $R; tapText 回設定; app --ez realmic false --ez bg true
