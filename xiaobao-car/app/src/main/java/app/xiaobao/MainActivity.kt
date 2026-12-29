@@ -86,12 +86,14 @@ class MainActivity : Activity() {
         list.removeAllViews()
         if (picking) { voices(); return }
         if (testing) { tests(); return }
+        if (reading) { story(); return }
         val ball = BallUi.allowed(this)
         row("Gemini 金鑰", tip.ifBlank { if (prefs.key.isBlank()) "把金鑰存成文字檔（.txt）放進 USB，插上後按「讀取」" else "已經有了" }, prefs.key.isNotBlank(), "讀取 USB") { readUsb() }
         row("浮在其他畫面上", if (ball) "已允許" else "要允許，高德和 YouTube 上面才看得到圓球", ball, if (ball) null else "去允許") {
             try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
             catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
+        row("最近發生什麼事", "小寶自己不見、聽不到時，按這裡拍一張給 Claude", null, "看紀錄") { reading = true; draw() }
         row("叫名字就會聽", if (prefs.ear && CarService.tooSlow) "這台車機速度跟不上，已停用；請按圓球說話" else if (prefs.ear) "現在開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "現在關著：只有按圓球才會聽", if (prefs.ear) !CarService.tooSlow else null, if (prefs.ear) "按我關掉" else "按我打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
         if (prefs.ear) row("叫名字後說「我在」", if (prefs.greet) "現在開著：小寶說「我在」，BoBo 說 I'm here" else "現在關著：只有「嗶」一聲", if (prefs.greet) true else null, if (prefs.greet) "按我關掉" else "按我打開") { prefs.greet = !prefs.greet; draw() }
         row("聊天時等多久才離開", "" + when (prefs.stay) { 8 -> "短，等 8 秒"; 30 -> "長，等 30 秒"; else -> "中，等 15 秒" } + "；叫它做事會早點離開", null, "換一種") { prefs.stay = when (prefs.stay) { 8 -> 15; 15 -> 30; else -> 8 }; draw() }
@@ -147,6 +149,13 @@ class MainActivity : Activity() {
         else line(listOf(key("再測一次", true) { Core.test = Core.Test("準備中…", emptyList(), false); CarService.send(this, CarService.TEST); draw(); watch() }, key("回設定", false) { testing = false; draw() }), 92)
         t?.lines?.forEach { (ok, x) -> list.addView(text((when (ok) { true -> "✓　"; false -> "✕　"; null -> "・　" }) + x, 30, true, when (ok) { true -> Color.WHITE; false -> BallUi.PINK; null -> Color.rgb(0xCF, 0xC9, 0xEE) }), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8) }) }
     }
+    // ---- 最近的紀錄：最新的在最上面，拍照就看得懂 ----
+    private var reading = false
+    private fun story() {
+        line(listOf(key("重新整理", true) { draw() }, key("回設定", false) { reading = false; draw() }), 92)
+        val all = try { Core.book?.readLines() ?: emptyList() } catch (e: Throwable) { emptyList() }.ifEmpty { synchronized(Core.logs) { Core.logs.toList() } }
+        all.takeLast(60).reversed().forEach { x -> list.addView(text(x.take(110), 27, true, if (listOf("當機", "關掉", "出錯", "中斷", "停了", "會停", "重新開始").any { it in x }) BallUi.PINK else Color.WHITE), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(4) }) }
+    }
     private fun watch() { Core.main.postDelayed(object : Runnable { override fun run() {
         if (!testing || isFinishing) return
         if (Core.test !== shown) draw() else meter?.invalidate()
@@ -178,7 +187,7 @@ class MainActivity : Activity() {
         e.requestFocus(); e.post { (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(e, 0) }
     }
 
-    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else if (picking) { picking = false; draw() } else if (testing) { testing = false; if (Core.test?.done != true) CarService.send(this, CarService.STOP); draw() } else super.onBackPressed() }
+    @Deprecated("") override fun onBackPressed() { if (typing) { typing = false; draw() } else if (picking) { picking = false; draw() } else if (reading) { reading = false; draw() } else if (testing) { testing = false; if (Core.test?.done != true) CarService.send(this, CarService.STOP); draw() } else super.onBackPressed() }
 
     /** 只給雲端模擬車機測試用；正式版不會動 */
     private fun hook(i: Intent) {
@@ -187,6 +196,7 @@ class MainActivity : Activity() {
         i.getStringExtra("key")?.let { prefs.key = it }
         i.getStringExtra("wav")?.let { CarService.testWav = it }
         i.getStringExtra("broken")?.let { Mic.broken = it }
+        if (i.hasExtra("duplex")) Mic.duplex = i.getBooleanExtra("duplex", false)
         i.getStringExtra("slow")?.let { CarService.slowTest = it.toLong() }
         i.getStringExtra("quiet")?.let { Mic.quiet = it.toFloat() }
         if (i.hasExtra("realmic")) CarService.realMic = i.getBooleanExtra("realmic", false)

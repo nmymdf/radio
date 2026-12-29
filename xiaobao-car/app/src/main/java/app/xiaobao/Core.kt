@@ -135,6 +135,10 @@ class Prefs(c: Context) {
     var micWords: Boolean get() = p.getBoolean("micWords", false); set(v) { p.edit().putBoolean("micWords", v).commit() }
     /** 自己醒來、結果沒人說話，連續幾次 */
     var falseWake: Int get() = p.getInt("falseWake", 0); set(v) { p.edit().putInt("falseWake", v).commit() }
+    /** 正在聊；下次啟動時還是 true，表示上次聊到一半整個程式被關掉 */
+    var talking: Boolean get() = p.getBoolean("talking", false); set(v) { p.edit().putBoolean("talking", v).commit() }
+    /** 上次當機的原因 */
+    var crash: String get() = p.getString("crash", "") ?: ""; set(v) { p.edit().putString("crash", v).commit() }
     private var gain = -1f
     var boost: Float
         get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }

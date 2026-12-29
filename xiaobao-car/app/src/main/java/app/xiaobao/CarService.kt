@@ -33,6 +33,7 @@ class CarService : Service() {
         @Volatile var testWav: String? = null    // 只給模擬車機測試用
         @Volatile var realMic = false
         @Volatile var up = false
+        private var caught = false
         /** 這台車機跟不上叫名字 */
         @Volatile var tooSlow = false
         @Volatile var slowTest = 0L              // 只給模擬車機測試用
@@ -56,6 +57,13 @@ class CarService : Service() {
         prefs = Prefs(this)
         Core.book = getExternalFilesDir(null)?.let { File(it, "log.txt") }
         Core.log("小寶車機版 ${BuildConfig.VERSION_NAME} 開始")
+        if (prefs.crash.isNotBlank()) Core.log("上次當機：${prefs.crash}") else if (prefs.talking) Core.log("上次聊到一半，整個程式被車機關掉")
+        prefs.crash = ""; prefs.talking = false
+        // 當機時把原因留下來，下次啟動寫進紀錄
+        val old = Thread.getDefaultUncaughtExceptionHandler()
+        if (!caught) { caught = true; Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try { val at = e.stackTrace.firstOrNull { it.className.startsWith("app.xiaobao") }; prefs.crash = "$e（${at?.fileName}:${at?.lineNumber}）".take(300) } catch (x: Throwable) {}
+            old?.uncaughtException(t, e) } }
         player = Player(); prefs.say = prefs.say
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
@@ -75,7 +83,7 @@ class CarService : Service() {
             else -> { want = i.action; synchronized(bell) { bell.notifyAll() }
                 // 按了四秒還沒人理：卡住了，整個重來
                 val a = i.action
-                Core.main.postDelayed({ if (run && want == a && !loadingNow && SystemClock.elapsedRealtime() - beat > 6_000) { Core.log("小寶卡住了，重新開始"); Process.killProcess(Process.myPid()) } }, 6_500) }
+                Core.main.postDelayed({ if (run && want == a && !loadingNow && SystemClock.elapsedRealtime() - beat > 12_000) { Core.log("小寶卡住了，重新開始"); Process.killProcess(Process.myPid()) } }, 13_000) }
         }
         return START_STICKY
     }
@@ -124,7 +132,7 @@ class CarService : Service() {
     @Volatile private var beat = SystemClock.elapsedRealtime()       // 主迴圈還活著
     private fun openMic() = mic.openAny()
     private fun closeMic() = mic.close()
-    private fun read(b: ShortArray): Boolean { beat = SystemClock.elapsedRealtime(); return mic.read(b) }
+    private fun read(b: ShortArray, late: Long = Mic.LATE, speaking: Boolean = false): Boolean { beat = SystemClock.elapsedRealtime(); return mic.read(b, late, speaking) }
     private fun rms(b: ShortArray) = Mic.rms(b)
     /**
      * 車噪過濾：引擎和路上一直有的聲音換成安靜，Gemini 才知道他說完了。
@@ -174,7 +182,7 @@ class CarService : Service() {
         }
         closeMic(); ww?.release(); ww = null
     }
-    private fun chat(byName: Boolean) { try { talk(byName) } catch (e: Throwable) { Core.log("對話出錯：$e"); try { live?.close() } catch (x: Throwable) {}; live = null; closeMic(); musicBack(); Core.st = St.IDLE; Core.changed() } }
+    private fun chat(byName: Boolean) { try { talk(byName) } catch (e: Throwable) { Core.log("對話出錯：$e"); prefs.talking = false; try { live?.close() } catch (x: Throwable) {}; live = null; closeMic(); musicBack(); Core.st = St.IDLE; Core.changed() } }
 
     // ---- 等他叫名字 ----
     private var ww: WakeWord? = null
@@ -185,7 +193,10 @@ class CarService : Service() {
     private var rounds = 0                        // 試過幾種還是沒聲音；全試過就慢慢來
     @Volatile private var slow = false            // 這台比較慢：聲音要明顯一點才去認
     /** 正在講電話、或別的 App 要用麥克風時，不聽 */
-    private fun away() = System.currentTimeMillis() < hushUntil || am.mode != AudioManager.MODE_NORMAL
+    private fun away() = System.currentTimeMillis() < hushUntil || calling()
+    /** 有些車機一開麥克風，就自己變成「通話中」：那不是電話 */
+    @Volatile private var selfMode = false
+    private fun calling(): Boolean { val m = am.mode; return m == AudioManager.MODE_RINGTONE || m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION && !selfMode }
     private fun floats(b: ShortArray) = FloatArray(b.size) { b[it] / 32768f }
 
     /** 一直聽，直到有人叫名字、按了圓球，或麥克風要讓出去。回傳 false：等一下再試 */
@@ -202,12 +213,15 @@ class CarService : Service() {
         if (!openMic()) { if (!micMiss) Core.log("等名字：麥克風打不開，等一下再試"); micMiss = true; return false }
         micMiss = false; k.restart()
         Core.log("開始等名字")
-        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var used = 0L; var heard = 0; var late = 0
+        val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var used = 0L; var heard = 0; var late = 0; var good = 0
         while (run && want == null) {
             if (n++ % 3 == 0 && (away() || !prefs.ear)) { closeMic(); Core.log("麥克風先讓出來"); return false }
+            if (n == 1) { good = 0 } else if (++good == 100) rounds = 0
             if (!read(buf) || mic.dead) {
                 if (want != null) { closeMic(); return true }
-                rounds++; if (rounds % Mic.KINDS.size == 0) { Core.log("每一種收音方式都沒有聲音，三十秒後再試"); closeMic(); synchronized(bell) { if (want == null && run) bell.wait(4_000) }; pause = SystemClock.elapsedRealtime() + 30_000; return false }
+                good = 0; rounds++
+                if (prefs.micWords && rounds <= 3) { Core.log("麥克風停了，重開"); if (mic.reopen()) continue }
+                if (rounds % Mic.KINDS.size == 0) { Core.log("每一種收音方式都沒有聲音，三十秒後再試"); closeMic(); synchronized(bell) { if (want == null && run) bell.wait(4_000) }; pause = SystemClock.elapsedRealtime() + 30_000; return false }
                 if (!mic.next()) return false
                 continue
             }
@@ -249,9 +263,10 @@ class CarService : Service() {
         if (prefs.key.isBlank()) { KeyFinder.find(this)?.let { prefs.key = it.first; Core.log("從 ${it.second} 讀到金鑰") } }
         if (prefs.key.isBlank()) { Core.log("沒有金鑰"); tellShort("還沒有 Gemini 金鑰，請長按圓球設定", 8); return }
         if (!online()) { Core.log("沒有網路"); offlineCards(); tellShort("沒有網路，先用按的", 12); return }
+        prefs.talking = true; val before = am.mode
         val hold = openMic()                       // 先開麥克風，讓音樂停的時候他說的話才不會漏掉
         hushMusic()
-        if (!hold && !openMic()) { musicBack(); Core.log("麥克風打不開"); tellShort("麥克風打不開，可能有別的 App 在用", 8); return }
+        if (!hold && !openMic()) { prefs.talking = false; musicBack(); Core.log("麥克風打不開"); tellShort("麥克風打不開，可能有別的 App 在用", 8); return }
         val hello = byName && prefs.greet
         if (!hello) try { ToneGenerator(AudioManager.STREAM_MUSIC, 55).let { t -> t.startTone(ToneGenerator.TONE_PROP_BEEP, 90); Core.main.postDelayed({ t.release() }, 400) } } catch (e: Throwable) {}
         val woke = System.currentTimeMillis(); failText = null
@@ -263,6 +278,7 @@ class CarService : Service() {
         var floor = 0.0; var n = 0; val gate = Gate()
         if (byName) { floor = earFloor; n = 3; gate.free(30) }
         var heardAt = woke; var wasBusy = false; var said = false; var hushed = 0L
+        var stall = false; var stalls = 0; var again = 0
         var peak = 0.0; var words = false; var swaps = 0
         // 叫完名字先聽半秒：他接著說就不插話，沒說才回「我在」
         var decide = if (hello) 6 else 0; var loud = 0; var greet = false
@@ -276,17 +292,28 @@ class CarService : Service() {
                 }
                 why = "按圓球結束"; break
             }
-            if (am.mode != AudioManager.MODE_NORMAL) { why = "有電話，先讓開"; break }
-            if (!read(buf) || mic.dead) {
+            if (n == 4 && before == AudioManager.MODE_NORMAL && am.mode == AudioManager.MODE_IN_COMMUNICATION && !selfMode) { selfMode = true; Core.log("開麥克風時車機自己變成通話模式，不當作電話") }
+            if (n > 4 && calling()) { why = "有電話，先讓開"; break }
+            // 有些車機出聲時麥克風就停：那不是壞掉。說完再把同一種打開
+            val mouth = player.busy; val doing = mouth || l.working; var ok: Boolean
+            if (stall && doing) { Thread.sleep(100); beat = SystemClock.elapsedRealtime(); buf.fill(0); ok = true }
+            else {
+                if (stall) { stall = false; again = 0; ok = mic.reopen() && read(buf) }
+                else ok = read(buf, if (mouth) 400 else Mic.LATE, mouth) && !mic.dead && !(mic.gone && !doing && (words || prefs.micWords))
+                if (!ok && doing) { if (stalls++ == 0) Core.log("出聲時麥克風會停，說完再打開"); stall = true; buf.fill(0); ok = true }
+                else if (!ok && (words || prefs.micWords) && again < 3) { again++; Core.log("麥克風停了，重開同一種"); if (mic.reopen()) continue }
+                else if (!ok && (words || prefs.micWords) && mic.isOpen && (mic.dead || mic.gone)) ok = true      // 一直是安靜的，照樣等他說
+            }
+            if (!ok) {
                 // 沒有聲音來：換一種收音方式。每一種都不行才放棄，而且一定說清楚
                 if (++swaps > Mic.KINDS.size || !mic.next()) { closeMic(); why = "麥克風沒有聲音"; Core.note = "麥克風沒有聲音，請長按圓球按「測試」"; break }
                 n = 0; heardAt = maxOf(heardAt, System.currentTimeMillis()); continue
             }
             if (!words && l.understood) { words = true; mic.good(); if (!prefs.micWords) prefs.micWords = true; if (prefs.falseWake != 0) prefs.falseWake = 0 }
-            if (!player.busy && n > 6) peak = maxOf(peak, rms(buf))
+            if (!doing && n > 6) peak = maxOf(peak, rms(buf))
             val level = rms(buf)
             // 車子本身的聲音：先抓最小的，之後安靜時快快下降、吵的時候慢慢上升
-            floor = if (n++ < 3) (if (n == 1) level else minOf(floor, level)) else if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
+            if (!doing) floor = if (n++ < 3) (if (n == 1) level else minOf(floor, level)) else if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
             floor = floor.coerceIn(5.0, 4000.0)
 
             failText?.let { m -> failText = null; Voice.play(this, player, "sorry"); why = "對話中止：$m"; Core.note = m }
@@ -348,6 +375,9 @@ class CarService : Service() {
         else { val t = System.currentTimeMillis(); while (player.busy && run && System.currentTimeMillis() - t < 6_000 && want == null) Thread.sleep(50) }
         musicBack()
         Core.doing = ""; Core.thinking = false; Core.level = 0f; Core.st = St.IDLE; Core.cards = emptyList(); Core.log(why)
-        if (Core.note.isNotBlank()) tellShort(Core.note, 8) else Core.changed()
+        prefs.talking = false
+        // 他沒有叫它走，就寫一下為什麼收起來
+        val m = if (why.startsWith("沒人說話")) "沒聽到您說話，先收起來" else if (why.startsWith("有電話")) "有電話，先讓開" else if (why.startsWith("聊了十分鐘")) "聊了十分鐘，先休息" else ""
+        if (Core.note.isNotBlank()) tellShort(Core.note, 8) else if (m.isNotEmpty() && want == null) tellShort(m, 4) else Core.changed()
     }
 }

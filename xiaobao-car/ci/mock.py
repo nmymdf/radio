@@ -32,7 +32,7 @@ async def h(ws):
         if (done == 0 and n >= 20 or os.path.exists("script.json") and n >= 20) and not os.path.exists("hold"):
             done = 1
             if os.path.exists("script.json"):
-                k = json.load(open("script.json")); os.remove("script.json"); print("SCRIPT", J(k), flush=True)
+                k = json.load(open("script.json")); os.remove("script.json"); print("SCRIPT", J(k), "loud", loud, flush=True)
                 await ws.send(J({"serverContent": {"inputTranscription": {"text": k["heard"]}}}))
                 if k.get("calls"): await ws.send(J({"toolCall": {"functionCalls": [{"id": "c%d" % i, "name": c[0], "args": c[1]} for i, c in enumerate(k["calls"])]}})); ws.say = k.get("say", "好了"); continue
                 await ws.send(J({"serverContent": {"outputTranscription": {"text": k["say"]}}})); await sound(ws, 48000 * k.get("sec", 3)); await ws.send(J({"serverContent": {"turnComplete": True}})); continue

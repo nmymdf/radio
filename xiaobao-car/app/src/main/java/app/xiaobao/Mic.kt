@@ -18,7 +18,8 @@ class Mic(private val prefs: Prefs) {
     class Kind(val name: String, val src: Int, val rate: Int, val ch: Int, val fx: Boolean, val side: Int = -1)
     companion object {
         const val FRAME = 1600                    // 16000 Hz 的 0.1 秒
-        private const val LATE = 1500L
+        const val LATE = 1500L
+        @Volatile var duplex = false              // 模擬：喇叭出聲時麥克風就停，要重開才有聲音
         private val S = MediaRecorder.AudioSource.MIC
         val KINDS = listOf(
             Kind("語音辨識", MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, 1, true),
@@ -51,9 +52,15 @@ class Mic(private val prefs: Prefs) {
     /** 開了超過兩秒，一直是完全的 0：這種方式其實沒接到麥克風 */
     val dead get() = !alive && zeros >= 20
 
+    /** 麥克風中途停了：同一種再開一次 */
+    fun reopen(): Boolean { close(); Thread.sleep(120); return open(kind) }
+    /** 本來有聲音，忽然變成完全的 0 */
+    val gone get() = alive && zeros >= 25
+    private var jam = false
+
     fun open(k: Int = kind): Boolean {
         if (isOpen && k == kind) return true
-        close(); kind = k; alive = false; zeros = 0
+        close(); kind = k; alive = false; zeros = 0; jam = false
         if (fake) { if (bad('x')) return false; fakeOn = true; fileNext = 0; return true }
         val d = KINDS[k]
         val conf = if (d.ch == 2) AudioFormat.CHANNEL_IN_STEREO else AudioFormat.CHANNEL_IN_MONO
@@ -95,14 +102,14 @@ class Mic(private val prefs: Prefs) {
     }
 
     /** 讀 0.1 秒，換成 16000 Hz 單聲道。false：太久沒有聲音來，或中斷了 */
-    fun read(b: ShortArray): Boolean {
-        if (fake) return fakeRead(b)
+    fun read(b: ShortArray, late: Long = LATE, speaking: Boolean = false): Boolean {
+        if (fake) { if (duplex && speaking) jam = true; if (jam) { Thread.sleep(late); return false }; return fakeRead(b) }
         val r = rec ?: return false; val d = KINDS[kind]
         var n = 0; var last = SystemClock.elapsedRealtime()
         while (n < raw.size) {
             val g = if (Build.VERSION.SDK_INT >= 23) r.read(raw, n, raw.size - n, AudioRecord.READ_NON_BLOCKING) else r.read(raw, n, raw.size - n)
             if (g < 0) return false
-            if (g == 0) { if (SystemClock.elapsedRealtime() - last > LATE) { Core.log("「${d.name}」一直沒有聲音來"); return false }; Thread.sleep(10) }
+            if (g == 0) { if (SystemClock.elapsedRealtime() - last > late) { if (late == LATE) Core.log("「${d.name}」一直沒有聲音來"); return false }; Thread.sleep(10) }
             else { n += g; last = SystemClock.elapsedRealtime() }
         }
         if (d.side >= 0) { for (i in b.indices) b[i] = raw[i * 2 + d.side]; return done(b) }

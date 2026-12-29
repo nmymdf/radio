@@ -53,6 +53,10 @@ class Live(private val c: Context, private val player: Player, private val hello
     }
     /** 這次連線裡，他說的話聽成了什麼 */
     @Volatile var allHeard = ""; private set
+    /** 他這一句說的字；字有時比動作晚到，等一下下。純粹的嗯啊不算 */
+    private fun words(ms: Int): String { var n = ms / 50; while (n-- > 0 && heardText.isBlank()) Thread.sleep(50); val t = heardText.trim(); return if (junk(t) || t.all { it in "嗯啊喔呃哦欸，。、？！… " }) "" else t }
+    private val byes = Regex("沒事|没事|再見|再见|不用|不聊|掰|拜|謝謝|谢谢|好了|結束|结束|關掉|关掉|關閉|休息|走了|晚安|就這樣|就这样|閉嘴|安靜|可以了|下次|bye|that'?s (all|it)|thank|good ?night|see you|stop|quiet|enough|nothing|done", RegexOption.IGNORE_CASE)
+    private fun byeBye(t: String) = byes.containsMatchIn(t)
     /** 只看它聽成什麼字：不出聲、不做事（測試麥克風用） */
     @Volatile var onlyHear = false
     /** Gemini 說剛才只是雜音 */
@@ -64,7 +68,7 @@ class Live(private val c: Context, private val player: Player, private val hello
         val odd = t.count { it in '\u3040'..'\u30ff' || it in '\uac00'..'\ud7af' || it in '\u0400'..'\u04ff' || it in '\u0600'..'\u06ff' || it in '\u0900'..'\u0e7f' }
         return odd >= 2 && odd > t.count { it in '\u4e00'..'\u9fff' }
     }
-    private var heardText = ""                        // what came in since the last answer
+    @Volatile private var heardText = ""                        // what came in since the last answer
     private var spoken = ""                           // what was answered lately
     /** Its own voice, caught by the microphone, must not count as a new question. */
     private fun echo(t: String): Boolean {
@@ -219,7 +223,12 @@ class Live(private val c: Context, private val player: Player, private val hello
                     val f = a.getJSONObject(i); val name = f.optString("name"); val args = f.optJSONObject("args") ?: JSONObject()
                     val r = try {
                         if (name == "end_conversation" && System.currentTimeMillis() - darkAt < 15_000) { Core.log("關螢幕不是聊完了，繼續聽"); JSONObject().put("result", "使用者還要繼續聊，不要道別") }
-                        else if (name == "ignore_noise") { noise = true; tvMode = true; Core.log("Gemini 說只是雜音，不出聲"); JSONObject().put("result", "好，保持安靜，不要說話") }
+                        else if (name == "ignore_noise") { 
+                            // 明明聽到他說的字，就不是雜音
+                            val h = words(600)
+                            if (h.length >= 2) { quiet = false; Core.log("不是雜音，他說：$h"); JSONObject().put("result", "他有說話，他說的是「$h」。請直接回答他") }
+                            else { noise = true; if (!understood) tvMode = true; Core.log("Gemini 說只是雜音，不出聲"); JSONObject().put("result", "好，保持安靜，不要說話") } }
+                        else if (name == "end_conversation" && !(a.length() > 1 && tvMode) && !byeBye(words(600))) { Core.log("他沒有說再見，繼續聽"); JSONObject().put("result", "使用者沒有說要結束。保持安靜，繼續聽") }
                         else if (name == "end_conversation") { wantsEnd = true; quiet = false; JSONObject().put("result", "ok") } else {
                             understood = true; Core.doing = Tools.label(name); Core.log("$name $args")
                             tvMode = name.startsWith("car_")
