@@ -213,7 +213,7 @@ class CarService : Service() {
         val k = ww!!
         if (!openMic()) { if (!micMiss) Core.log("等名字：麥克風打不開，等一下再試"); micMiss = true; return false }
         micMiss = false; k.restart()
-        Core.log("開始等名字")
+        Core.log(if (tooSlow) "開始等名字（休息過了，恢復）" else "開始等名字"); tooSlow = false
         val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var used = 0L; var heard = 0; var late = 0; var good = 0
         while (run && want == null) {
             if (n++ % 3 == 0 && (away() || !prefs.ear)) { closeMic(); Core.log("麥克風先讓出來"); return false }
@@ -244,7 +244,7 @@ class CarService : Service() {
                     tooSlow = true; closeMic(); pause = SystemClock.elapsedRealtime() + sec * 1000L; Core.log("這台車機現在跟不上叫名字（$pct%），休息 $sec 秒再試；按圓球照樣可以")
                     if (System.currentTimeMillis() - toldSlow > 10 * 60_000) { toldSlow = System.currentTimeMillis(); tellShort("車機正在忙，先按圓球叫我", 5) }
                     return false } }
-                else { late = 0; if (tooSlow) { tooSlow = false; Core.log("叫名字恢復了（$pct%）") }; if (pct > 50 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } }
+                else { late = 0; if (pct < 35) slow = false; if (pct > 50 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } }
             }
             if (took > 400) mic.flush()
             // 他剛關掉、或按了圓球：剛才聽到的不算
