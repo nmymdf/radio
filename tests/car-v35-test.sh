@@ -112,6 +112,15 @@ fresh; br ""; app --es slow 150 --ez bg true; home; mark; app --es wav /data/loc
 fresh; app --es slow 0 --ez bg true; app; sleep 3; row "叫名字就會聽"; home; sleep 1; mark; hear xb; wait_ "聽到「" 10 && fail "關掉還會跑出來" || pass "關掉後絕不會自己跑出來"; app; sleep 3; row "叫名字就會聽"; home; sleep 3
 say "== F 真的麥克風（每一種都真的打開一次）"
 fresh; app --ez realmic true; sleep 3; row "測試麥克風"; wait_ "請拍|可以跟小寶說話了|連不到 Gemini" 70 && pass "真的麥克風跑得完" || fail "真的麥克風卡住"; log | grep "收音方式 [0-9]" | tail -7 >> $R; tapText 回設定; app --ez realmic false --ez bg true
+say "== H 出聲時麥克風會停的車機（第二句就不見）"
+fresh; br ""; app --ez duplex true --ez bg true; home; sleep 5
+for r in 1 2 3; do mark; if [ $r = 1 ]; then dlg '{"heard":"今天星期幾","say":"星期二"}'; tap $BALL; else app --es wav /data/local/tmp/talk.wav --ez bg true; home; sleep 3; dlg '{"heard":"那明天呢","say":"明天是星期三"}'; fi; wait_ "說完了，接著聽" 25 && pass "第 $r 句有回答，還在聽" || { fail "第 $r 句就不見了"; log | tail -12 | cut -c1-200 >> $R; }; done
+grep "SCRIPT" $OUT/gemini.txt | tail -2 | awk '{print "  送出有聲音的格數：" $NF}' >> $R; [ "$(grep SCRIPT $OUT/gemini.txt | tail -1 | awk '{print $NF}')" -ge 10 ] && pass "後面的話真的有送出去" || fail "後面的話沒送出去"
+log | tail -60 | grep -q "收音方式換成" && fail "又亂換收音方式" || pass "收音方式沒有亂換"; wait_ "沒人說話，收起來" 40; sleep 1; shot 08-為什麼收起來 0; app --ez duplex false --ez bg true; home; sleep 5
+mark; dlg '{"heard":"現在幾點了","calls":[["end_conversation",{}]],"say":"好"}'; tap $BALL; wait_ "他沒有說再見，繼續聽" 20 && pass "沒說再見就不會走" || fail "沒說再見就走了"; mark; dlg '{"heard":"今天星期幾","calls":[["ignore_noise",{}]],"say":"星期二"}'; wait_ "不是雜音，他說" 20 && pass "他說的話不會被當雜音" || fail "他的話被當雜音"
+mark; dlg '{"heard":"好了再見","calls":[["end_conversation",{}]],"say":"掰掰"}'; wait_ "做好了" 20 && pass "說再見就走" || fail "說再見沒走"; sleep 6
+mark; touch hold; tap $BALL; wait_ "開始聽" 10; sleep 2; adb shell kill -9 $(adb shell pidof $X); home; wait_ "整個程式被車機關掉" 25 && pass "整個被關掉會留紀錄" || fail "沒留紀錄"; sleep 5
+adb logcat -d -b crash | grep -A12 archiekuo | head -20 >> $R; mark; tap $BALL; wait_ "開始聽" 10; adb shell am crash $X; sleep 2; tapText 關閉應用程式; home; wait_ "上次當機" 25 && pass "當機會留原因" || { fail "當機沒留原因"; log | tail -5 >> $R; }; rm -f hold; sleep 5; app; sleep 3; row "最近發生什麼事"; sleep 1; shot 09-紀錄 0; tapText 回設定; home; adb logcat -b crash -c; sleep 3
 say "== G 認名字開不起來"
 adb shell am force-stop $X; adb shell "sed -i 's#</map>#<int name=\"loading\" value=\"2\" /></map>#' /data/data/$X/shared_prefs/x.xml"; own; home; sleep 6; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c archiekuo $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"; log | grep -q "卡住了，重新開始" && fail "有卡住過" || pass "從頭到尾沒卡住"
