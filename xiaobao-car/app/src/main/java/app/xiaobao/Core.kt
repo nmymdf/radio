@@ -116,6 +116,8 @@ class Prefs(c: Context) {
     /** 圓球的位置：在右邊嗎、高度（0..1） */
     var ballRight: Boolean get() = p.getBoolean("ballRight", true); set(v) { p.edit().putBoolean("ballRight", v).apply() }
     var ballY: Float get() = p.getFloat("ballY", 0.45f); set(v) { p.edit().putFloat("ballY", v).apply() }
+    /** 他常講的人名：Gemini 沒聽過的名字容易聽成別的東西 */
+    var names: String get() = p.getString("names", "楊乃一")!!; set(v) { p.edit().putString("names", v.trim()).apply() }
     var place: String get() = p.getString("place", "新店")!!; set(v) { p.edit().putString("place", v.trim()).apply() }
     /** 叫名字就會聽 */
     var ear: Boolean get() = p.getBoolean("ear", true); set(v) { p.edit().putBoolean("ear", v).commit() }

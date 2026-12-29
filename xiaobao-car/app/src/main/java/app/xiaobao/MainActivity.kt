@@ -94,7 +94,7 @@ class MainActivity : Activity() {
             catch (e: Throwable) { tip = ""; startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }
         row("車機桌面", if (desk.isBlank()) "連不到。請安裝車機桌面 2.2 以上，才能控制音樂和導航" else if (desk == "…") "檢查中…" else "已連上（v$desk）", if (desk == "…") null else desk.isNotBlank(), null) {}
         row("最近發生什麼事", "小寶自己不見、聽不到時，按這裡拍一張給 Claude", null, "看紀錄") { reading = true; draw() }
-        row("叫名字就會聽", if (prefs.ear && CarService.tooSlow) "這台車機速度跟不上，已停用；請按圓球說話" else if (prefs.ear) "現在開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "現在關著：只有按圓球才會聽", if (prefs.ear) !CarService.tooSlow else null, if (prefs.ear) "按我關掉" else "按我打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
+        row("叫名字就會聽", if (prefs.ear && CarService.tooSlow) "車機現在太忙，休息一下會自己恢復；先按圓球說話" else if (prefs.ear) "現在開著：叫「小寶小寶」說中文，叫「Hi BoBo」說英文" else "現在關著：只有按圓球才會聽", if (prefs.ear) !CarService.tooSlow else null, if (prefs.ear) "按我關掉" else "按我打開") { prefs.ear = !prefs.ear; CarService.send(this, CarService.EAR); draw() }
         if (prefs.ear) row("叫名字後說「我在」", if (prefs.greet) "現在開著：小寶說「我在」，BoBo 說 I'm here" else "現在關著：只有「嗶」一聲", if (prefs.greet) true else null, if (prefs.greet) "按我關掉" else "按我打開") { prefs.greet = !prefs.greet; draw() }
         row("聊天時等多久才離開", "" + when (prefs.stay) { 8 -> "短，等 8 秒"; 30 -> "長，等 30 秒"; else -> "中，等 15 秒" } + "；叫它做事會早點離開", null, "換一種") { prefs.stay = when (prefs.stay) { 8 -> 15; 15 -> 30; else -> 8 }; draw() }
         val skip = SkipAd.allowed(this)
@@ -110,6 +110,7 @@ class MainActivity : Activity() {
         row("測試麥克風", if (prefs.micOk) "這台用的是「${Mic.KINDS[prefs.micKind.coerceIn(0, Mic.KINDS.size - 1)].name}」收音" else "小寶聽不到您說話時，按這裡", if (prefs.micOk) true else null, "測試") { testing = true; Core.test = Core.Test("準備中…", emptyList(), false); CarService.send(this, CarService.TEST); draw(); watch() }
         row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }
         row("說話的聲音", "小寶：${Voice.name(prefs.voice)}　　BoBo：${Voice.name(prefs.voiceEn)}", null, "挑聲音") { picking = true; voiceNote = ""; draw() }
+        row("常講的人名", prefs.names.ifBlank { "怕小寶聽錯的名字，寫在這裡" }, null, "修改") { ask("常講的人名（用、隔開）", prefs.names, InputType.TYPE_CLASS_TEXT) { prefs.names = it } }
         row("住的地方", "現在是：${prefs.place}（問天氣時用）", null, "修改") { ask("住的地方", prefs.place, InputType.TYPE_CLASS_TEXT) { prefs.place = it } }
         row("手動輸入金鑰", "沒有 USB 時才用", null, "輸入") { ask("Gemini 金鑰", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) { if (it.length > 20) { prefs.key = it; prefs.model = ""; tip = "已經有了"; Voice.prepare(this) } else tip = "金鑰太短，請再看一次" } }
         row("關閉小寶", "圓球會收起來；再打開小寶就會回來", null, "關閉") { prefs.quit = true; stopService(Intent(this, CarService::class.java)); finish() }

@@ -14,7 +14,8 @@ class WakeWord(c: Context, sens: String) {
         featConfig = FeatureConfig(16000, 80, 0f),
         modelConfig = OnlineModelConfig(
             transducer = OnlineTransducerModelConfig("kws/encoder.onnx", "kws/decoder.onnx", "kws/joiner.onnx"),
-            tokens = "kws/tokens.txt", numThreads = if (Runtime.getRuntime().availableProcessors() >= 4) 2 else 1),
+            // 只用一個核心：兩個核心要互相等，總共反而多花將近三倍力氣，YouTube 在播時就跟不上
+            tokens = "kws/tokens.txt", numThreads = 1),
         maxActivePaths = 10,
         keywordsFile = "kws/$sens.txt"))
     private var stream: OnlineStream = kws.createStream()

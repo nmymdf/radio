@@ -175,7 +175,7 @@ class CarService : Service() {
                 if (!ok) synchronized(bell) { if (want == null && run) bell.wait(2_000) }
                 continue
             }
-            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; tooSlow = false; prefs.loading = 0; rounds = 0; continue }
+            if (w == EAR) { closeMic(); ww?.release(); ww = null; bad = false; tooSlow = false; pause = 0; toldSlow = 0; prefs.loading = 0; rounds = 0; continue }
             if (w == TEST) { try { MicTest(this, prefs, mic, { beat = SystemClock.elapsedRealtime() }, { want != null || !run }).run() } catch (e: Throwable) { Core.log("測試麥克風出錯：$e"); Core.test = null }; closeMic(); continue }
             if (w == TAP) { if (Core.cards.isNotEmpty() || Core.note.isNotBlank()) { Core.cards = emptyList(); Core.note = "" }; w = TALK }
             if (w == TALK) chat(false)
@@ -190,6 +190,7 @@ class CarService : Service() {
     private var earFloor = 100.0
     private var micMiss = false
     private var pause = 0L
+    private var toldSlow = 0L
     private var rounds = 0                        // 試過幾種還是沒聲音；全試過就慢慢來
     @Volatile private var slow = false            // 這台比較慢：聲音要明顯一點才去認
     /** 正在講電話、或別的 App 要用麥克風時，不聽 */
@@ -237,8 +238,13 @@ class CarService : Service() {
             if (open > 0) { heard++; used += took }
             if (heard == 30) {                     // 每聽滿三秒算一次，跟不跟得上
                 val pct = (used / 30).toInt(); Core.earLoad = pct; heard = 0; used = 0
-                if (pct >= 90) { if (++late >= 2) { bad = true; tooSlow = true; closeMic(); Core.log("這台車機跟不上叫名字（$pct%），先停用；按圓球照樣可以"); return false } }
-                else { late = 0; if (pct > 50 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } }
+                if (pct >= 90) { slow = true; if (++late >= 2) {
+                    // 正在播影片時常常這樣：休息一下再自己恢復，不要就此關掉
+                    val sec = if (slowTest > 0) 15 else 60
+                    tooSlow = true; closeMic(); pause = SystemClock.elapsedRealtime() + sec * 1000L; Core.log("這台車機現在跟不上叫名字（$pct%），休息 $sec 秒再試；按圓球照樣可以")
+                    if (System.currentTimeMillis() - toldSlow > 10 * 60_000) { toldSlow = System.currentTimeMillis(); tellShort("車機正在忙，先按圓球叫我", 5) }
+                    return false } }
+                else { late = 0; if (tooSlow) { tooSlow = false; Core.log("叫名字恢復了（$pct%）") }; if (pct > 50 && !slow) { slow = true; Core.log("這台比較慢（$pct%），改用省力的方式") } }
             }
             if (took > 400) mic.flush()
             // 他剛關掉、或按了圓球：剛才聽到的不算

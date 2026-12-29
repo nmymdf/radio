@@ -53,6 +53,9 @@ class Live(private val c: Context, private val player: Player, private val hello
     }
     /** 這次連線裡，他說的話聽成了什麼 */
     @Volatile var allHeard = ""; private set
+    /** 把聽到的字寫進紀錄，聽錯時才查得出來 */
+    private var noted = ""
+    private fun heard() { val t = heardText.trim(); if (t.isNotEmpty() && t != noted) Core.log("他說的話聽成：${t.take(40)}"); noted = t }
     /** 他這一句說的字；字有時比動作晚到，等一下下。純粹的嗯啊不算 */
     private fun words(ms: Int): String { var n = ms / 50; while (n-- > 0 && heardText.isBlank()) Thread.sleep(50); val t = heardText.trim(); return if (junk(t) || t.all { it in "嗯啊喔呃哦欸，。、？！… " }) "" else t }
     private val byes = Regex("沒事|没事|再見|再见|不用|不聊|掰|拜|謝謝|谢谢|好了|結束|结束|關掉|关掉|關閉|休息|走了|晚安|就這樣|就这样|閉嘴|安靜|可以了|下次|bye|that'?s (all|it)|thank|good ?night|see you|stop|quiet|enough|nothing|done", RegexOption.IGNORE_CASE)
@@ -168,6 +171,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             他在開車，不要叫他看螢幕慢慢讀，也不要叫他動手操作，除非真的只能用手。
             放歌：先用 car_play_song 找車機裡的歌（歌名和歌手都要給繁體、簡體，外文歌再加原文，用 | 隔開）。車機裡沒有，就直接改用 car_youtube 播，不用問他。他說 YouTube 時就直接用 car_youtube，會自己開始播。
             電台用 car_radio。只說「放音樂」就用 car_music 的 play。
+            ${if (p.names.isNotBlank()) "他常講的人名：${p.names}。他要放歌或找影片時，聽到的詞如果發音跟這些名字相近（例如「楊乃一」聽起來像「羊毛衫」），就是在說這個人，照這裡的寫法去找。" else ""}
             去某個地方用 car_navigate；「附近的某某」也用它，near 填 true。工具回清單時，唸編號、店名和幾公里，問他要去第幾個，他回答後用 car_go_number。回家、去公司、結束導航、不走高速用 car_nav。
             指南針、時鐘用 car_clock。神盾用 car_shield。清記憶體用 car_clean。打開其他 App 用 car_open_app。問現在在哪條路、正在播什麼、開了多久，用 car_status。
             車上的音樂、導航的語音、收音機的說話聲，不是使用者在跟你說話，不要回應。
@@ -215,7 +219,7 @@ class Live(private val c: Context, private val player: Player, private val hello
                 newVoice = Voice.change(c, a.getJSONObject(i).optJSONObject("args")?.optString("voice") ?: "", en); drop = true; player.stop()
                 return
             }
-            jobs.incrementAndGet()
+            jobs.incrementAndGet(); heard()
             val on = ws
             Thread {
                 var quiet = a.length() > 0; var ack = false; var over = false
@@ -294,7 +298,7 @@ class Live(private val c: Context, private val player: Player, private val hello
             if (suspect && units(seg).size >= (if (en) 7 else 10)) judge()
             if (!drop && mute == 0L) { spoken = (spoken + it).takeLast(400); if (suspect) heldText += it else if (!again) Core.say(false, it) }
         }
-        if (sc.optBoolean("turnComplete")) { if (heardText.isNotBlank() && !drop && mute == 0L) understood = true; if (!complete()) segment(false); Core.endTurn(); talking = false; drop = false; mute = 0; heardText = "" }
+        if (sc.optBoolean("turnComplete")) { heard(); if (heardText.isNotBlank() && !drop && mute == 0L) understood = true; if (!complete()) segment(false); Core.endTurn(); talking = false; drop = false; mute = 0; heardText = "" }
     }
 
     // ---- one answer, said once
