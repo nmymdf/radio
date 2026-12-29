@@ -1,5 +1,5 @@
 #!/bin/bash
-# 雲端模擬車機（Android 9）：小寶車機版 v3.7＋車機桌面 v2.7，逐項測試 — 作者：ArchieKUO
+# 雲端模擬車機（Android 9）：小寶車機版 v3.8＋車機桌面 v2.7，逐項測試 — 作者：ArchieKUO
 OUT=results; mkdir -p $OUT; R=$OUT/report.txt; X=com.archiekuo.xiaobao; H=com.archiekuo.carhome
 shot() { sleep ${2:-1}; adb exec-out screencap -p > $OUT/$1.png; }
 tap() { adb shell input tap $1 $2; }
