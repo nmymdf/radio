@@ -61,11 +61,13 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
         val sure = use >= 0 && top >= 3
         // Gemini 都聽不懂，或連不上：先用夠大聲、排在最前面的
         if (use < 0) use = peaks.indices.first { peaks[it] >= best * 0.4 }
+        // 小車本來就好好的：沒有真的聽懂，就維持 v3.3 那一種
+        if (prefs.small && !sure) use = 0
         prefs.micKind = use; prefs.micOk = true; prefs.micWords = sure; prefs.falseWake = 0
-        val g = (1800 / peaks[use]).toFloat(); prefs.boost = if (g > 1.8f) g else 1f
+        val g = (1800 / maxOf(peaks[use], 1.0)).toFloat(); prefs.boost = if (g > 1.8f) g else 1f
         add(link != true || sure, "麥克風：用第 ${use + 1} 種「${Mic.KINDS[use].name}」" + if (prefs.boost > 1f) "，放大 ${"%.1f".format(prefs.boost)} 倍" else "")
         if (link == true) add(sure, if (text.isBlank()) "Gemini 聽到：沒有聽懂任何字" else "Gemini 聽到：「${text.take(30)}」")
-        show("這是小寶聽到的聲音"); play(clips[use]!!.map { louder(it, peaks[use]) })
+        clips[use]?.let { q -> show("這是小寶聽到的聲音"); play(q.map { louder(it, maxOf(peaks[use], 1.0)) }) }
         add(null, table())
         show(if (link != true) "麥克風有聲音，但連不到 Gemini" else if (sure) "好了，可以跟小寶說話了" else "聽不清楚，請拍這一頁給 Claude", true)
     }
