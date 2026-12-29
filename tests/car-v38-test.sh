@@ -99,7 +99,7 @@ pref | grep -q 'micKind" value="4"' && pass "大車的設定原封不動" || fai
 br "0b"; sleep 1; mark; tap $BALL; wait_ "麥克風中斷，重新打開" 10 && pass "中斷了重開同一種" || fail "中斷沒重開"; wait_ "麥克風沒有聲音" 25 && pass "一直不行會說" || fail "一直不行沒說"; br ""; sleep 9; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "麥克風好了就能用" || fail "麥克風好了不能用"; sleep 7
 say "== 四 手動換車"
 app; sleep 3; row "這台車"; sleep 1; shot 01-換成大車 0; pref | grep -q '"car">big' && pass "按一下換成大車" || fail "換不成大車"; home; sleep 4; do_; tap $BALL; wait_ "true 換成指南針" 20; grep SETUP $OUT/gemini.txt | tail -1 | grep -q ignore_noise && pass "大車才有雜音判斷" || fail "大車沒有雜音判斷"; sleep 7
-app; sleep 3; row "這台車"; sleep 1; shot 02-換回小車 0; pref | grep -q '"car">small' && pass "再按一下換回小車" || fail "換不回小車"; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了|請拍" 90 && pass "小車的麥克風測試跑得完" || fail "小車測試跑不完"; sleep 1; shot 03-小車測試 0; tapText 回設定; home; sleep 2
+app; sleep 3; row "這台車"; sleep 1; shot 02-換回小車 0; pref | grep -q '"car">small' && pass "再按一下換回小車" || fail "換不回小車"; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了|請拍" 90 && pass "小車的麥克風測試跑得完" || fail "小車測試跑不完"; sleep 1; shot 03-小車測試 0; pref | grep -q 'smallKind" value="1"' && fail "沒聽懂卻換了收音" || pass "沒聽懂就維持 v3.3 的收音"; tapText 回設定; home; sleep 2
 adb logcat -d -b crash > $OUT/crash.txt; log > $OUT/log.txt; N=$(grep -c archiekuo $OUT/crash.txt); [ "$N" = 0 ] && pass "全程沒有當機" || fail "有當機"; log | grep -q "卡住了，重新開始" && fail "有卡住過" || pass "從頭到尾沒卡住"
 say "通過 $(grep -c "  通過" $R) 項，失敗 $(grep -c "××" $R) 項"
 true
