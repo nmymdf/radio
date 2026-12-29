@@ -151,7 +151,7 @@ class Live(private val c: Context, private val player: Player, private val hello
         val now = SimpleDateFormat("yyyy年M月d日 EEEE HH:mm", Locale.TAIWAN).format(Date())
         val sys = """
             ${if (en) "RESPOND ONLY IN AMERICAN ENGLISH. Never use Spanish or any other language, whatever the audio sounds like. He called you BoBo to practise English: stay in natural, friendly English even when he speaks Chinese or a tool returns Chinese."
-              else "RESPOND ONLY IN TAIWANESE MANDARIN（只能說台灣國語）。絕對不可以說西班牙語或其他語言，就算聲音聽起來像。聽得出有人在說話、但聽不懂內容時，才用中文問一句。外文名稱可以照唸。"}
+              else "RESPOND ONLY IN TAIWANESE MANDARIN（只能說台灣國語）。絕對不可以說西班牙語或其他語言，就算聲音聽起來像。${if (p.small) "聽不懂就用中文問一句。" else "聽得出有人在說話、但聽不懂內容時，才用中文問一句。"}外文名稱可以照唸。"}
             你有兩個名字：中文叫「小寶」，英文叫「BoBo」，是車上的語音助手。現在是 $now，使用者住在${p.place.ifBlank { "台灣" }}，正在開車或坐在車上。
 
             最重要的規矩：話要非常少。
@@ -175,12 +175,12 @@ class Live(private val c: Context, private val player: Player, private val hello
             去某個地方用 car_navigate；「附近的某某」也用它，near 填 true。工具回清單時，唸編號、店名和幾公里，問他要去第幾個，他回答後用 car_go_number。回家、去公司、結束導航、不走高速用 car_nav。
             指南針、時鐘用 car_clock。神盾用 car_shield。清記憶體用 car_clean。打開其他 App 用 car_open_app。問現在在哪條路、正在播什麼、開了多久，用 car_status。
             車上的音樂、導航的語音、收音機的說話聲，不是使用者在跟你說話，不要回應。
-            車上很吵。如果聽到的只有引擎、風、路面的雜音，聽不出有人在對你說話，絕對不要猜他說什麼，也不要回答或問問題，只呼叫 ignore_noise，不出聲。
+            ${if (p.small) "" else "車上很吵。如果聽到的只有引擎、風、路面的雜音，聽不出有人在對你說話，絕對不要猜他說什麼，也不要回答或問問題，只呼叫 ignore_noise，不出聲。"}
             ${if (Core.recent.isNotBlank() && System.currentTimeMillis() - Core.endedAt < 5 * 60_000) "幾分鐘前你們才聊過，他可能會接著說。剛才的對話：" + Core.recent.replace("\n", "；") else ""}
             ${if (System.currentTimeMillis() - Tools.videosAt < 30 * 60_000) "剛才唸給他聽的地點清單（要去第幾個就用 car_go_number）：" + Tools.videos else ""}
             他說「沒事了」「再見」「不用了」這類結束的話時，只說「掰掰」，並呼叫 end_conversation。${if (en) "In English: when he says \"that's all\", \"bye\" or \"thank you, bye\", say only \"Bye-bye!\" and call end_conversation." else ""}
         """.trimIndent()
-        val tools = JSONArray().put(JSONObject().put("functionDeclarations", Tools.declare()))
+        val tools = JSONArray().put(JSONObject().put("functionDeclarations", Tools.declare(!p.small)))
         return JSONObject().put("setup", JSONObject()
             .put("model", "models/$model")
             .put("generationConfig", JSONObject()
@@ -267,7 +267,7 @@ class Live(private val c: Context, private val player: Player, private val hello
         if (sc.optBoolean("interrupted")) { Core.log("Gemini 自己停下來了"); talking = false; drop = false; seg = ""; segOpen = false; held.clear(); before = "" }
         sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
             heardText += it; allHeard += it
-            if (junk(heardText)) { if (!noise) Core.log("聽成外國字，當作雜音：${heardText.take(20)}"); noise = true; drop = true }
+            if (!p.small && !understood && junk(heardText)) { if (!noise) Core.log("聽成外國字，當作雜音：${heardText.take(20)}"); noise = true; drop = true }
             else if (echo(heardText)) { if (!drop) Core.log("聽到自己的聲音，不理它"); drop = true }
             else {
                 lastUser = System.currentTimeMillis(); drop = false; Core.say(true, it)

@@ -55,7 +55,7 @@ class Mic(private val prefs: Prefs) {
     /** 麥克風中途停了：同一種再開一次 */
     fun reopen(): Boolean { close(); Thread.sleep(120); return open(kind) }
     /** 本來有聲音，忽然變成完全的 0 */
-    val gone get() = alive && zeros >= 25
+    val gone get() = alive && zeros >= 60
     private var jam = false
 
     fun open(k: Int = kind): Boolean {
@@ -71,7 +71,7 @@ class Mic(private val prefs: Prefs) {
         try { r.startRecording() } catch (e: Throwable) { r.release(); return false }
         if (r.recordingState != AudioRecord.RECORDSTATE_RECORDING) { r.release(); return false }
         rec = r; raw = ShortArray(d.rate / 10 * d.ch)
-        if (d.fx) {
+        if (d.fx || prefs.small) {
             try { if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.let { it.enabled = true } } catch (e: Throwable) {}
             try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(r.audioSessionId)?.let { it.enabled = true } } catch (e: Throwable) {}
         }
@@ -82,7 +82,8 @@ class Mic(private val prefs: Prefs) {
     fun openAny(): Boolean {
         if (isOpen) return true
         val from = prefs.micKind.coerceIn(0, KINDS.size - 1)
-        for (i in KINDS.indices) if (open((from + i) % KINDS.size)) return true
+        val many = if (prefs.small) 2 else KINDS.size      // 小車照 v3.3：只有兩種，打不開才用第二種
+        for (i in 0 until many) if (open((from + i) % many)) return true
         kind = from; return false
     }
     /** 這種沒聲音，換下一種打得開的 */
@@ -92,7 +93,7 @@ class Mic(private val prefs: Prefs) {
         return false
     }
     /** 這種確定聽得到人說話：記住 */
-    fun good() { if (prefs.micKind != kind || !prefs.micOk) { prefs.micKind = kind; prefs.micOk = true; Core.log("記住收音方式「${KINDS[kind].name}」") } }
+    fun good() { if (prefs.small) return; if (prefs.micKind != kind || !prefs.micOk) { prefs.micKind = kind; prefs.micOk = true; Core.log("記住收音方式「${KINDS[kind].name}」") } }
 
     /** 有些車機連關麥克風都會卡住，所以另外找人關，最多等一秒 */
     fun close() {

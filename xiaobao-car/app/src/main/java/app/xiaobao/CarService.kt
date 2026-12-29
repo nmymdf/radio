@@ -64,6 +64,7 @@ class CarService : Service() {
         if (!caught) { caught = true; Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try { val at = e.stackTrace.firstOrNull { it.className.startsWith("app.xiaobao") }; prefs.crash = "$e（${at?.fileName}:${at?.lineNumber}）".take(300) } catch (x: Throwable) {}
             old?.uncaughtException(t, e) } }
+        prefs.back38(); Core.log("這台車：${if (prefs.small) "小車，收音和聊天照 v3.3" else "大車"}（Android ${android.os.Build.VERSION.RELEASE}）")
         player = Player(); prefs.say = prefs.say
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         startForeground(1, Notification.Builder(this).setSmallIcon(R.mipmap.ic_launcher)
@@ -144,7 +145,7 @@ class CarService : Service() {
         /** 叫了名字就接著說：一開始先全部送出，不要切到他的話 */
         fun free(n: Int) { open = n }
         fun pass(b: ShortArray, level: Double, floor: Double): ByteArray {
-            if (level > floor * 1.5 + 35) open = maxOf(open, 10) else if (open > 0) open--
+            if (level > (if (prefs.small) floor * 1.7 + 45 else floor * 1.5 + 35)) open = maxOf(open, 10) else if (open > 0) open--
             wait.addLast(b.copyOf())
             if (wait.size <= 3) return ByteArray(0)
             val x = wait.removeFirst()
@@ -217,6 +218,8 @@ class CarService : Service() {
         val buf = ShortArray(frame); val pre = ArrayDeque<ShortArray>(); var open = 0; var n = 0; var used = 0L; var heard = 0; var late = 0; var good = 0
         while (run && want == null) {
             if (n++ % 3 == 0 && (away() || !prefs.ear)) { closeMic(); Core.log("麥克風先讓出來"); return false }
+            // 小車照 v3.3：斷了就等一下，同一種再開，不換來換去
+            if (prefs.small) { if (!read(buf)) { closeMic(); Core.log("等名字：麥克風中斷"); return want != null } } else {
             if (n == 1) { good = 0 } else if (++good == 100) rounds = 0
             if (!read(buf) || mic.dead) {
                 if (want != null) { closeMic(); return true }
@@ -225,7 +228,7 @@ class CarService : Service() {
                 if (rounds % Mic.KINDS.size == 0) { Core.log("每一種收音方式都沒有聲音，三十秒後再試"); closeMic(); synchronized(bell) { if (want == null && run) bell.wait(4_000) }; pause = SystemClock.elapsedRealtime() + 30_000; return false }
                 if (!mic.next()) return false
                 continue
-            }
+            } }
             val level = rms(buf)
             earFloor = (if (level < earFloor) earFloor * 0.8 + level * 0.2 else earFloor * 0.995 + level * 0.005).coerceIn(5.0, 4000.0)
             val was = open; var hit = false
@@ -270,13 +273,12 @@ class CarService : Service() {
         if (prefs.key.isBlank()) { Core.log("沒有金鑰"); tellShort("還沒有 Gemini 金鑰，請長按圓球設定", 8); return }
         if (!online()) { Core.log("沒有網路"); offlineCards(); tellShort("沒有網路，先用按的", 12); return }
         prefs.talking = true; val before = am.mode
-        val hold = openMic()                       // 先開麥克風，讓音樂停的時候他說的話才不會漏掉
-        hushMusic()
-        if (!hold && !openMic()) { prefs.talking = false; musicBack(); Core.log("麥克風打不開"); tellShort("麥克風打不開，可能有別的 App 在用", 8); return }
+        hushMusic()                                // 照 v3.3：先請音樂停，再開麥克風。反過來的話，有些車機切換聲音時會把剛開的麥克風弄斷
+        if (!openMic()) { prefs.talking = false; musicBack(); Core.log("麥克風打不開"); tellShort("麥克風打不開，可能有別的 App 在用", 8); return }
         val hello = byName && prefs.greet
         if (!hello) try { ToneGenerator(AudioManager.STREAM_MUSIC, 55).let { t -> t.startTone(ToneGenerator.TONE_PROP_BEEP, 90); Core.main.postDelayed({ t.release() }, 400) } } catch (e: Throwable) {}
         val woke = System.currentTimeMillis(); failText = null
-        Core.st = St.LISTEN; Core.log("開始聽"); Core.changed()
+        Core.st = St.LISTEN; Core.log("開始聽"); Core.changed(); val small = prefs.small
         player.warmUp()
         var l = Live(this, player) { m -> failText = m }.also { it.start() }; live = l
         var why = ""
@@ -302,12 +304,16 @@ class CarService : Service() {
             if (n > 4 && calling()) { why = "有電話，先讓開"; break }
             // 有些車機出聲時麥克風就停：那不是壞掉。說完再把同一種打開
             val mouth = player.busy; val doing = mouth || l.working; var ok: Boolean
-            if (stall && doing) { Thread.sleep(100); beat = SystemClock.elapsedRealtime(); buf.fill(0); ok = true }
+            if (small) {                           // 小車照 v3.3：中斷了就把同一種重新打開
+                ok = read(buf)
+                if (!ok) { if (++swaps > 5) { closeMic(); why = "麥克風沒有聲音"; Core.note = "麥克風沒有聲音，請長按圓球按「測試」"; break }
+                    Core.log("麥克風中斷，重新打開"); closeMic(); Thread.sleep(200); openMic(); continue }
+            } else if (stall && doing) { Thread.sleep(100); beat = SystemClock.elapsedRealtime(); buf.fill(0); ok = true }
             else {
                 if (stall) { stall = false; again = 0; ok = mic.reopen() && read(buf) }
-                else ok = read(buf, if (mouth) 400 else Mic.LATE, mouth) && !mic.dead && !(mic.gone && !doing && (words || prefs.micWords))
+                else ok = read(buf, if (mouth) 800 else Mic.LATE, mouth) && !mic.dead && !(mic.gone && !doing && (words || prefs.micWords))
                 if (!ok && doing) { if (stalls++ == 0) Core.log("出聲時麥克風會停，說完再打開"); stall = true; buf.fill(0); ok = true }
-                else if (!ok && (words || prefs.micWords) && again < 3) { again++; Core.log("麥克風停了，重開同一種"); if (mic.reopen()) continue }
+                else if (!ok && (words || prefs.micWords) && again < 3) { again++; Core.log("麥克風停了，重開同一種"); if (mic.isOpen && (mic.dead || mic.gone)) again = 3; if (mic.reopen()) continue }
                 else if (!ok && (words || prefs.micWords) && mic.isOpen && (mic.dead || mic.gone)) ok = true      // 一直是安靜的，照樣等他說
             }
             if (!ok) {
@@ -319,7 +325,7 @@ class CarService : Service() {
             if (!doing && n > 6) peak = maxOf(peak, rms(buf))
             val level = rms(buf)
             // 車子本身的聲音：先抓最小的，之後安靜時快快下降、吵的時候慢慢上升
-            if (!doing) floor = if (n++ < 3) (if (n == 1) level else minOf(floor, level)) else if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
+            if (small || !doing) floor = if (n++ < 3) (if (n == 1) level else minOf(floor, level)) else if (level < floor) floor * 0.8 + level * 0.2 else floor * 0.995 + level * 0.005
             floor = floor.coerceIn(5.0, 4000.0)
 
             failText?.let { m -> failText = null; Voice.play(this, player, "sorry"); why = "對話中止：$m"; Core.note = m }
@@ -363,7 +369,7 @@ class CarService : Service() {
         }
         l.close(); live = null; closeMic(); Core.carry()
         // 有聲音但太小、一個字都沒聽懂：下次放大一點再試
-        if (!words && (why.startsWith("沒人說話") || why.startsWith("只有雜音"))) {
+        if (!small && !words && (why.startsWith("沒人說話") || why.startsWith("只有雜音"))) {
             if (byName) { prefs.falseWake = prefs.falseWake + 1
                 // 一直被路上的聲音叫醒：先調低，再不行就關掉，不要吵他開車
                 if (prefs.falseWake >= 2) { prefs.falseWake = 0; ww?.release(); ww = null
@@ -374,7 +380,7 @@ class CarService : Service() {
                     } } }
             if (prefs.boost <= 1f && peak in 25.0..700.0 && peak > floor * 2.5) { prefs.boost = prefs.boost * (1800 / peak).toFloat().coerceIn(1.5f, 4f); Core.log("聲音太小（${peak.toInt()}），下次放大 ${"%.1f".format(prefs.boost)} 倍") }
             // 有夠大的聲音，卻從來沒有一個字聽得懂：這種收音方式的聲音是變形的，換下一種
-            else if (!prefs.micWords && peak > 200 && peak > floor * 2.5) { prefs.micKind = (mic.now + 1) % Mic.KINDS.size; prefs.boost = 1f; Core.log("有聲音但聽不懂（${peak.toInt()}），下次換「${Mic.KINDS[prefs.micKind].name}」收音") }
+            else if (!byName && !prefs.micWords && peak > 200 && peak > floor * 2.5) { prefs.micKind = (mic.now + 1) % Mic.KINDS.size; prefs.boost = 1f; Core.log("有聲音但聽不懂（${peak.toInt()}），下次換「${Mic.KINDS[prefs.micKind].name}」收音") }
             else Core.log("沒聽到人說話（最大 ${peak.toInt()}，底噪 ${floor.toInt()}）")
         }
         if (why.startsWith("按圓球") || why == "結束對話") player.stop()

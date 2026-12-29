@@ -23,7 +23,7 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
 
     private fun test() {
         lines.clear(); prefs.boost = 1f
-        val n = Mic.KINDS.size; val tip = "請一直大聲唸「一、二、三、四、五」"
+        val n = if (prefs.small) 2 else Mic.KINDS.size; val tip = "請一直大聲唸「一、二、三、四、五」"
         show(tip); Thread.sleep(800)
         val b = ShortArray(Mic.FRAME); val peaks = DoubleArray(n); val res = Array(n) { "" }; val clips = arrayOfNulls<List<ShortArray>>(n)
         for (k in 0 until n) {

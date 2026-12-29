@@ -110,6 +110,7 @@ class MainActivity : Activity() {
         row("測試麥克風", if (prefs.micOk) "這台用的是「${Mic.KINDS[prefs.micKind.coerceIn(0, Mic.KINDS.size - 1)].name}」收音" else "小寶聽不到您說話時，按這裡", if (prefs.micOk) true else null, "測試") { testing = true; Core.test = Core.Test("準備中…", emptyList(), false); CarService.send(this, CarService.TEST); draw(); watch() }
         row("跟小寶說話", "也可以隨時按畫面旁邊的圓球；再按一下就停", null, "開始說") { CarService.send(this, CarService.TAP) }
         row("說話的聲音", "小寶：${Voice.name(prefs.voice)}　　BoBo：${Voice.name(prefs.voiceEn)}", null, "挑聲音") { picking = true; voiceNote = ""; draw() }
+        row("這台車", (if (prefs.small) "小車：收音和聊天照 v3.3" else "大車：用測試挑到的收音方式") + (if (prefs.car == "auto") "（自動認的）" else "（您選的）"), null, if (prefs.small) "換成大車" else "換成小車") { prefs.car = if (prefs.small) "big" else "small"; CarService.send(this, CarService.EAR); draw() }
         row("常講的人名", prefs.names.ifBlank { "怕小寶聽錯的名字，寫在這裡" }, null, "修改") { ask("常講的人名（用、隔開）", prefs.names, InputType.TYPE_CLASS_TEXT) { prefs.names = it } }
         row("住的地方", "現在是：${prefs.place}（問天氣時用）", null, "修改") { ask("住的地方", prefs.place, InputType.TYPE_CLASS_TEXT) { prefs.place = it } }
         row("手動輸入金鑰", "沒有 USB 時才用", null, "輸入") { ask("Gemini 金鑰", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD) { if (it.length > 20) { prefs.key = it; prefs.model = ""; tip = "已經有了"; Voice.prepare(this) } else tip = "金鑰太短，請再看一次" } }

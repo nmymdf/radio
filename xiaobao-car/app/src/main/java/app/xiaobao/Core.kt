@@ -130,8 +130,14 @@ class Prefs(c: Context) {
     /** 回答完等幾秒才離開：8、15、30 */
     var stay: Int get() = p.getInt("stay", 15); set(v) { p.edit().putInt("stay", v).commit() }
     var skipAds: Boolean get() = p.getBoolean("skipAds", false); set(v) { p.edit().putBoolean("skipAds", v).commit() }
+    /** 這台是哪輛車：auto 自動認、small 小車、big 大車。小車的收音和聊天照 v3.3，不跟著大車的修正改 */
+    var car: String get() = p.getString("car", "auto")!!; set(v) { p.edit().putString("car", v).commit() }
+    /** 小車是 Android 9、大車是 8.1 */
+    val small: Boolean get() = when (car) { "small" -> true; "big" -> false; else -> android.os.Build.VERSION.SDK_INT >= 28 }
+    /** v3.5 到 v3.7 可能在小車上自己把靈敏度調低，第一次開 v3.8 時調回來 */
+    fun back38() { if (!p.getBoolean("v38", false)) { p.edit().putBoolean("v38", true).commit(); if (small) { sens = "high"; falseWake = 0; Core.log("小車：收音和靈敏度恢復成 v3.3 的樣子") } } }
     /** 這台車機能用的收音方式、有沒有確定聽得到、要放大幾倍 */
-    var micKind: Int get() = p.getInt("micKind", 0); set(v) { p.edit().putInt("micKind", v).commit() }
+    var micKind: Int get() = if (small) p.getInt("smallKind", 0).coerceIn(0, 1) else p.getInt("micKind", 0); set(v) { p.edit().putInt(if (small) "smallKind" else "micKind", v).commit() }
     var micOk: Boolean get() = p.getBoolean("micOk", false); set(v) { p.edit().putBoolean("micOk", v).commit() }
     /** 用這種收音方式，Gemini 真的聽懂過他說的話 */
     var micWords: Boolean get() = p.getBoolean("micWords", false); set(v) { p.edit().putBoolean("micWords", v).commit() }
@@ -146,7 +152,7 @@ class Prefs(c: Context) {
         get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }
         set(v) { gain = v.coerceIn(1f, 10f); p.edit().putFloat("boost", gain).commit() }
     /** 正在載入認名字的程式；如果每次載入都害小寶關掉，就不要再載 */
-    var loading: Int get() = p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
+    var loading: Int get() = if (small) 1f else p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */

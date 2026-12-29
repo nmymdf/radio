@@ -14,8 +14,8 @@ android {
         applicationId = "com.archiekuo.xiaobao"
         minSdk = 21
         targetSdk = 22      // 權限在安裝時就給好，車上不用一個一個按
-        versionCode = 37
-        versionName = "3.7"
+        versionCode = 38
+        versionName = "3.8"
         buildConfigField("boolean", "HOOKS", "$hooks")
         ndk { abiFilters += if (hooks || project.hasProperty("x86")) listOf("x86", "x86_64") else listOf("armeabi-v7a", "arm64-v8a") }
     }
