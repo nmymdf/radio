@@ -118,7 +118,7 @@ say "== H 出聲時麥克風會停的車機（第二句就不見）"
 fresh; br ""; app --ez duplex true --ez bg true; home; sleep 5
 for r in 1 2 3; do mark; if [ $r = 1 ]; then dlg '{"heard":"今天星期幾","say":"星期二"}'; tap $BALL; else app --es wav /data/local/tmp/talk.wav --ez bg true; home; sleep 3; dlg '{"heard":"那明天呢","say":"明天是星期三"}'; fi; wait_ "說完了，接著聽" 25 && pass "第 $r 句有回答，還在聽" || { fail "第 $r 句就不見了"; log | tail -12 | cut -c1-200 >> $R; }; done
 grep "SCRIPT" $OUT/gemini.txt | tail -2 | awk '{print "  送出有聲音的格數：" $NF}' >> $R; [ "$(grep SCRIPT $OUT/gemini.txt | tail -1 | awk '{print $NF}')" -ge 10 ] && pass "後面的話真的有送出去" || fail "後面的話沒送出去"
-log | tail -60 | grep -q "收音方式換成" && fail "又亂換收音方式" || pass "收音方式沒有亂換"; wait_ "沒人說話，收起來" 40; sleep 1; shot 08-為什麼收起來 0; app --ez duplex false --ez bg true; home; sleep 5
+log | sed -n "/出聲時麥克風會停/,\$p" | grep -q "收音方式換成" && fail "又亂換收音方式" || pass "收音方式沒有亂換"; wait_ "沒人說話，收起來" 40; sleep 1; shot 08-為什麼收起來 0; app --ez duplex false --ez bg true; home; sleep 5
 mark; dlg '{"heard":"現在幾點了","calls":[["end_conversation",{}]],"say":"好"}'; tap $BALL; wait_ "他沒有說再見，繼續聽" 20 && pass "沒說再見就不會走" || fail "沒說再見就走了"; mark; dlg '{"heard":"今天星期幾","calls":[["ignore_noise",{}]],"say":"星期二"}'; wait_ "不是雜音，他說" 20 && pass "他說的話不會被當雜音" || fail "他的話被當雜音"
 mark; dlg '{"heard":"好了再見","calls":[["end_conversation",{}]],"say":"掰掰"}'; wait_ "做好了" 20 && pass "說再見就走" || fail "說再見沒走"; sleep 6
 mark; touch hold; tap $BALL; wait_ "開始聽" 10; sleep 2; adb shell kill -9 $(adb shell pidof $X); home; wait_ "整個程式被車機關掉" 25 && pass "整個被關掉會留紀錄" || fail "沒留紀錄"; sleep 5
