@@ -149,10 +149,10 @@ class Prefs(c: Context) {
     var crash: String get() = p.getString("crash", "") ?: ""; set(v) { p.edit().putString("crash", v).commit() }
     private var gain = -1f
     var boost: Float
-        get() { if (gain < 0) gain = p.getFloat("boost", 1f); return gain }
+        get() { if (small) return 1f; if (gain < 0) gain = p.getFloat("boost", 1f); return gain }
         set(v) { gain = v.coerceIn(1f, 10f); p.edit().putFloat("boost", gain).commit() }
     /** 正在載入認名字的程式；如果每次載入都害小寶關掉，就不要再載 */
-    var loading: Int get() = if (small) 1f else p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
+    var loading: Int get() = p.getInt("loading", 0); set(v) { p.edit().putInt("loading", v).commit() }
     var mic: Boolean get() = p.getBoolean("mic", true); set(v) { p.edit().putBoolean("mic", v).apply() }
     var model: String get() = p.getString("model", "")!!; set(v) { p.edit().putString("model", v).apply() }
     /** Used by the emulator test only. */
