@@ -40,7 +40,9 @@ async def h2(ws, job):
         if "activityEnd" in ri:
             st["on"] = False
             if text: ri = {"text": text}; print("SAY", text, flush=True)
-            elif say is not None: continue
+            elif say is not None:
+                if say and n < 25: await ws.send(J({"serverContent": {"inputTranscription": {"text": say}}}))
+                continue
             else: go = True; print("HEARD loud", loud, flush=True); print("FRAMES 100 loud", loud, flush=True)
         elif "text" in ri and manual: text = ri["text"]; continue
         if "text" in ri:

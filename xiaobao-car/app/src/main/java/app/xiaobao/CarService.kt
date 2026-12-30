@@ -264,7 +264,7 @@ class CarService : Service() {
         val hello = byName && prefs.greet
         if (!hello) try { ToneGenerator(AudioManager.STREAM_MUSIC, 55).let { t -> t.startTone(ToneGenerator.TONE_PROP_BEEP, 90); Core.main.postDelayed({ t.release() }, 400) } } catch (e: Throwable) {}
         val woke = System.currentTimeMillis(); failText = null
-        Core.st = St.LISTEN; Core.log("開始聽"); Core.changed(); val small = prefs.small
+        Live.fresh(); Core.st = St.LISTEN; Core.log("開始聽"); Core.changed(); val small = prefs.small
         player.warmUp()
         var l = Live(this, player) { m -> failText = m }.also { it.start() }; live = l
         val hear = turn ?: Turn(this).also { turn = it }; hear.fresh()

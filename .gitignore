@@ -8,3 +8,4 @@ desktop/dist/
 carhome/.gradle/
 carhome/build/
 carhome/app/build/
+__pycache__/

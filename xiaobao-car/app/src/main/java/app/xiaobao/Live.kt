@@ -98,7 +98,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
         Core.log("說完 ${(now - oweAt) / 1000} 秒沒有回應（還有 ${lastQ / 1024} KB 沒送出去）")
         if (!retried) { retried = true; broke("沒有回應，重連再送一次"); return }
         // 線是通的，卻連續兩次都不理：這台伺服器可能不收「自己判斷」，這次開機改給 Gemini 判斷
-        if (way == 0 && miss >= 2) { way = 1; Core.log("改成讓 Gemini 判斷說完了沒（只有這次開機）") }
+        if (way == 0 && miss >= 2) { way = 1; guess = true; Core.log("改成讓 Gemini 判斷說完了沒（只有這次聊天）") }
         retried = false; miss = 0; open.clear(); oweAt = 0; asking = ""; accept = false; unclear = true
         broke("還是沒有回應")
     }
@@ -449,6 +449,9 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     companion object {
         /** 0 小寶自己判斷說完了沒；1 交給 Gemini 判斷；2 什麼設定都不附。伺服器真的不收才往下換，只在這次開機有效，絕對不存起來 */
         @Volatile var way = 0
+        /** 是因為沒有回應才猜著換的，不是伺服器說不收：下次聊天再從頭試 */
+        @Volatile var guess = false
+        fun fresh() { if (guess) { guess = false; way = 0 } }
         private val WAIT = longArrayOf(0, 1_000, 2_000, 3_000, 5_000)
         const val STUCK = 7_000L                  // 說完這麼久都沒有任何回應，就當作卡住
         const val GIVE_UP = 45_000L               // 一直連不回來，才說網路斷了

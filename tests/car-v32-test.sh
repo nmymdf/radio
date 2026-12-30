@@ -107,9 +107,9 @@ top() { adb shell input swipe 600 250 600 680 120; adb shell input swipe 600 250
 row() { top; for i in 1 2 3 4 5 6 7 8; do P=$(findText "$1"); Y=$(echo $P | awk '{print $2}'); [ -n "$Y" ] && [ "$Y" -gt 170 ] && [ "$Y" -lt 660 ] && { tap 1115 $((Y+15)); sleep 2; return 0; }; adb shell input swipe 600 560 600 380 500; sleep 1; done; fail "找不到「$1」"; return 1; }
 app; sleep 4; row 說話的聲音; shot 05-挑聲音 1; tapText "溫暖"; sleep 2; pref | grep -q Sulafat && pass "小寶換成溫暖" || fail "挑聲音沒存"; tapText "BoBo（英文）"; sleep 1; tapText "年輕"; sleep 2; pref | grep -q 'voiceEn">Leda' && pass "BoBo 另外選" || fail "BoBo 沒存"; shot 06-挑BoBo 1; tapText 回設定; sleep 1
 row "叫名字後說「我在」"; pref | grep -q 'greet" value="false"' && pass "「我在」關掉" || fail "「我在」沒關"; row "叫名字後說「我在」"; pref | grep -q 'greet" value="true"' && pass "「我在」又打開" || fail "「我在」沒打開"
-row "聊天時等多久才離開"; pref | grep -q 'stay" value="30"' && pass "等多久換成 30 秒" || fail "等多久沒存"; row "聊天時等多久才離開"; pref | grep -q 'stay" value="8"' && pass "再換成 8 秒" || fail "8 秒沒存"
+row "聊天時等多久才離開"; pref | grep -q 'stay" value="30"' && pass "等多久換成 30 秒" || fail "等多久沒存"; row "聊天時等多久才離開"; shot 06b-等多久 0; echo "  按 $P" >> $R; pref | grep -q 'stay" value="8"' && pass "再換成 8 秒" || fail "8 秒沒存"
 row "自動略過 YouTube 廣告"; adb shell dumpsys activity activities | grep -m1 mResumedActivity | grep -qi accessibility && pass "帶他到協助工具" || fail "沒有打開協助工具"; pref | grep -q 'skipAds" value="true"' && pass "略過廣告記住了" || fail "略過廣告沒存"; shot 08-協助工具 1; app; sleep 3
-row "叫名字就會聽"; pref | grep -q 'ear" value="false"' && pass "開關關掉" || fail "開關沒關"; shot 07-關掉的設定 1; home; sleep 2; mark; hear xb; wait_ "聽到「" 8 && fail "關掉還在聽" || pass "關掉後叫名字不理"
+row "叫名字就會聽"; shot 07b-按了之後 0; pref | grep -q 'ear" value="false"' && pass "開關關掉" || fail "開關沒關"; shot 07-關掉的設定 1; home; sleep 2; mark; hear xb; wait_ "聽到「" 8 && fail "關掉還在聽" || pass "關掉後叫名字不理"
 mark; touch hold; tap $BALL; wait_ "開始聽" 8 && pass "關掉後按圓球照樣可以" || fail "按圓球不行"; rm -f hold; idle
 app; sleep 3; row "叫名字就會聽"; pref | grep -q 'ear" value="true"' && pass "再打開" || fail "沒再打開"; home; sleep 6; idle; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "再打開又聽得到" || fail "再打開沒反應"; idle
 

@@ -60,7 +60,7 @@ extra() {
   run "$1-21連續不回應" '{"events":{"2":"mute","3":"mute"}}' 90 -2 1.5 -8 1.5 -25 1.5 -30
   run "$1-22聽到了卻不答" '{"events":{"2":"silent"}}' 60 $TWO
   run "$1-23多答一次" '{"events":{"1":"twice"}}' 45 -2 1.5 -30
-  run "$1-24不收自己判斷" '{"nomanual":1}' 50 -2 1.5 -8 1.5 -30; adb shell am force-stop $X; up_
+  adb shell am force-stop $X; up_; run "$1-24不收自己判斷" '{"nomanual":1}' 50 -2 1.5 -8 1.5 -30; adb shell am force-stop $X; up_
   run "$1-25接不回原來的對話" '{"events":{"2":"cut"},"badhandle":1}' 60 $FOUR
   run "$1-26查資料後斷線" '{"answers":{"1":{"heard":"明天會下雨嗎","calls":[["get_weather",{"place":"台北","latitude":25.04,"longitude":121.56}]]}},"events":{"2":"cut"}}' 60 $FOUR
   run "$1-27斷線接連三次" '{"events":{"1":"cut","2":"cut","3":"cut"}}' 60 $TWO

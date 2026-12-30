@@ -77,6 +77,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
           script: bash tests/${{ matrix.run }}
+      - if: always()
+        run: head -c 400000 results/report.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "r-${{ matrix.name }}", path: results }
