@@ -23,7 +23,7 @@ def cut():
     for w in list(Net.pipes): w.transport.abort()
 def scene():
     c = conf()
-    if c.get("name") != Net.name: Net.name = c.get("name"); Net.turns = Net.tries = 0; Net.frozen = 0.0
+    if c.get("name") != Net.name: Net.name = c.get("name"); Net.turns = Net.tries = 0; Net.frozen = 0.0; [w.transport.abort() for w in list(Net.pipes)]      # 上一個情形的舊連線整條丟掉
     return c
 
 async def proxy(r, w):
@@ -111,7 +111,7 @@ async def gem(ws):
                 if st["still"] >= hush: done()
     except websockets.ConnectionClosed: pass
     finally:
-        if job: job.cancel()
+        if job: job.cancel(); await asyncio.gather(job, return_exceptions=True)
         note("CLOSED 共收到 %.1f 秒的聲音" % heard)
 
 async def main():

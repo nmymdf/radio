@@ -53,17 +53,7 @@ words() {
   run "$1-15短句" '{"answers":{"2":{"heard":"一號","say":"好現在就帶你去喔","sec":3,"pace":0.3}}}' 50 -2 1.5 -8 1 -30
   run "$1-16連線時斷一次" '{"refuse":1}' 40 -2 1.5 -30
 }
-case "${PART:-1}" in
-1) net 大車; more 大車;;
-2) slow 大車; words 大車
-setp plain '<string name="plain">test-live<\/string>'; up_
-run "大車-17沒附設定，停頓0.8秒" '{}' 45 -2 1.5 -0.8 1.5 -10 1.5 -0.8 1.5 -30
-;;
-3) setp car '<string name="car">small<\/string>'; up_; say "改成：$(log | grep -o "這台車.*" | tail -1)"
-run "小車-08上傳慢一點" '{"up":36}' 200 $MANY
-run "小車-14照著小寶的話說" "{\"answers\":{\"1\":{\"say\":\"$A\",\"sec\":4},\"2\":{\"heard\":\"桃園國際機場第一航廈\",\"say\":\"好現在幫你出發\",\"sec\":2}}}" 50 -2 1.5 -10 1.5 -30
-
-;;
-esac
+run "大車-03卡住不恢復" '{"events":{"2":"freeze"}}' 90 $TWO
+run "大車-04卡住8秒" '{"events":{"2":"freeze:8"}}' 60 $TWO
 log > $OUT/log.txt; adb logcat -d -b crash > $OUT/crash.txt; say "當機紀錄：$(grep -c archiekuo $OUT/crash.txt) 筆"
 kill $MOCK; true
