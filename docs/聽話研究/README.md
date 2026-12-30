@@ -16,6 +16,7 @@
 需要的模型：
 - `silero_vad.onnx`（643,854 bytes，sha256 `9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6`）
   https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+  ⚠ 這個檔不能放進 App：裡面的 sherpa-onnx 1.12.0 不認得，會讓整個程式直接關掉（v4.0 第一次測試就是這樣）。App 用的是官方 v4.0 原檔 `https://raw.githubusercontent.com/snakers4/silero-vad/v4.0/files/silero_vad.onnx`（sha256 `a35ebf52…f28`），同樣的聲音判斷結果完全相同（818 格 × 2 種門檻 × 有無雜音，0 格不同）。
 - 合成語音：同一處的 `vits-icefall-zh-aishell3`、`vits-piper-en_US-libritts_r-medium`
 
 ## 目前選定的參數（`vad4.py` 第二組）
