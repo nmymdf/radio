@@ -10,6 +10,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3] }
+    env: { PART: "${{ matrix.part }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Get APKs
@@ -53,10 +57,20 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
           script: bash tests/$(cat tests/RUN.txt 2>/dev/null || echo emulator-test.sh)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "part-${{ matrix.part }}", path: results }
+  publish:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: results }
       - name: Publish results
         if: always()
         run: |
-          mkdir -p results && cd results
+          cd results
           git init -q && git checkout -q -b test-results
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "build ${GITHUB_SHA}" > BUILD.txt
