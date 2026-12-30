@@ -34,6 +34,12 @@ class Mic(private val prefs: Prefs) {
         // 只給模擬車機測試：哪幾種假裝卡住（b）、假裝全是安靜（z）、假裝打不開（x），例如 "0b,1z"
         @Volatile var broken = ""
         @Volatile var quiet = 1f
+        // 只給模擬車機測試：喇叭的聲音晚幾毫秒傳回麥克風
+        @Volatile var echo = 0
+        private val spoken = java.util.concurrent.ConcurrentLinkedDeque<Pair<Long, ByteArray>>()
+        fun speaker(b: ByteArray, from: Long) { spoken.add(from to b.copyOf()); while (spoken.size > 400) spoken.poll() }
+        /** 那個時刻喇叭播到的聲音（24000 Hz） */
+        private fun back(ms: Double): Int { for ((s, b) in spoken) { val i = ((ms - s) * 24).toInt() * 2; if (i >= 0 && i + 1 < b.size) return ((b[i].toInt() and 255) or (b[i + 1].toInt() shl 8)).toShort().toInt() }; return 0 }
         fun rms(b: ShortArray): Double { var s = 0.0; for (x in b) s += x.toDouble() * x; return sqrt(s / b.size) }
     }
 
@@ -155,6 +161,7 @@ class Mic(private val prefs: Prefs) {
         val z = bad('z')
         // 真的麥克風安靜時也會有一點點底噪，不會是完全的 0
         for (i in b.indices) { val v = file?.getOrNull(filePos++) ?: 0; b[i] = if (z) 0 else (v * quiet + (if (i % 2 == 0) 3 else -3)).toInt().toShort() }
+        if (echo > 0) { val from = System.currentTimeMillis() - 100 - echo; for (i in b.indices) b[i] = (b[i] + back(from + i / 16.0) * 0.4).toInt().coerceIn(-32000, 32000).toShort() }
         return done(b)
     }
 }

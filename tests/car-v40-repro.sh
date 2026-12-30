@@ -66,7 +66,23 @@ extra() {
   run "$1-27斷線接連三次" '{"events":{"1":"cut","2":"cut","3":"cut"}}' 60 $TWO
   run "$1-28只叫名字沒說話" '{}' 40 -30
 }
+L=今天有三則新聞，第一則是天氣會變冷，記得多穿一件衣服，北部可能會下雨。第二則是高速公路週末車很多，建議早一點出發。第三則是市區開了一間新的圖書館，歡迎大家去看書。
+hook() { app "$@" --ez bg true; sleep 1; }
+review() {   # 獨立檢查找到的（12/30）：長回答、換語言、旁人說話、換線、回音、車機太慢
+  run "$1-30長回答20秒" "{\"answers\":{\"1\":{\"say\":\"$L\",\"sec\":20,\"pace\":0.02}}}" 75 -2 1.5 -24 1.5 -40
+  run "$1-31長回答，沒有generationComplete" "{\"nogen\":1,\"answers\":{\"1\":{\"say\":\"$L\",\"sec\":20,\"pace\":0.02}}}" 75 -2 1.5 -24 1.5 -40
+  run "$1-32長回答到一半卡12秒" "{\"events\":{\"1\":\"half:12\"},\"answers\":{\"1\":{\"say\":\"$L\",\"sec\":20,\"pace\":0.1}}}" 80 -2 1.5 -40 1.5 -40
+  run "$1-33同一句兩邊聽成不同語言" '{"flip":1}' 45 -2 1.5 -60
+  run "$1-34旁人說話，它選擇安靜" '{"events":{"1":"silent"},"still":1}' 45 -2 1.5 -60
+  run "$1-35換線時沒有接回的號碼" '{"events":{"2":"goaway"},"nohandle":1}' 60 $FOUR
+  for e in 0 150 300 600; do hook --es echo $e; run "$1-36回音$e毫秒" '{"speech":1,"answers":{"1":{"sec":5},"2":{"sec":5}}}' 60 -2 1.5 -11 1.5 -60; done
+  hook --es echo 300; run "$1-37有回音，說完馬上接話" '{"speech":1,"answers":{"1":{"sec":5}}}' 60 -2 1.5 -7.2 1 -60; hook --es echo 0
+  hook --es slowturn 110; run "$1-38判斷說話太慢" '{}' 60 $FOUR
+  hook --es slowturn 0; run "$1-39下一次聊天就恢復" '{}' 40 $TWO
+}
 case "${PART:-1}" in
+6) review 大車;;
+7) setp car '<string name="car">small<\/string>'; up_; review 小車;;
 1) net 大車; more 大車;;
 4) extra 大車;;
 2) slow 大車; words 大車

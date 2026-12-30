@@ -11,10 +11,15 @@ import com.k2fsa.sherpa.onnx.VadModelConfig
  * 兩個門檻一起聽：高的判斷「開始說話」，低的判斷「還在說」。參數是量出來的（docs/聽話研究/vad4.py 第二組），不要憑感覺改。
  */
 class Turn(c: Context) {
+    companion object { @Volatile var slowTest = 0L }      // 只給模擬車機測試：假裝這台很慢
     enum class Is { QUIET, START, TALK, END }
     private fun vad(c: Context, th: Float) = Vad(c.assets, VadModelConfig(SileroVadModelConfig("vad/silero_vad.onnx", th, 0.1f, 0.1f, 512, 60f), 16000, 1, "cpu", false))
     private var a: Vad? = null; private var b: Vad? = null
-    init { try { a = vad(c, 0.5f); b = vad(c, 0.35f) } catch (e: Throwable) { Core.log("判斷說話的程式開不起來，改看音量：$e"); drop() } }
+    private val app = c.applicationContext
+    private var fails = 0                             // 開不起來、或太慢，幾次了；三次就不再試
+    private var slow = 0
+    private fun load() { try { a = vad(app, 0.5f); b = vad(app, 0.35f); Core.log("判斷說話的程式準備好了") } catch (e: Throwable) { Core.log("判斷說話的程式開不起來，改看音量：$e"); drop() } }
+    init { load() }
 
     /** 他正在說話 */
     var on = false; private set
@@ -27,12 +32,13 @@ class Turn(c: Context) {
     private val pre = ArrayDeque<ShortArray>(); private val held = ArrayList<ShortArray>()
     private var used = 0L; private var count = 0
 
-    private fun drop() { try { a?.release(); b?.release() } catch (e: Throwable) {}; a = null; b = null }
-    fun release() = drop()
+    private fun drop() { fails++; slow = 0; free() }
+    private fun free() { try { a?.release(); b?.release() } catch (e: Throwable) {}; a = null; b = null }
+    fun release() = free()
     /** 從頭聽起。小寶自己說話時的聲音不能算 */
     fun reset() { on = false; r = 0; q = 0.0; n = 0; pre.clear(); held.clear(); out = emptyList(); clean() }
     /** 換一次對話：底噪也重新量 */
-    fun fresh() { reset(); peak = 0.0; floor = -1.0 }
+    fun fresh() { if (a == null && fails < 3) load(); slow = 0; count = 0; used = 0; reset(); peak = 0.0; floor = -1.0 }
     private fun clean() { try { a?.reset(); b?.reset() } catch (e: Throwable) {} }
     private fun ask(v: Vad, f: FloatArray): Boolean { v.acceptWaveform(f); while (!v.empty()) v.pop(); return v.isSpeechDetected() }
 
@@ -46,8 +52,9 @@ class Turn(c: Context) {
         if (va != null && vb != null) {
             val f = FloatArray(x.size) { (x[it] / 32768.0 * g).coerceIn(-1.0, 1.0).toFloat() }
             val t = SystemClock.elapsedRealtime(); hi = ask(va, f); lo = ask(vb, f)
+            if (BuildConfig.HOOKS && slowTest > 0) Thread.sleep(slowTest)
             used += SystemClock.elapsedRealtime() - t
-            if (++count == 50) { if (used > 50 * 70) { Core.log("這台車機判斷說話太慢（每格 ${used / 50} 毫秒），改看音量"); drop() } else if (used > 50 * 30) Core.log("判斷說話每格 ${used / 50} 毫秒"); count = 0; used = 0 }
+            if (++count == 50) { if (used > 50 * 70) { Core.log("判斷說話太慢（每格 ${used / 50} 毫秒）"); if (++slow >= 2 || used > 50 * 100) { Core.log("這次聊天改看音量"); drop() } } else { slow = 0; if (used > 50 * 30) Core.log("判斷說話每格 ${used / 50} 毫秒") }; count = 0; used = 0 }
         } else { hi = l > floor * 2.5 + 0.003; lo = l > floor * 1.6 + 0.0015 }
         val y = x.copyOf(); out = emptyList()
         if (!on) {

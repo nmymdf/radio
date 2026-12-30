@@ -32,6 +32,7 @@ class Player {
     fun level(): Float { val now = System.currentTimeMillis(); var v = 0f
         while (true) { val h = loud.peek() ?: return 0f; if (h.first < now) loud.poll() else { if (h.first - now < 100) v = h.second; return v } } }
     private fun measure(b: ByteArray, from: Long) {
+        if (BuildConfig.HOOKS && Mic.echo > 0) Mic.speaker(b, from)
         val n = 4800; var i = 0
         while (i + n <= b.size) { var s = 0.0; var k = i; while (k < i + n) { val x = ((b[k].toInt() and 255) or (b[k + 1].toInt() shl 8)).toShort().toDouble(); s += x * x; k += 16 }
             loud.add((from + (i + n) * 1000L / (rate * 2)) to (kotlin.math.sqrt(s / (n / 16)) / 6000).toFloat().coerceIn(0f, 1f)); i += n }
@@ -100,7 +101,7 @@ class Player {
         shut()
     }.also { it.isDaemon = true; it.start() }
 
-    fun play(b: ByteArray) { tail = 250; add(b) }
+    fun play(b: ByteArray) { tail = 350; add(b) }
     private fun add(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
     /** Opens the loudspeaker beforehand. */
     fun warmUp() { warm = true }

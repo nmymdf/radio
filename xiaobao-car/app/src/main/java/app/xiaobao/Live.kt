@@ -66,6 +66,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     private var asking = ""                           // 用文字問的：開場的話、查到的結果、沒講完的後半段
     private var retried = false; private var miss = 0; private var nudged = false
     private var turnNo = 0
+    private var moved = first.isNotEmpty()            // 這句話已經換過一次人了，不要再換回去
 
     // ---- 連線
     private val t0 = System.currentTimeMillis()
@@ -89,8 +90,10 @@ class Live(private val c: Context, private val player: Player, hello: String = "
         if (q < lastQ) lastRx = now                   // 慢，但是還在送
         lastQ = q
         if (oweAt > 0 && !working && !speaking && now - maxOf(oweAt, lastRx) > STUCK) { stuck(); return }
-        if (answering && now - lastModel > 6_000) { broke("回答到一半就沒有聲音來了"); return }
-        if (renew && !talking && !waiting && !working && open.isEmpty() && !player.busy) { renew = false; Core.log("趁沒人說話，換一條新連線"); drop(); lostAt = now; attempt = 0; tryAt = 0 }
+        if (player.busy) playedAt = now
+        // 聲音常常幾秒內就全部送完，「說完」要等播完才來：還在播就不是斷了
+        if (answering && now - maxOf(lastModel, playedAt) > 6_000) { broke("回答到一半就沒有聲音來了"); return }
+        if (renew && !talking && !waiting && !working && open.isEmpty() && !player.busy) { renew = false; Core.log("趁沒人說話，換一條新連線"); drop(); if (handle.isEmpty()) Core.carry(); lostAt = now; attempt = 0; tryAt = 0 }
     }
 
     private fun stuck() {
@@ -149,7 +152,8 @@ class Live(private val c: Context, private val player: Player, hello: String = "
             asking = if (en) "(The line dropped while you were answering. You had said: \"${seg.takeLast(80)}\". Say only the rest, without repeating or apologising.)" else "（剛才斷線了。你說到「${seg.takeLast(60)}」。只把後面還沒說的講完，不要重複前面，也不要道歉。）"
             oweAt = now
         }
-        talking = false; skip = false; seg = ""; segOpen = false; bytes = 0; if (open.isNotEmpty()) heardText = ""
+        if (sentAll) { shut(); accept = false }
+        talking = false; skip = false; late = false; seg = ""; segOpen = false; bytes = 0; if (open.isNotEmpty()) heardText = ""
         for (s in open) { s.started = false; s.sent = 0; s.ended = false }
         if (handle.isEmpty()) Core.carry()            // 接不回去，就把剛才聊的放進提示
     }
@@ -175,7 +179,8 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     /** 他開口了 */
     @Synchronized fun begin() {
         if (closed) return
-        turnNo++; accept = false; mute = 0; oweAt = 0; asking = ""; tvMode = false
+        if (sentAll) { shut(); late = true }
+        turnNo++; cut = false; talking = false; accept = false; mute = 0; oweAt = 0; asking = ""; tvMode = false
         open.add(Say())
         while (open.size > 1 && open.sumOf { it.pcm.size } > 900) open.removeAt(0)
         pump()
@@ -184,7 +189,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     /** 他說完了 */
     @Synchronized fun end() {
         if (closed) return; val s = open.lastOrNull() ?: return
-        s.done = true; last = open.flatMap { it.pcm }; accept = true; oweAt = System.currentTimeMillis(); retried = false; nudged = false; pump()
+        s.done = true; moved = false; last = open.flatMap { it.pcm }; accept = true; oweAt = System.currentTimeMillis(); retried = false; nudged = false; pump()
     }
     /** 還沒送的都送出去。兩句話中間什麼都不能送，不然 Gemini 會斷線（1007） */
     private fun pump() {
@@ -204,7 +209,11 @@ class Live(private val c: Context, private val player: Player, hello: String = "
         if (way == 0) input("activityEnd", JSONObject())
     }
     /** 按了圓球：閉嘴，剛才那個回答不要了 */
-    @Synchronized fun hush() { turnNo++; cut = true; accept = false; talking = false; oweAt = 0; asking = ""; open.clear(); player.stop(); Core.endTurn(); tvMode = false }
+    @Synchronized fun hush() {
+        // 話說到一半：跟 Gemini 說這句結束了，不然下一句會變成連續開始兩次
+        if (ready) open.lastOrNull()?.let { if (it.started && !it.ended) { if (way == 0) input("activityEnd", JSONObject()) else if (way == 1) input("audioStreamEnd", true) } }
+        if (sentAll || talking) late = true
+        turnNo++; cut = true; shut(); accept = false; talking = false; oweAt = 0; asking = ""; open.clear(); player.stop(); Core.endTurn(); tvMode = false }
 
     private fun setup(model: String): JSONObject {
         val now = SimpleDateFormat("yyyy年M月d日 EEEE HH:mm", Locale.TAIWAN).format(Date())
@@ -269,6 +278,9 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     @Volatile private var talking = false             // 回答還在送過來
     @Volatile private var mute = 0L                   // 車機動作做好了，不用出聲
     @Volatile private var lastModel = 0L
+    private var playedAt = 0L
+    private var sentAll = false                       // 這個回答的聲音都送完了，只差一個「說完」
+    private var late = false                          // 他已經接著說了；上一個回答的「說完」還沒來，來了不算
     private var skip = false                          // 被打斷的那個回答，後面還會來一個「說完」
     private var told = false
     @Volatile private var heardText = ""              // 這一次他說的字
@@ -292,7 +304,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
     }
     private fun turnOver(): Boolean {
         if (flip != null) return true
-        if (last.isEmpty() || !other(heardText)) return false
+        if (moved || last.isEmpty() || !other(heardText)) return false
         flipSound = last; flip = heardText.trim(); accept = false; player.stop(); return true
     }
     /** 有回應了：剛才那句話不用再留著 */
@@ -316,7 +328,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
         o.optJSONObject("toolCall")?.optJSONArray("functionCalls")?.let { lastRx = now; if (!speaking) { if (turnOver()) return; tools(it) } }
         val sc = o.optJSONObject("serverContent") ?: return
         lastRx = now
-        if (sc.optBoolean("interrupted")) { talking = false; seg = ""; segOpen = false; bytes = 0; skip = true }
+        if (sc.optBoolean("interrupted")) { talking = false; sentAll = false; seg = ""; segOpen = false; bytes = 0; skip = true }
         sc.optJSONObject("inputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let {
             heardText += it; allHeard += it; lastUser = now; Core.say(true, it)
             // 字比回答晚到：才剛開口就換人，已經講一段了就等下一句再換
@@ -327,8 +339,8 @@ class Live(private val c: Context, private val player: Player, hello: String = "
         if (speaks && !accept) { if (!told) { told = true; Core.log("他沒有說新的話，這段不播") }; if (!sc.optBoolean("turnComplete")) return }
         if (speaks && accept) {
             if (!segOpen && turnOver()) return
-            got(); skip = false; talking = true; lastModel = now
-            if (!segOpen) { segOpen = true; openAt = now; seg = ""; bytes = 0 }
+            got(); skip = false; if (!sentAll || sc.has("modelTurn")) { talking = true; sentAll = false }; lastModel = now
+            if (!segOpen) { segOpen = true; sentAll = false; late = false; openAt = now; seg = ""; bytes = 0 }
             sc.optJSONObject("modelTurn")?.optJSONArray("parts")?.let { a ->
                 for (i in 0 until a.length()) {
                     val d = a.getJSONObject(i).optJSONObject("inlineData")?.optString("data") ?: continue
@@ -338,18 +350,21 @@ class Live(private val c: Context, private val player: Player, hello: String = "
             }
             sc.optJSONObject("outputTranscription")?.optString("text")?.takeIf { it.isNotEmpty() }?.let { seg += it; if (mute == 0L && !again) Core.say(false, it) }
         }
-        if (sc.optBoolean("turnComplete")) finished()
+        if (sc.optBoolean("generationComplete") && segOpen) { sentAll = true; talking = false }      // 播完就可以聽，不用等「說完」
+        if (sc.optBoolean("turnComplete")) { if (late) { late = false; skip = false } else finished() }
     }
 
+    /** 這個回答到此為止，不管「說完」來了沒 */
+    private fun shut() { if (segOpen) { heard(); if (seg.isNotBlank()) Core.log("說完：${units(seg).size} 字，聲音 ${(bytes / 4800) / 10.0} 秒（他接著說了）"); Core.endTurn(); heardText = "" }; seg = ""; segOpen = false; bytes = 0; sentAll = false; again = false }
     private fun finished() {
-        told = false; talking = false
-        if (speaking) { skip = false; return }                       // 被他打斷的那個回答結束了
+        told = false; talking = false; sentAll = false
+        if (speaking) { skip = false; shut(); return }                       // 被他打斷的那個回答結束了
         if (skip && !segOpen) { skip = false; return }
         heard(); val mine = accept
         if (heardText.isNotBlank() && mine) understood = true
         val silent = mine && !segOpen && oweAt > 0 && !working && mute == 0L
         if (silent && !nudged && bare(words(0)).length >= 2) { nudged = true; val t = heardText.trim(); heardText = ""; open.clear(); Core.log("聽到了卻沒有回答，再問一次")
-            ask(if (en) "(He said: \"$t\". Answer him in one short sentence.)" else "（他說：「$t」。用一句話回答他。）"); return }
+            ask(if (en) "(You heard: \"$t\". If he was talking to you, answer in one short sentence. If it was the radio or someone else, stay silent.)" else "（你聽到：「$t」。如果是在跟你說話，用一句話回答；如果是收音機、旁邊的人在聊天，就保持安靜。）"); return }
         if (silent) { Core.log("沒有回答（沒聽到字）"); got() }
         Core.endTurn(); heardText = ""
         if (mine && complete()) return
@@ -383,7 +398,7 @@ class Live(private val c: Context, private val player: Player, hello: String = "
             // 聲音是跟著連線的，所以換一條連線接著聊
             newVoice = Voice.change(c, a.getJSONObject(i).optJSONObject("args")?.optString("voice") ?: "", en); accept = false; player.stop(); return
         }
-        got(); talking = false; segOpen = false; seg = ""; bytes = 0
+        got(); talking = false; segOpen = false; sentAll = false; seg = ""; bytes = 0
         jobs.incrementAndGet(); heard(); val g = gen; val turn = turnNo
         Thread {
             var quiet = a.length() > 0; var ack = false; var over = false

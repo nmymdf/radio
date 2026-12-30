@@ -273,7 +273,7 @@ class CarService : Service() {
         var floor = if (byName) earFloor else 0.0; var n = if (byName) 3 else 0
         var heardAt = woke; var wasBusy = false; var said = false; var spoke = 0
         var stall = false; var stalls = 0; var again = 0; var swaps = 0
-        var peak = 0.0; var words = false; var gain = 1.0
+        var peak = 0.0; var words = false; var gain = 1.0; var mouthAt = 0L
         var usual = -1; var extra = 0L             // 平常有幾個 App 在出聲；多出來的從什麼時候開始
         // 叫完名字先聽半秒：他接著說就不插話，沒說才回「我在」
         var decide = if (hello) 6 else 0; var loud = 0; var greet = false
@@ -338,9 +338,10 @@ class CarService : Service() {
                 if (--decide == 0) { if (loud < 3) { Core.log("說「我在」"); greet = true; Voice.play(this, player, "here") } }
             } else lead.add(buf)
             if (greet && !player.busy) { greet = false; heardAt = now }
+            if (talking || greet) mouthAt = now
             if (talking || greet) { if (hear.on) { l.end() }; hear.reset(); lead.clear() }       // 自己出聲時不聽，才不會聽到自己
             else if (decide == 0) {
-                for (x in lead) when (hear.feed(x, if (l.waiting || l.working) 4 else 2, extra > 0)) {
+                for (x in lead) when (hear.feed(x, if (now - mouthAt < 900) 5 else if (l.waiting || l.working) 4 else 2, extra > 0)) {
                     Turn.Is.START -> { spoke++; Core.log("他開始說話"); gain = if (small) 1.0 else (900.0 / maxOf(hear.out.maxOf { rms(it) }, 1.0)).coerceIn(1.0, 4.0); l.begin(); for (y in hear.out) l.audio(sound(y, gain)) }
                     Turn.Is.TALK -> for (y in hear.out) l.audio(sound(y, gain))
                     Turn.Is.END -> { Core.log("他說完了（${"%.1f".format(hear.sec)} 秒）"); l.end() }
