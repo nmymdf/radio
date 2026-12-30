@@ -27,6 +27,7 @@ def scene():
     return c
 
 async def proxy(r, w):
+    scene()                                                # 換下一個情形時，先把上一個的「卡住」解除
     try: r2, w2 = await asyncio.open_connection("127.0.0.1", 8770)
     except OSError: w.close(); return
     Net.pipes |= {w, w2}
