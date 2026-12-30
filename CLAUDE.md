@@ -1,6 +1,6 @@
 # 網路收音機＋車機桌面＋車用小寶 — 給 Claude 的專案說明
 
-**先讀 https://github.com/nmymdf/READFIRST（README.md 與其他檔案）：共用的分工與規則。** 這份只寫這個 repo 自己的事。
+**先讀 https://github.com/nmymdf/READFIRST（README.md、工作習慣.md）：共用的分工與規則。** 這份只寫這個 repo 自己的事。
 
 > 初稿：2026-12-30，由另一個對話依「已知決定＋GitHub 內容」整理。
 > **還沒經過原開發對話補充**。標「待確認」的地方先問使用者。
