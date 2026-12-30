@@ -1,43 +1,17 @@
 name: Emulator Test
 on:
   workflow_dispatch:
-    inputs: { jobs: { type: string, required: true } }
   push:
     branches: [ main ]
     paths: [ 'tests/**', '.github/workflows/emulator-test.yml' ]
 permissions:
   contents: write
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    defaults: { run: { working-directory: xiaobao-car } }
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: |
-          mkdir -p app/libs ../o && curl -sSfL --retry 5 -o app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.0/sherpa-onnx-1.12.0.aar
-          echo "e25961f914c8955c66dc9d47bc518d0a6a11763214d72e6e97762be51640da70  app/libs/sherpa-onnx.aar" | sha256sum -c
-          gradle :app:assembleRelease -Phooks=true --no-daemon -q; cp app/build/outputs/apk/release/app-release.apk ../o/new-test.apk
-          gradle :app:assembleRelease -Px86=true --no-daemon -q; cp app/build/outputs/apk/release/app-release.apk ../o/new-x86.apk
-          cd ..; for a in "r33 f0b670c 41 小車" "r38 d6972bd 42 大車"; do set -- $a; V=3.${1#r3}
-            tools/restore-build.sh $2 $3 "$V $4還原" o/$1-test.apk -Phooks=true; tools/restore-build.sh $2 $3 "$V $4還原" o/$1-x86.apk -Px86=true
-            mkdir -p o/$1/tests; git show $2:xiaobao-car/ci/mock.py > o/$1/mock.py; for t in $(git ls-tree --name-only $2 tests/ | grep "car-v3"); do git show $2:$t > o/$1/$t; done; done
-      - uses: actions/upload-artifact@v4
-        with: { name: apk, path: o }
   test:
-    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { include: "${{ fromJSON(inputs.jobs) }}" } }
-    env: { PART: "${{ matrix.part }}", APP: "${{ matrix.app }}" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk, path: new }
       - name: Get APKs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -54,10 +28,6 @@ jobs:
           git fetch --depth 1 origin apk-xiaobao && git show FETCH_HEAD:xiaobao-test.apk > apks/xiaobao-test.apk && git show FETCH_HEAD:xiaobao-x86.apk > apks/xiaobao.apk && for f in $(git ls-tree --name-only FETCH_HEAD | grep stub); do git show FETCH_HEAD:$f > apks/$f; done || true
           git fetch --depth 1 origin apk-restore && git show FETCH_HEAD:carhome-restore.apk > apks/carhome-restore.apk || true
           git fetch --depth 1 origin keep-carhome-v2.1 && git show FETCH_HEAD:keep/carhome-v2.1.zip > k.zip && unzip -p k.zip > apks/carhome-v2.1.apk || true
-          cp apks/xiaobao-test.apk apks/v38-test.apk; cp apks/xiaobao.apk apks/v38-x86.apk; cp new/new-test.apk apks/v40-test.apk; cp new/new-x86.apk apks/v40-x86.apk; cp xiaobao-car/ci/mock.py xiaobao-car/ci/mock.new.py
-          mv apks/xiaobao.apk apks/xiaobao-x86.apk; cp new/*.apk apks/
-          case ${{ matrix.run }} in *v40-repro*) ;; *) cp new/new-test.apk apks/xiaobao-test.apk; cp new/new-x86.apk apks/xiaobao.apk;; esac
-          case $APP in r33|r38) cp new/$APP-test.apk apks/xiaobao-test.apk; cp new/$APP-x86.apk apks/xiaobao.apk; cp new/$APP/mock.py xiaobao-car/ci/mock.py; cp new/$APP/tests/* tests/;; esac
           pip install websockets
           ls -la apks; git ls-tree --name-only origin/apk-car
       - name: Enable KVM
@@ -70,7 +40,7 @@ jobs:
       - name: Pick Android version
         id: api
         run: |
-          L=${{ matrix.api }}; echo "level=$L" >> "$GITHUB_OUTPUT"
+          L=$(cat tests/API.txt 2>/dev/null || echo 29); echo "level=$L" >> "$GITHUB_OUTPUT"
           # Android 8.1 只有 32 位元的映像
           [ "$L" = 27 ] && echo "arch=x86" >> "$GITHUB_OUTPUT" || echo "arch=x86_64" >> "$GITHUB_OUTPUT"
       - name: Run emulator test
@@ -82,23 +52,11 @@ jobs:
           sdcard-path-or-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x720
-          script: bash tests/${{ matrix.run }}
-      - if: always()
-        run: head -c 400000 results/report.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "r-${{ matrix.name }}", path: results }
-  publish:
-    needs: test
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: results, pattern: r-* }
+          script: bash tests/$(cat tests/RUN.txt 2>/dev/null || echo emulator-test.sh)
       - name: Publish results
         if: always()
         run: |
-          cd results
+          mkdir -p results && cd results
           git init -q && git checkout -q -b test-results
           git config user.name "github-actions" && git config user.email "actions@github.com"
           echo "build ${GITHUB_SHA}" > BUILD.txt

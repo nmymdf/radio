@@ -1,4 +1,5 @@
 #!/bin/bash
+# 平行測試的 workflow 在 commit a324aec。
 # 做還原檔：程式照舊版一字不改，只改編號和版本名稱。作者：ArchieKUO
 # restore-build.sh commit 編號 版本名稱 輸出檔 [gradle 參數…]　（在 repo 根目錄執行；要先有 xiaobao-car/app/libs/sherpa-onnx.aar）
 set -e
