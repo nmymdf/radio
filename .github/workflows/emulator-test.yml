@@ -51,6 +51,7 @@ jobs:
           git fetch --depth 1 origin apk-restore && git show FETCH_HEAD:carhome-restore.apk > apks/carhome-restore.apk || true
           git fetch --depth 1 origin keep-carhome-v2.1 && git show FETCH_HEAD:keep/carhome-v2.1.zip > k.zip && unzip -p k.zip > apks/carhome-v2.1.apk || true
           mv apks/xiaobao.apk apks/xiaobao-x86.apk; cp new/*.apk apks/
+          case ${{ matrix.run }} in *v40-repro*) ;; *) cp new/new-test.apk apks/xiaobao-test.apk; cp new/new-x86.apk apks/xiaobao.apk;; esac
           pip install websockets
           ls -la apks; git ls-tree --name-only origin/apk-car
       - name: Enable KVM

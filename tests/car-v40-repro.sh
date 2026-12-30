@@ -73,6 +73,13 @@ case "${PART:-1}" in
 setp plain '<string name="plain">test-live<\/string>'; up_
 run "大車-17沒附設定，停頓0.8秒" '{}' 45 -2 1.5 -0.8 1.5 -10 1.5 -0.8 1.5 -30
 ;;
+5) say "######## 連續聊 20 分鐘，中間 Gemini 兩次說時間到了、一次斷線"
+L5="-2"; for i in $(seq 24); do L5="$L5 1.5 -10.5"; done; wav five $L5; svc stop; sleep 3
+mkjson long '{"events":{"30":"goaway","55":"cut","75":"goaway"}}' > real.json; app --es wav /data/local/tmp/five.wav --ez bg true; sleep 1; svc talk; T0=$(date +%s)
+for i in 1 2 3 4; do say "  第 $(( ($(date +%s) - T0) / 60 )) 分鐘：$(adb shell dumpsys meminfo $X | grep -m1 TOTAL)"; sleep 290; adb shell am broadcast -n $X/app.xiaobao.WakeReceiver --es wav /data/local/tmp/five.wav >/dev/null; done
+say "  第 $(( ($(date +%s) - T0) / 60 )) 分鐘：$(adb shell dumpsys meminfo $X | grep -m1 TOTAL)"
+say "  伺服器聽到 $(grep -c "HEARD" $OUT/gemini.txt) 句，回答完 $(grep -c "ANSWERED" $OUT/gemini.txt) 句；小寶說完 $(log | grep -c "說完：") 次，連線 $(grep -c SETUP $OUT/gemini.txt) 次，中途收起來 $(log | grep -c "音樂可以回來了") 次"
+;;
 3) setp car '<string name="car">small<\/string>'; up_; say "改成：$(log | grep -o "這台車.*" | tail -1)"
 run "小車-02斷線" '{"events":{"2":"cut"}}' 60 $FOUR
 run "小車-03卡住不恢復" '{"events":{"2":"freeze"}}' 90 $TWO

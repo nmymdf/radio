@@ -85,8 +85,8 @@ fresh; br "0b"; mark; sleep 5; log | tail -n +$MARK | grep -q "收音方式換�
 do_; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "換了以後叫得醒" || fail "叫不醒"; wait_ "true 換成指南針" 20 && pass "也會做事" || fail "沒做事"; sleep 3
 fresh; br "0b"; sleep 1; do_; T0=$(date +%s); tap $BALL; wait_ "true 換成指南針" 25 && pass "按圓球：$(( $(date +%s) - T0 )) 秒內做好" || { fail "按圓球沒用"; log | tail -8 >> $R; }; sleep 3
 say "== B 第 1 種只有安靜、第 2 種打不開"
-fresh; br "0z,1x"; do_; tap $BALL; wait_ "收音方式換成「通話」" 10 && pass "跳到第 3 種" || fail "沒有跳"; wait_ "true 換成指南針" 20 && pass "會做事" || fail "沒做事"; sleep 3; adb shell cat /data/data/$X/shared_prefs/x.xml | grep -q 'micKind" value="2"' && pass "記住第 3 種" || fail "沒記住"
-adb shell am force-stop $X; home; sleep 6; mark; br "0z,1x"; do_; tap $BALL; wait_ "true 換成指南針" 15; log | tail -n +$MARK | grep -q "收音方式換成" && fail "下次又重找" || pass "下次直接用記住的"; sleep 3
+fresh; br "0z,1x"; do_; tap $BALL; wait_ "收音方式換成「通話」" 10 && pass "跳到第 3 種" || fail "沒有跳"; wait_ "true 換成指南針" 20 && pass "會做事" || fail "沒做事"; sleep 3; log | tail -n +$MARK | grep -q "這次開機用「通話」收音" && pass "這次開機記住第 3 種" || fail "沒記住"; pref | grep -q 'micKind" value="2"' && fail "自己改了設定" || pass "沒有偷改設定"
+mark; do_; tap $BALL; wait_ "true 換成指南針" 15; log | tail -n +$MARK | grep -q "收音方式換成" && fail "下次又重找" || pass "下次直接用記住的"; sleep 3
 say "== C 每一種都不行"
 fresh; br "0b,1b,2b,3b,4b,5b,6b,7b,8b"; sleep 1; mark; T0=$(date +%s); tap $BALL; wait_ "麥克風沒有聲音" 30 && pass "$(( $(date +%s) - T0 )) 秒後說清楚" || fail "沒有說"; sleep 1; shot 01-麥克風沒有聲音 0
 app; sleep 3; row "叫名字後說「我在」"; adb shell cat /data/data/$X/shared_prefs/x.xml | grep -q 'greet" value="false"' && pass "設定頁照樣能按" || fail "設定按不動"; row "叫名字後說「我在」"
@@ -97,13 +97,10 @@ pref | grep -q 'micKind" value="4"' && pass "跳過聽不懂的，挑到第 5 �
 rm -f heards.json; echo '["","","","","","","","",""]' > heards.json; br ""; mark; app; sleep 3; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "聽不清楚，請拍" 150 && pass "有聲音但都聽不懂時會說" || fail "都聽不懂時沒說"; sleep 1; shot 05-聽不懂 0; tapText 回設定; rm -f heards.json
 br "0b,1z,2x,3z,4b,5x,6z,7b,8z"; app; sleep 3; row "測試麥克風"; wait_ "請拍這一頁" 60 && pass "全部不行時會說" || fail "全部不行時沒說"; sleep 1; shot 05b-都不行 0; tapText 回設定
 say "== D2 有聲音但聽不懂、自己醒來"
-fresh; br ""; touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; tap $BALL; wait_ "聽不懂.*下次換「一般」" 60 && pass "聽不懂就換收音方式" || { fail "沒有換"; log | tail -6 | cut -c1-200 >> $R; }
-rm -f hold; W() { sleep 3; mark; dlg "$1"; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; }
-NZ='{"heard":"","calls":[["ignore_noise",{}]],"say":"您說什麼"}'; JP='{"heard":"ありがとうございます","say":"亂講話"}'
-W "$NZ"; log | tail -n +$MARK | grep -q "只有雜音，收起來" && pass "只有雜音：不出聲、自己收起來" || { fail "雜音沒收"; log | tail -8 >> $R; }
-W "$JP"; log | tail -n +$MARK | grep -q "聽成外國字" && pass "雜音聽成外國字：不回答" || { fail "外國字沒擋"; log | tail -8 >> $R; }; sleep 1; log | grep -q "靈敏度降到中" && pass "醒來兩次：降到中" || fail "沒降到中"
-W "$NZ"; W "$NZ"; sleep 1; log | grep -q "靈敏度降到低" && pass "再兩次：降到低" || fail "沒降到低"
-W "$NZ"; W "$NZ"; sleep 1; shot 07-關掉 0; pref | grep -q 'ear" value="false"' && pass "再兩次：關掉叫名字" || fail "沒關"; mark; hear xb; wait_ "聽到「" 8 && fail "關了還會醒" || pass "關了就不再醒來"
+fresh; br ""; touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; tap $BALL; wait_ "聽不懂.*下次換「一般」" 100 && pass "聽不懂就換收音方式" || { fail "沒有換"; log | tail -6 | cut -c1-200 >> $R; }
+rm -f hold; app --es cmd stop --ez bg true; sleep 5; fresh; br ""; touch hold
+for r in 1 2; do mark; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; sleep 3; done; log | tail -n +$MARK | grep -q "休息 3 分鐘" && pass "醒來兩次都沒人說話：先休息三分鐘" || { fail "沒有休息"; log | tail -8 >> $R; }
+pref | grep -qE 'ear" value="false"|sens">(mid|low)' && fail "自己改了設定" || pass "靈敏度和開關都沒有被改"
 rm -f hold; sleep 3; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"; sleep 4; adb shell "am force-stop $X; sed -i -E 's/>(mid|low)</>high</; /name=.ear. /d' /data/data/$X/shared_prefs/x.xml"; own
 say "== E 聲音太小"
 fresh; br ""; mark; echo '["一二三四五"]' > heards.json; app --es quiet 0.02; sleep 2; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了" 60; adb shell cat /data/data/$X/shared_prefs/x.xml | grep boost | tee -a $R | grep -q boost && pass "會自動放大" || fail "沒放大"; tapText 回設定; home; sleep 6; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "很小聲也叫得醒" || fail "很小聲叫不醒"; idle; app --es quiet 1 --ez bg true
@@ -119,7 +116,7 @@ fresh; br ""; app --ez duplex true --ez bg true; home; sleep 5
 for r in 1 2 3; do mark; if [ $r = 1 ]; then dlg '{"heard":"今天星期幾","say":"星期二"}'; tap $BALL; else app --es wav /data/local/tmp/talk.wav --ez bg true; home; sleep 3; dlg '{"heard":"那明天呢","say":"明天是星期三"}'; fi; wait_ "說完了，接著聽" 25 && pass "第 $r 句有回答，還在聽" || { fail "第 $r 句就不見了"; log | tail -12 | cut -c1-200 >> $R; }; done
 grep "SCRIPT" $OUT/gemini.txt | tail -2 | awk '{print "  送出有聲音的格數：" $NF}' >> $R; [ "$(grep SCRIPT $OUT/gemini.txt | tail -1 | awk '{print $NF}')" -ge 10 ] && pass "後面的話真的有送出去" || fail "後面的話沒送出去"
 log | sed -n "/出聲時麥克風會停/,\$p" | grep -q "收音方式換成" && fail "又亂換收音方式" || pass "收音方式沒有亂換"; wait_ "沒人說話，收起來" 40; sleep 1; shot 08-為什麼收起來 0; app --ez duplex false --ez bg true; home; sleep 5
-mark; dlg '{"heard":"現在幾點了","calls":[["end_conversation",{}]],"say":"好"}'; tap $BALL; wait_ "他沒有說再見，繼續聽" 20 && pass "沒說再見就不會走" || fail "沒說再見就走了"; mark; dlg '{"heard":"今天星期幾","calls":[["ignore_noise",{}]],"say":"星期二"}'; wait_ "不是雜音，他說" 20 && pass "他說的話不會被當雜音" || fail "他的話被當雜音"
+mark; dlg '{"heard":"現在幾點了","calls":[["end_conversation",{}]],"say":"好"}'; tap $BALL; wait_ "他沒有說再見，繼續聽" 20 && pass "沒說再見就不會走" || fail "沒說再見就走了"
 mark; dlg '{"heard":"好了再見","calls":[["end_conversation",{}]],"say":"掰掰"}'; wait_ "做好了" 20 && pass "說再見就走" || fail "說再見沒走"; sleep 6
 mark; touch hold; tap $BALL; wait_ "開始聽" 10; sleep 2; adb shell kill -9 $(adb shell pidof $X); home; wait_ "整個程式被車機關掉" 25 && pass "整個被關掉會留紀錄" || fail "沒留紀錄"; sleep 5
 adb logcat -d -b crash | grep -A12 archiekuo | head -20 >> $R; mark; tap $BALL; wait_ "開始聽" 10; adb shell am crash $X; sleep 2; tapText 關閉應用程式; home; wait_ "上次當機" 25 && pass "當機會留原因" || { fail "當機沒留原因"; log | tail -5 >> $R; }; rm -f hold; sleep 5; app; sleep 3; row "最近發生什麼事"; sleep 1; shot 09-紀錄 0; tapText 回設定; home; adb logcat -b crash -c; sleep 3

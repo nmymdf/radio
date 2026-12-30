@@ -84,7 +84,7 @@ mark; touch hold; tap $BALL; wait_ "開始聽" 8 && pass "按圓球照樣可以"
 
 say "== B Hi BoBo 和中英文自動換"
 mark; dlg '{"heard":"What is the weather today","say":"Fourteen degrees and drizzling."}'; hear bb; wait_ "聽到「Hi BoBo」" 12 && pass "叫「Hi BoBo」有反應" || fail "叫 BoBo 沒反應"; sleep 5; gem SETUP | grep -q "ENGLISH.*Aoede" && pass "BoBo 用英文和英文聲音" || fail "BoBo 不是英文：$(gem SETUP)"; shot 02-BoBo 0; log | tail -n +$MARK | grep -q "換小寶\|換 BoBo" && fail "同一種語言卻換人" || pass "說英文時不會亂換"
-sleep 3; mark; dlg '{"heard":"現在外面幾度","say":"x"}'; wait_ "換小寶接" 15 && pass "改說中文，換小寶" || fail "改說中文沒有換"; sleep 6; gem SETUP | grep -q ENGLISH && fail "換了還是英文" || pass "換成中文聲音 $(gem SETUP | grep -o "voiceName[^}]*")"; gem "^SAY" >> $R; gem "^SAY" | grep -q "現在外面幾度" && pass "剛才那句有接到，不用重說" || fail "剛才那句掉了"; shot 03-換回中文 0
+sleep 3; mark; dlg '{"heard":"現在外面幾度","say":"x"}'; wait_ "換小寶接" 15 && pass "改說中文，換小寶" || fail "改說中文沒有換"; sleep 6; gem SETUP | grep -q ENGLISH && fail "換了還是英文" || pass "換成中文聲音 $(gem SETUP | grep -o "voiceName[^}]*")"; tac $OUT/gemini.txt | sed "/SETUP/q" | grep -E "HEARD loud" | tail -1 | tee -a $R | awk '{exit !($3>=8)}' && pass "剛才那句有接到，不用重說" || fail "剛才那句掉了"; shot 03-換回中文 0
 mark; dlg '{"heard":"Please tell me about the news","say":"x"}'; wait_ "換 BoBo 接" 20 && pass "又改說英文，換 BoBo" || fail "沒有換回 BoBo"; sleep 4; idle
 mark; dlg '{"heard":"Take me home please","calls":[["car_nav",{"action":"home"}]]}'; tap $BALL; wait_ "換 BoBo 接" 20 && pass "按圓球後直接講英文，換 BoBo" || fail "按圓球講英文沒有換"; sleep 2; N=$(log | tail -n +$MARK | grep -c "CarHomeCmd.*nav "); [ "$N" = 0 ] && pass "換人時事情不會做兩次" || fail "換人前已經做了 $N 次"; sleep 6; idle
 mark; dlg '{"heard":"播放 Hotel California","say":"好"}'; tap $BALL; wait_ "說完：" 15; log | tail -n +$MARK | grep -q "換 BoBo" && fail "夾英文歌名就換人" || pass "夾英文歌名不會換人"; idle
