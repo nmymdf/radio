@@ -6,9 +6,8 @@
 > 這個 repo 是公開的：不寫個人資料、住址、行程，不放 Gemini 金鑰。
 
 ## 現在做到哪裡（先看這裡）
-**小寶 v4.0 重寫完、模擬車機測完，還沒交付、還沒上車。** 第 6 步（打包給他）要等 Archie 說好。
+**小寶 v4.0 於 12/30 交給 Archie 自己裝，還沒有上車結果。** 程式在分支 `claude/project-thread-h67fct`，還沒合併 main；合併後要重測。
 設計和步驟在 `docs/小寶車機版v4.0設計.md`；新舊對照在 `docs/小寶車機版v4.0測試結果.md`；v3.8 的原因在 `docs/小寶車機版v3.8斷訊原因.md`。
-交付前請他兩台車都先不用試。
 
 ## 這裡有四個程式
 | 程式 | 資料夾 | 版本 | 成品 |
@@ -16,7 +15,7 @@
 | 網路收音機（手機，含車機橫式畫面） | `app/` | v1.6 | `apk` 分支 |
 | 網路收音機（Windows） | `desktop/` | v1.6.0 | GitHub Release |
 | 車機桌面 | `carhome/` | v2.7（`versionCode` 103） | Release `carhome-latest` |
-| 車用小寶 | `xiaobao-car/` | 車上 v3.8（38）；程式 v4.0（`versionCode` 40，未交付） | `apk-xiaobao` 分支的 `xiaobao.apk` |
+| 車用小寶 | `xiaobao-car/` | 車上 v3.8（38）；程式 v4.0（`versionCode` 40，已交付、等上車結果） | `apk-xiaobao` 分支的 `xiaobao.apk` |
 
 平板版小寶在另一個 repo：`nmymdf/ai-tablet`。
 
