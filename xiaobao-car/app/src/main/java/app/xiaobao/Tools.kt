@@ -20,7 +20,7 @@ object Tools {
     private fun s(n: String, d: String) = Triple(n, "STRING", d)
     private fun n(n: String, d: String) = Triple(n, "NUMBER", d)
 
-    fun declare(noise: Boolean): JSONArray = JSONArray()
+    fun declare(): JSONArray = JSONArray()
         .put(f("get_weather", "查任何地方現在的天氣和未來七天預報", s("place", "地名"), n("latitude", "該地緯度"), n("longitude", "該地經度")))
         .put(f("get_news", "查即時新聞。問某個題目、人物、國家或事件時填 query；只要頭條時填 topic",
             s("topic", "top 綜合頭條、taiwan 台灣、us 美國、world 全球、business 財經、tech 科技、sports 體育、health 健康、entertainment 娛樂、science 科學"),
@@ -54,7 +54,6 @@ object Tools {
         .put(f("car_status", "查車機現在的狀態：正在播什麼、在哪條路上、時速、車頭方向、這一趟開了多久、導航還剩多遠、神盾開著沒"))
         .put(f("change_voice", "換你自己說話的聲音。使用者說換一個聲音、換男生或女生的聲音、換溫暖一點的聲音時用", s("voice", "next 下一種；male 男生；female 女生；或直接填 輕柔、溫婉、溫暖、清亮、年輕、柔順、男生 穩重、男生 柔和、男生 活潑")))
         .put(f("end_conversation", "使用者表示聊完了，結束這次對話"))
-        .also { if (noise) it.put(f("ignore_noise", "聽到的只是車子、路上的雜音、音樂或廣播，沒有人在對你說話。呼叫後不要出聲")) }
 
     fun label(name: String) = when (name) { "car_navigate" -> "正在找地點…"; "car_play_song", "car_radio", "car_youtube" -> "正在找…"; "car_clean" -> "正在清記憶體…"; else -> if (name.startsWith("car_")) "好" else "正在查資料…" }
 

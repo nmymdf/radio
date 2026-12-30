@@ -95,7 +95,8 @@ object Core {
                 .sslSocketFactory(h.sslSocketFactory(), h.trustManager)
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(0, TimeUnit.MILLISECONDS)
-                .pingInterval(20, TimeUnit.SECONDS)
+                .pingInterval(8, TimeUnit.SECONDS)       // 線斷了、卡住了，早點知道
+                .socketFactory(Net)
                 .build().also { client = it }
         }
     }
@@ -111,8 +112,6 @@ class Prefs(c: Context) {
     /** English keeps the voice that Archie liked from the start. */
     var voiceEn: String get() = p.getString("voiceEn", if (p.getString("voice", "") == "Charon") "Charon" else "Aoede")!!; set(v) = s("voiceEn", v)
     var quit: Boolean get() = p.getBoolean("quit", false); set(v) { p.edit().putBoolean("quit", v).commit() }
-    /** The model that refused the finer settings. */
-    var plain: String get() = g("plain"); set(v) = s("plain", v)
     /** 圓球的位置：在右邊嗎、高度（0..1） */
     var ballRight: Boolean get() = p.getBoolean("ballRight", true); set(v) { p.edit().putBoolean("ballRight", v).apply() }
     var ballY: Float get() = p.getFloat("ballY", 0.45f); set(v) { p.edit().putFloat("ballY", v).apply() }
@@ -130,19 +129,20 @@ class Prefs(c: Context) {
     /** 回答完等幾秒才離開：8、15、30 */
     var stay: Int get() = p.getInt("stay", 15); set(v) { p.edit().putInt("stay", v).commit() }
     var skipAds: Boolean get() = p.getBoolean("skipAds", false); set(v) { p.edit().putBoolean("skipAds", v).commit() }
-    /** 這台是哪輛車：auto 自動認、small 小車、big 大車。小車的收音和聊天照 v3.3，不跟著大車的修正改 */
+    /** 這台是哪輛車：auto 自動認、small 小車、big 大車。小車的收音照 v3.3，不跟著大車的修正改；聊天兩台一樣 */
     var car: String get() = p.getString("car", "auto")!!; set(v) { p.edit().putString("car", v).commit() }
     /** 小車是 Android 9、大車是 8.1 */
     val small: Boolean get() = when (car) { "small" -> true; "big" -> false; else -> android.os.Build.VERSION.SDK_INT >= 28 }
-    /** v3.5 到 v3.7 可能在小車上自己把靈敏度調低，第一次開 v3.8 時調回來 */
-    fun back38() { if (!p.getBoolean("v38", false)) { p.edit().putBoolean("v38", true).commit(); if (small) { sens = "high"; falseWake = 0; Core.log("小車：收音和靈敏度恢復成 v3.3 的樣子") } } }
+    /** 以前的小寶會自己改設定、越改越差。第一次開 v4.0 時改回來，之後只有他自己按、或測試麥克風才會改 */
+    fun back40() { if (!p.getBoolean("v40", false)) {
+        p.edit().putBoolean("v40", true).remove("plain").remove("falseWake").commit(); sens = "high"
+        if (!small && !micWords) { micKind = 0; micOk = false; boost = 1f }
+        Core.log("v4.0 第一次開：以前自己改過的設定恢復了") } }
     /** 這台車機能用的收音方式、有沒有確定聽得到、要放大幾倍 */
     var micKind: Int get() = if (small) p.getInt("smallKind", 0).coerceIn(0, 1) else p.getInt("micKind", 0); set(v) { p.edit().putInt(if (small) "smallKind" else "micKind", v).commit() }
     var micOk: Boolean get() = p.getBoolean("micOk", false); set(v) { p.edit().putBoolean("micOk", v).commit() }
     /** 用這種收音方式，Gemini 真的聽懂過他說的話 */
     var micWords: Boolean get() = p.getBoolean("micWords", false); set(v) { p.edit().putBoolean("micWords", v).commit() }
-    /** 自己醒來、結果沒人說話，連續幾次 */
-    var falseWake: Int get() = p.getInt("falseWake", 0); set(v) { p.edit().putInt("falseWake", v).commit() }
     /** 正在聊；下次啟動時還是 true，表示上次聊到一半整個程式被關掉 */
     var talking: Boolean get() = p.getBoolean("talking", false); set(v) { p.edit().putBoolean("talking", v).commit() }
     /** 上次當機的原因 */

@@ -22,7 +22,7 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
     private fun score(t: String) = listOf("一1", "二2兩", "三3", "四4", "五5").count { g -> t.any { it in g } }
 
     private fun test() {
-        lines.clear(); prefs.boost = 1f
+        lines.clear(); prefs.boost = 1f; mic.forget()
         val n = if (prefs.small) 2 else Mic.KINDS.size; val tip = "請一直大聲唸「一、二、三、四、五」"
         show(tip); Thread.sleep(800)
         val b = ShortArray(Mic.FRAME); val peaks = DoubleArray(n); val res = Array(n) { "" }; val clips = arrayOfNulls<List<ShortArray>>(n)
@@ -63,7 +63,7 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
         if (use < 0) use = peaks.indices.first { peaks[it] >= best * 0.4 }
         // 小車本來就好好的：沒有真的聽懂，就維持 v3.3 那一種
         if (prefs.small && !sure) use = 0
-        prefs.micKind = use; prefs.micOk = true; prefs.micWords = sure; prefs.falseWake = 0
+        prefs.micKind = use; prefs.micOk = true; prefs.micWords = sure; mic.forget()
         val g = (1800 / maxOf(peaks[use], 1.0)).toFloat(); prefs.boost = if (g > 1.8f) g else 1f
         add(link != true || sure, "麥克風：用第 ${use + 1} 種「${Mic.KINDS[use].name}」" + if (prefs.boost > 1f) "，放大 ${"%.1f".format(prefs.boost)} 倍" else "")
         if (link == true) add(sure, if (text.isBlank()) "Gemini 聽到：沒有聽懂任何字" else "Gemini 聽到：「${text.take(30)}」")
@@ -91,11 +91,13 @@ class MicTest(private val c: Context, private val prefs: Prefs, private val mic:
         var bad: String? = null; val p = Player(); val l = Live(c, p) { bad = it }; l.onlyHear = true
         try {
             l.start(); val t = System.currentTimeMillis()
-            while (!l.ready && bad == null && !stop() && System.currentTimeMillis() - t < 25_000) { beat(); Thread.sleep(50) }
+            while (!l.ready && bad == null && !stop() && System.currentTimeMillis() - t < 25_000) { beat(); l.tick(); Thread.sleep(50) }
             if (!l.ready) { add(false, "Gemini：${bad ?: "連不到，等太久"}"); return null }
             if (!linked) { linked = true; add(true, "Gemini：連得到（${"%.1f".format((System.currentTimeMillis() - t) / 1000.0)} 秒）") }
             if (clip == null) return ""
-            for (s in clip + List(18) { ShortArray(Mic.FRAME) }) { if (stop()) break; beat(); l.audio(ByteArray(s.size * 2) { (s[it / 2].toInt() shr (8 * (it and 1))).toByte() }); Thread.sleep(50) }
+            l.begin()
+            for (s in clip) { if (stop()) break; beat(); l.audio(ByteArray(s.size * 2) { (s[it / 2].toInt() shr (8 * (it and 1))).toByte() }); Thread.sleep(50) }
+            l.end()
             val w = System.currentTimeMillis(); var len = -1; var at = w
             // 字會一點一點來：一秒沒有新的字就算完
             while (bad == null && !stop()) { beat(); Thread.sleep(100); val now = System.currentTimeMillis()

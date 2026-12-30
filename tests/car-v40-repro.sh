@@ -22,7 +22,7 @@ run() { local n=$1 c=$2 max=$3; shift 3
   { log | tail -n +$((L+1)) | sed -E 's/^ *([0-9.]+) .*xiaobao *(\([^)]*\))?: /\1 小寶 | /'; tail -n +$((G+1)) $OUT/gemini.txt | sed -E 's/^([0-9.]+) /\1 伺服器 | /'; } | sort -n | awk 'NR==1{t=$1}{x=$1-t;$1="";printf "%6.1f %s\n",x,$0}' > "$OUT/$n.txt"
   say "== $n：$c"; cat "$OUT/$n.txt" >> $R; SHOT=""; }
 adb root; sleep 3; adb wait-for-device; adb logcat -G 8M
-adb install -r -g apks/xiaobao-test.apk | tail -1
+APP=${APP:-xiaobao}; adb install -r -g apks/$APP-test.apk | tail -1
 PYTHONUNBUFFERED=1 python3 xiaobao-car/ci/mock_real.py > $OUT/gemini.txt 2>&1 & MOCK=$!
 app --es ws ws://10.0.2.2:8765 --es key TESTKEY12345678901234567890; sleep 8
 setp ear '<boolean name="ear" value="false" \/>'; up_
@@ -55,8 +55,20 @@ words() {
   run "$1-15短句" '{"answers":{"2":{"heard":"一號","say":"好現在就帶你去喔","sec":3,"pace":0.3}}}' 50 -2 1.5 -8 1 -30
   run "$1-16連線時斷一次" '{"refuse":1}' 40 -2 1.5 -30
 }
+extra() {
+  run "$1-20這句沒回應" '{"events":{"2":"mute"}}' 60 $TWO
+  run "$1-21連續不回應" '{"events":{"2":"mute","3":"mute"}}' 90 -2 1.5 -8 1.5 -25 1.5 -30
+  run "$1-22聽到了卻不答" '{"events":{"2":"silent"}}' 60 $TWO
+  run "$1-23多答一次" '{"events":{"1":"twice"}}' 45 -2 1.5 -30
+  run "$1-24不收自己判斷" '{"nomanual":1}' 50 -2 1.5 -8 1.5 -30; adb shell am force-stop $X; up_
+  run "$1-25接不回原來的對話" '{"events":{"2":"cut"},"badhandle":1}' 60 $FOUR
+  run "$1-26查資料後斷線" '{"answers":{"1":{"heard":"明天會下雨嗎","calls":[["get_weather",{"place":"台北","latitude":25.04,"longitude":121.56}]]}},"events":{"2":"cut"}}' 60 $FOUR
+  run "$1-27斷線接連三次" '{"events":{"1":"cut","2":"cut","3":"cut"}}' 60 $TWO
+  run "$1-28只叫名字沒說話" '{}' 40 -30
+}
 case "${PART:-1}" in
 1) net 大車; more 大車;;
+4) extra 大車;;
 2) slow 大車; words 大車
 setp plain '<string name="plain">test-live<\/string>'; up_
 run "大車-17沒附設定，停頓0.8秒" '{}' 45 -2 1.5 -0.8 1.5 -10 1.5 -0.8 1.5 -30
@@ -76,7 +88,7 @@ PYTHONUNBUFFERED=1 python3 xiaobao-car/ci/mock_real.py >> $OUT/gemini.txt 2>&1 &
 HASH=$(openssl x509 -subject_hash_old -in ca.pem -noout); D=/data/misc/user/0/cacerts-added
 adb shell mkdir -p $D; adb push ca.pem $D/$HASH.0 >/dev/null; adb shell "chown -R system:system $D; chmod 755 $D; chmod 644 $D/$HASH.0; restorecon -R /data/misc/user/0"
 adb shell "iptables -t nat -A OUTPUT -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:8443; ip6tables -A OUTPUT -p tcp --dport 443 -j REJECT"
-adb shell am force-stop $X; adb install -r -g apks/xiaobao.apk | tail -1
+adb shell am force-stop $X; adb install -r -g apks/$APP-x86.apk | tail -1
 setp model '<string name="model">gemini-4-live<\/string>'; setp car ''; setp plain ''
 prod() { local n=$1 c=$2; mkjson "$n" "$c" > real.json; local G=$(wc -l < $OUT/gemini.txt); app --ez bg true; sleep 4; svc talk; sleep 9; svc stop; sleep 3
   say "== $n"; tail -n +$((G+1)) $OUT/gemini.txt | grep -a "SETUP\|REFUSE\|READY$" >> $R; say "  設定檔裡的 plain：$(adb shell cat $P | grep plain || echo 沒有)"; }
@@ -84,7 +96,7 @@ prod "正式版1 網路正常" '{}'
 prod "正式版2 連線時斷一次" '{"refuse":1}'
 prod "正式版3 網路又正常了" '{}'
 adb shell am force-stop $X; prod "正式版4 重新啟動小寶" '{}'
-adb install -r -g apks/xiaobao.apk | tail -1; prod "正式版5 蓋過去重新安裝（像更新）" '{}'
+adb install -r -g apks/$APP-x86.apk | tail -1; prod "正式版5 蓋過去重新安裝（像更新）" '{}'
 ;;
 esac
 log > $OUT/log.txt; adb logcat -d -b crash > $OUT/crash.txt; say "當機紀錄：$(grep -c archiekuo $OUT/crash.txt) 筆"

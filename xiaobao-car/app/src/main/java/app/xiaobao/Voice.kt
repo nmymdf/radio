@@ -41,8 +41,8 @@ object Voice {
         return voices[n].first
     }
     fun name(v: String) = voices.firstOrNull { it.second == v }?.first ?: v
-    private val lines = mapOf("here1" to "我在！", "here3" to "我在呢！", "ack1" to "嗯，好了。", "ack2" to "完成。", "ack3" to "收到。", "sorry" to "連不上網路了，看一下螢幕。")
-    private val linesEn = mapOf("here1" to "I'm here!", "here3" to "I'm listening!", "ack1" to "Done.", "ack2" to "Got it.", "ack3" to "All set.", "sorry" to "I can't reach the internet right now.")
+    private val lines = mapOf("here1" to "我在！", "here3" to "我在呢！", "ack1" to "嗯，好了。", "ack2" to "完成。", "ack3" to "收到。", "sorry" to "連不上網路了，看一下螢幕。", "again" to "沒聽清楚，請再說一次。")
+    private val linesEn = mapOf("here1" to "I'm here!", "here3" to "I'm listening!", "ack1" to "Done.", "ack2" to "Got it.", "ack3" to "All set.", "sorry" to "I can't reach the internet right now.", "again" to "Sorry, please say that again.")
     private var turn = 0
     @Volatile private var busy = false
     @Volatile private var pause = 0L          // after a failure, do not ask again at once

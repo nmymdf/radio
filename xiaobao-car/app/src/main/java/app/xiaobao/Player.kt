@@ -46,8 +46,10 @@ class Player {
     private var rested = true
     @Volatile private var warm = false
     private var carry: Byte? = null
-    private var track: AudioTrack? = null     // only open while there is something to say
+    @Volatile private var track: AudioTrack? = null     // only open while there is something to say
 
+    /** 喇叭正開著 */
+    val on get() = track != null
     private fun open(): AudioTrack? {
         track?.let { return it }
         val t = try { AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
@@ -98,7 +100,7 @@ class Player {
         shut()
     }.also { it.isDaemon = true; it.start() }
 
-    fun play(b: ByteArray) { tail = 600; add(b) }
+    fun play(b: ByteArray) { tail = 250; add(b) }
     private fun add(b: ByteArray) { if (b.isNotEmpty()) q.offer(b) }
     /** Opens the loudspeaker beforehand. */
     fun warmUp() { warm = true }

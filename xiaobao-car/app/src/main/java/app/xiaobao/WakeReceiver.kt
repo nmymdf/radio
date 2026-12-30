@@ -7,6 +7,7 @@ import android.content.Intent
 /** 發動車子、車機桌面打開、或剛更新完：把圓球叫出來（不會開始聽） */
 class WakeReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
+        if (BuildConfig.HOOKS) i.getStringExtra("wav")?.let { CarService.testWav = it; return }     // 只給模擬車機測試用：假裝有人說話
         // 車機桌面要用語音輸入了：先把麥克風讓出來
         if (i.action == "com.archiekuo.xiaobao.HUSH") { if (CarService.up) CarService.send(c, CarService.HUSH); return }
         // 車機桌面請我幫忙把聲音從原廠 FM 拿回來

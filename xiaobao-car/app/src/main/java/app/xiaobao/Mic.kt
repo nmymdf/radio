@@ -38,7 +38,13 @@ class Mic(private val prefs: Prefs) {
     }
 
     private var rec: AudioRecord? = null
-    private var kind = prefs.micKind.coerceIn(0, KINDS.size - 1)
+    /** 這次開機找到能用的收音方式；不存起來，存起來的只有「測試麥克風」挑的 */
+    private var best = -1
+    val first get() = if (best >= 0 && !prefs.small) best else prefs.micKind.coerceIn(0, KINDS.size - 1)
+    /** 確定聽得到他說話的收音方式 */
+    val sure get() = prefs.micWords || best >= 0 && heard
+    private var heard = false
+    private var kind = first
     private var raw = ShortArray(0)
     private var fakeOn = false; private var file: ShortArray? = null; private var filePos = 0; private var fileNext = 0L
     private val fake get() = BuildConfig.HOOKS && !CarService.realMic
@@ -81,7 +87,7 @@ class Mic(private val prefs: Prefs) {
     /** 從記住的那種開始，找一種打得開的 */
     fun openAny(): Boolean {
         if (isOpen) return true
-        val from = prefs.micKind.coerceIn(0, KINDS.size - 1)
+        val from = first
         val many = if (prefs.small) 2 else KINDS.size      // 小車照 v3.3：只有兩種，打不開才用第二種
         for (i in 0 until many) if (open((from + i) % many)) return true
         kind = from; return false
@@ -92,8 +98,12 @@ class Mic(private val prefs: Prefs) {
         for (i in 1..KINDS.size) { val k = (from + i) % KINDS.size; if (open(k)) { Core.log("收音方式換成「${KINDS[k].name}」"); return true } }
         return false
     }
-    /** 這種確定聽得到人說話：記住 */
-    fun good() { if (prefs.small) return; if (prefs.micKind != kind || !prefs.micOk) { prefs.micKind = kind; prefs.micOk = true; Core.log("記住收音方式「${KINDS[kind].name}」") } }
+    /** 這種確定聽得到人說話：這次開機都用它 */
+    fun good() { if (prefs.small) return; heard = true; if (best != kind) { best = kind; Core.log("這次開機用「${KINDS[kind].name}」收音") } }
+    /** 這種聽不懂：下次從下一種開始 */
+    fun skip() { best = (kind + 1) % KINDS.size; heard = false }
+    /** 測試麥克風重新挑過了 */
+    fun forget() { best = -1; heard = false }
 
     /** 有些車機連關麥克風都會卡住，所以另外找人關，最多等一秒 */
     fun close() {

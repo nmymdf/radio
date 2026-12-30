@@ -5,7 +5,9 @@
 events 的數字是「這個劇本裡，伺服器第幾次聽完一句話」，那一刻發生：
   cut 熱點斷掉（連線馬上斷）      freeze 卡住（連線還在，什麼都過不去）   freeze:8 卡住 8 秒後恢復
   mute 這句 Gemini 沒有回應       goaway Gemini 說時間到了，五秒後關線     half 回答到一半卡住
-up：上傳每秒最多幾 KB。refuse：前幾次連線在準備好之前就斷。
+  silent 聽到了字卻不回答                 twice 沒有新的話，又多回答一次
+up：上傳每秒最多幾 KB。refuse：前幾次連線在準備好之前就斷。nomanual：不接受小寶自己判斷。badhandle：不讓它接回原來的對話。
+小寶自己判斷說完了沒的時候（activityStart/End），照官方的規矩嚴格檢查：兩句話中間送聲音就斷線（1007）。
 """
 import asyncio, base64, json, math, os, ssl, struct, sys, time, websockets
 if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
@@ -59,9 +61,13 @@ async def gem(ws):
     Net.tries += 1
     note("SETUP 第", Net.tries, "次連線", "附完整設定" if cfg else "★沒有附設定（不要插話、停頓 1.1 秒都沒了）", J(cfg))
     if Net.tries <= c.get("refuse", 0): note("REFUSE 準備好之前就斷"); ws.transport.abort(); return
+    h = (s.get("sessionResumption") or {}).get("handle")
+    if h: note("RESUME 接回", h)
+    if manual and c.get("nomanual"): note("REFUSE 不收自己判斷"); await ws.close(1007, "Request contains an invalid argument."); return
+    if h and c.get("badhandle"): note("REFUSE 接不回去"); await ws.close(1008, "BidiGenerateContent session not found"); return
     hush = aad.get("silenceDurationMs", 500); noint = cfg.get("activityHandling") == "NO_INTERRUPTION"
     await ws.send(J({"setupComplete": {}})); note("READY")
-    job = None; st = {"on": False, "loud": 0, "still": 0, "t": 0.0, "from": 0.0}; heard = 0.0
+    job = None; st = {"on": False, "loud": 0, "still": 0, "text": "", "keep": 0}; heard = 0.0
 
     async def answer(n, sec, t_end):
         ev = str(conf().get("events", {}).get(str(n), "")); k = conf().get("answers", {}).get(str(n), {})
@@ -74,6 +80,7 @@ async def gem(ws):
         say = k.get("say", "第%s個回答，" % "一二三四五六七八九十甲乙丙丁戊己庚辛壬癸"[(n - 1) % 20] + ["天空很藍白雲很高", "山上開滿紅色花朵", "海邊有人正在釣魚", "城裡新開一間書店"][n % 4])
         await asyncio.sleep(.6)
         if words: await ws.send(J({"serverContent": {"inputTranscription": {"text": words}}}))
+        if ev == "silent": note("SILENT 只聽不答"); await ws.send(J({"serverContent": {"turnComplete": True}})); return
         if k.get("calls"): await ws.send(J({"toolCall": {"functionCalls": [{"id": "c%d" % i, "name": x[0], "args": x[1]} for i, x in enumerate(k["calls"])]}})); return
         total = int(k.get("sec", 2) * 48000) // 9600; note("ANSWER", n, say)
         for i in range(total):
@@ -82,7 +89,19 @@ async def gem(ws):
             await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(TONE[:9600]).decode()}}]}}}))
             if ev == "half" and i == total // 2: freeze(9999)
             await asyncio.sleep(k.get("pace", .05))
-        await ws.send(J({"serverContent": {"turnComplete": True}})); note("ANSWERED", n)
+        await ws.send(J({"serverContent": {"turnComplete": True}})); note("ANSWERED", n); await handoff()
+        if ev == "twice":
+            await asyncio.sleep(3); note("沒有新的話又回答一次"); await speak("這是多出來的一段話沒有人問", 2, .05); await ws.send(J({"serverContent": {"turnComplete": True}}))
+    async def handoff():
+        if "sessionResumption" in s: await ws.send(J({"sessionResumptionUpdate": {"newHandle": "h%d" % int(time.time() * 10), "resumable": True}}))
+    async def speak(say, sec, pace):
+        total = int(sec * 48000) // 9600
+        for i in range(total):
+            a = len(say) * i // total; b = len(say) * (i + 1) // total
+            if say[a:b]: await ws.send(J({"serverContent": {"outputTranscription": {"text": say[a:b]}}}))
+            await ws.send(J({"serverContent": {"modelTurn": {"parts": [{"inlineData": {"mimeType": "audio/pcm;rate=24000", "data": base64.b64encode(TONE[:9600]).decode()}}]}}})); await asyncio.sleep(pace)
+    async def reply(text, say):
+        await asyncio.sleep(.6); note("ANSWER 文字", say); await speak(say, 2, .05); await ws.send(J({"serverContent": {"turnComplete": True}})); note("ANSWERED 文字"); await handoff()
 
     def done():
         nonlocal job
@@ -91,15 +110,31 @@ async def gem(ws):
     try:
         async for m in ws:
             o = json.loads(m)
-            if "toolResponse" in o: note("TOOLRESP", J(o)[:200]); continue
+            if "toolResponse" in o: note("TOOLRESP", J(o)[:200]); job = asyncio.ensure_future(reply("", "查到了，結果是明天會下雨")); continue
             ri = o.get("realtimeInput", {})
-            if "text" in ri: note("TEXT", ri["text"][:80]); continue
-            if "activityStart" in ri: st.update(on=True, loud=0, still=0); note("activityStart"); continue
-            if "activityEnd" in ri: done(); continue
+            if "text" in ri:
+                note("TEXT", ri["text"][:80])
+                if manual: st["text"] = ri["text"]                  # 自己判斷的時候，文字也要包在 activityStart/End 裡才算數
+                else: job = asyncio.ensure_future(reply(ri["text"], "收到文字了，這是接下去的回答"))
+                continue
+            if "activityStart" in ri:
+                if not manual: note("違規 activityStart"); await ws.close(1007, "Explicit activity control is not supported when automatic activity detection is enabled."); return
+                if job and not job.done():                          # 他又接著說：前半句的回答丟掉，前半句的話留著
+                    job.cancel(); note("INTERRUPTED"); st["keep"] = st["loud"]; await ws.send(J({"serverContent": {"interrupted": True}})); await ws.send(J({"serverContent": {"turnComplete": True}}))
+                else: st["keep"] = 0
+                st.update(on=True, loud=st["keep"], still=0, text=""); note("activityStart，已收到 %.1f 秒的聲音" % heard); continue
+            if "activityEnd" in ri:
+                st["on"] = False
+                if st["text"]: job = asyncio.ensure_future(reply(st["text"], "收到文字了，這是接下去的回答"))
+                else: k = st["loud"]; done(); st["loud"] = k
+                continue
+            if "audioStreamEnd" in ri: continue
             if "audio" not in ri: continue
             a = base64.b64decode(ri["audio"]["data"]); v = struct.unpack("<%dh" % (len(a) // 2), a); heard += len(v) / 16000
             big = max(map(abs, v), default=0) > 500
-            if manual: st["loud"] += big; continue
+            if manual:
+                if not st["on"]: note("違規 兩句話中間送了聲音"); await ws.close(1007, "Request contains an invalid argument."); return
+                st["loud"] += big; continue
             if big:
                 if not st["on"]:
                     st.update(on=True, loud=0, still=0); note("SPEECH 開始，已收到 %.1f 秒的聲音" % heard)

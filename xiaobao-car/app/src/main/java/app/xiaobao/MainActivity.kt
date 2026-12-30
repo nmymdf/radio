@@ -204,6 +204,7 @@ class MainActivity : Activity() {
         if (i.hasExtra("realmic")) CarService.realMic = i.getBooleanExtra("realmic", false)
         i.getStringExtra("tool")?.let { n -> val a = i.getStringExtra("args") ?: "{}"
             Thread { val r = Tools.run(this, n, org.json.JSONObject(a)); Core.log("TOOL $n → " + r.toString().take(900)) }.start() }
+        i.getStringExtra("mockway")?.let { Live.way = it.toInt() }
         i.getStringExtra("cmd")?.let { CarService.send(this, it) }
         if (i.getBooleanExtra("bg", false)) moveTaskToBack(true)
     }
