@@ -75,7 +75,8 @@ review() {   # 獨立檢查找到的（12/30）：長回答、換語言、旁人
   run "$1-33同一句兩邊聽成不同語言" '{"flip":1}' 45 -2 1.5 -60
   run "$1-34旁人說話，它選擇安靜" '{"events":{"1":"silent"},"still":1}' 45 -2 1.5 -60
   run "$1-35換線時沒有接回的號碼" '{"events":{"2":"goaway"},"nohandle":1}' 60 $FOUR
-  for e in 0 150 300 600; do hook --es echo $e; run "$1-36回音$e毫秒" '{"speech":1,"answers":{"1":{"sec":5},"2":{"sec":5}}}' 60 -2 1.5 -11 1.5 -60; done
+  # 1500 是對照：晚這麼久一定會聽到自己，沒有的話表示假回音沒作用
+  for e in 0 150 300 600 1500; do hook --es echo $e; run "$1-36回音$e毫秒" '{"speech":1,"answers":{"1":{"sec":5},"2":{"sec":5}}}' 60 -2 1.5 -11 1.5 -60; done
   hook --es echo 300; run "$1-37有回音，說完馬上接話" '{"speech":1,"answers":{"1":{"sec":5}}}' 60 -2 1.5 -7.2 1 -60; hook --es echo 0
   hook --es slowturn 110; run "$1-38判斷說話太慢" '{}' 60 $FOUR
   hook --es slowturn 0; run "$1-39下一次聊天就恢復" '{}' 40 $TWO
