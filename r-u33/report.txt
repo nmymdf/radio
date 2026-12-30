@@ -1,0 +1,60 @@
+== 準備（還原檔：r33，Android 9）
+== v38（test）→ 還原檔
+  蓋之前：versionCode=38 versionName=3.8 
+  通過  直接蓋過去
+  蓋之後：versionCode=41 versionName=3.3 小車還原 
+  通過  編號 41
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+  通過  在等名字
+  通過  按圓球，有回答
+  通過  第 2 句有回答
+  通過  第 3 句有回答
+  通過  第 4 句有回答
+  通過  叫得醒
+  通過  會做事
+  通過  重開機後金鑰還在、在等名字
+  通過  沒有當機
+== v38（x86）→ 還原檔
+  蓋之前：versionCode=38 versionName=3.8 
+  通過  直接蓋過去
+  蓋之後：versionCode=41 versionName=3.3 小車還原 
+  通過  編號 41
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+××失敗  沒有等名字
+--------- beginning of main
+--------- beginning of system
+12-30 11:08:53.800 I/CarHomeCmd( 2626): hello {}
+12-30 11:08:53.802 I/CarHomeCmd( 2626): → true 2.7
+  通過  沒有當機
+== v40（test）→ 還原檔
+  蓋之前：versionCode=40 versionName=4.0 
+  通過  直接蓋過去
+  蓋之後：versionCode=41 versionName=3.3 小車還原 
+  通過  編號 41
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+××失敗  沒有等名字
+--------- beginning of main
+--------- beginning of system
+12-30 11:10:13.590 I/CarHomeCmd( 2626): hello {}
+12-30 11:10:13.591 I/CarHomeCmd( 2626): → true 2.7
+  通過  按圓球，有回答
+  通過  第 2 句有回答
+  通過  第 3 句有回答
+  通過  第 4 句有回答
+  通過  叫得醒
+  通過  會做事
+  通過  重開機後金鑰還在、在等名字
+  通過  沒有當機
+== v40（x86）→ 還原檔
+  蓋之前：versionCode=40 versionName=4.0 
+  通過  直接蓋過去
+  蓋之後：versionCode=41 versionName=3.3 小車還原 
+  通過  編號 41
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+  通過  在等名字
+  通過  沒有當機
+通過 36 項，失敗 2 項

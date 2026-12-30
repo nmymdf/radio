@@ -1,0 +1,4 @@
+--------- beginning of main
+--------- beginning of system
+12-30 11:08:53.800 I/CarHomeCmd( 2626): hello {}
+12-30 11:08:53.802 I/CarHomeCmd( 2626): → true 2.7

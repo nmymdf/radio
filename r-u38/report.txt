@@ -1,0 +1,66 @@
+== 準備（還原檔：r38，Android 8.1.0）
+== v38（test）→ 還原檔
+  蓋之前：versionCode=38 versionName=3.8 
+  通過  直接蓋過去
+  蓋之後：versionCode=42 versionName=3.8 大車還原 
+  通過  編號 42
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+  通過  在等名字
+  通過  按圓球，有回答
+  通過  第 2 句有回答
+  通過  第 3 句有回答
+  通過  第 4 句有回答
+  通過  叫得醒
+  通過  會做事
+  通過  重開機後金鑰還在、在等名字
+  通過  沒有當機
+== v38（x86）→ 還原檔
+  蓋之前：versionCode=38 versionName=3.8 
+  通過  直接蓋過去
+  蓋之後：versionCode=42 versionName=3.8 大車還原 
+  通過  編號 42
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+  通過  在等名字
+  通過  沒有當機
+== v40（test）→ 還原檔
+  蓋之前：versionCode=40 versionName=4.0 
+  通過  直接蓋過去
+  蓋之後：versionCode=42 versionName=3.8 大車還原 
+  通過  編號 42
+  通過  金鑰和設定一樣
+  通過  設定頁寫金鑰已經有了
+  通過  在等名字
+  通過  按圓球，有回答
+  通過  第 2 句有回答
+  通過  第 3 句有回答
+  通過  第 4 句有回答
+××失敗  叫不醒
+××失敗  沒做事
+  通過  重開機後金鑰還在、在等名字
+  通過  沒有當機
+== v40（x86）→ 還原檔
+  蓋之前：versionCode=40 versionName=4.0 
+××失敗  設定沒放好
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="micKind" value="0" />
+    <string name="sens">high</string>
+    <boolean name="micOk" value="false" />
+    <boolean name="v40" value="true" />
+    <boolean name="quit" value="false" />
+    <float name="boost" value="1.0" />
+    <int name="say" value="4" />
+    <boolean name="talking" value="false" />
+    <int name="loading" value="0" />
+    <string name="crash"></string>
+</map>
+  通過  直接蓋過去
+  蓋之後：versionCode=42 versionName=3.8 大車還原 
+  通過  編號 42
+  通過  金鑰和設定一樣
+××失敗  設定頁沒看到金鑰
+  通過  在等名字
+  通過  沒有當機
+通過 35 項，失敗 4 項

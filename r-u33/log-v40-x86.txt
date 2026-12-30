@@ -1,0 +1,17 @@
+--------- beginning of main
+--------- beginning of system
+12-30 11:13:11.121 I/xiaobao ( 4577): 小寶車機版 3.3 小車還原 開始
+12-30 11:13:11.153 I/xiaobao ( 4577): 圓球出來了（1280x720）
+12-30 11:13:11.488 I/xiaobao ( 4577): 語音 gemini-2.5-flash-preview-tts 不行：400 {
+12-30 11:13:11.488 I/xiaobao ( 4577):   "error": {
+12-30 11:13:11.488 I/xiaobao ( 4577):     "code": 400,
+12-30 11:13:11.488 I/xiaobao ( 4577):     "message": "API key not valid. Please pass a valid
+12-30 11:13:11.536 I/xiaobao ( 4577): 語音 gemini-2.5-flash-preview-tts 不行：400 {
+12-30 11:13:11.536 I/xiaobao ( 4577):   "error": {
+12-30 11:13:11.536 I/xiaobao ( 4577):     "code": 400,
+12-30 11:13:11.536 I/xiaobao ( 4577):     "message": "API key not valid. Please pass a valid
+12-30 11:13:11.536 I/xiaobao ( 4577): 「我在」先用鈴聲代替
+12-30 11:13:12.212 I/xiaobao ( 4577): 認名字的程式準備好了（high，1080 毫秒）
+12-30 11:13:12.222 I/xiaobao ( 4577): 開始等名字
+12-30 11:13:17.269 I/CarHomeCmd( 2629): hello {}
+12-30 11:13:17.269 I/CarHomeCmd( 2629): → true 2.7

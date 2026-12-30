@@ -1,0 +1,409 @@
+--------- beginning of main
+--------- beginning of system
+12-30 11:05:35.788 I/xiaobao ( 5361): 小寶車機版 3.3 小車還原 開始
+12-30 11:05:35.914 I/xiaobao ( 5361): 圓球出來了（1280x720）
+12-30 11:05:37.086 I/xiaobao ( 5361): 認名字的程式準備好了（high，1270 毫秒）
+12-30 11:05:37.087 I/xiaobao ( 5361): 開始等名字
+12-30 11:05:45.800 I/CarHomeCmd( 5292): hello {}
+12-30 11:05:45.818 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:06.063 I/CarHomeCmd( 5292): music_play {"title":"月亮代表我的心","artist":""}
+12-30 11:06:06.065 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:06.066 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:06.111 I/CarHomeCmd( 5292): → true 正在放《月亮代表我的心》鄧麗君
+12-30 11:06:06.111 I/xiaobao ( 5361): TOOL car_play_song → {"result":"正在放《月亮代表我的心》鄧麗君"}
+12-30 11:06:07.349 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:07.359 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:10.197 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:06:10.198 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:06:10.200 I/xiaobao ( 5361): 開始聽
+12-30 11:06:10.382 I/xiaobao ( 5361): 連線 test-live
+12-30 11:06:10.416 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:06:12.587 I/xiaobao ( 5361): car_clock {"mode":"compass"}
+12-30 11:06:12.588 I/CarHomeCmd( 5292): circle {"mode":"compass"}
+12-30 11:06:12.590 I/CarHomeCmd( 5292): → true 換成指南針了
+12-30 11:06:12.678 I/xiaobao ( 5361): 說完：2 字，聲音 0.0 秒
+12-30 11:06:22.686 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:06:22.686 I/xiaobao ( 5361): 沒人說話，收起來
+12-30 11:06:22.691 I/xiaobao ( 5361): 開始等名字
+12-30 11:06:23.308 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:23.309 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:26.101 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:06:26.102 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:06:26.104 I/xiaobao ( 5361): 開始聽
+12-30 11:06:26.106 I/xiaobao ( 5361): 連線 test-live
+12-30 11:06:26.156 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:06:28.329 I/xiaobao ( 5361): 說完：7 字，聲音 3.0 秒
+12-30 11:06:28.556 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:28.556 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:28.606 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:06:28.607 I/xiaobao ( 5361): 結束對話
+12-30 11:06:28.608 I/xiaobao ( 5361): 開始等名字
+12-30 11:06:34.791 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:34.793 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:37.625 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:06:37.626 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:06:37.628 I/xiaobao ( 5361): 開始聽
+12-30 11:06:37.628 I/xiaobao ( 5361): 連線 test-live
+12-30 11:06:37.647 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:06:48.941 I/xiaobao ( 5361): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-30 11:06:48.942 I/xiaobao ( 5361): get_weather 失敗：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:06:48.955 I/xiaobao ( 5361): get_news {"topic":"us"}
+12-30 11:06:48.957 I/xiaobao ( 5361): Google 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:06:48.957 I/xiaobao ( 5361): Bing 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:06:48.960 I/xiaobao ( 5361): get_news 失敗：新聞來源現在沒有回應
+12-30 11:06:48.980 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:48.982 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:49.021 I/xiaobao ( 5361): 說完：16 字，聲音 3.0 秒
+12-30 11:06:49.042 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:06:49.042 I/xiaobao ( 5361): 結束對話
+12-30 11:06:49.044 I/xiaobao ( 5361): 開始等名字
+12-30 11:06:55.130 I/CarHomeCmd( 5292): hello {}
+12-30 11:06:55.131 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:06:59.754 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:06:59.755 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:06:59.757 I/xiaobao ( 5361): 開始聽
+12-30 11:06:59.758 I/xiaobao ( 5361): 連線 test-live
+12-30 11:06:59.767 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:07:00.394 I/CarHomeCmd( 5292): hello {}
+12-30 11:07:00.395 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:07:00.461 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:07:00.462 I/xiaobao ( 5361): 結束對話
+12-30 11:07:00.462 I/xiaobao ( 5361): 開始等名字
+12-30 11:07:06.610 I/CarHomeCmd( 5292): hello {}
+12-30 11:07:06.611 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:07:35.565 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:07:35.568 I/xiaobao ( 5361): 開始聽
+12-30 11:07:35.569 I/xiaobao ( 5361): 連線 test-live
+12-30 11:07:35.625 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:07:35.717 I/CarHomeCmd( 5292): hello {}
+12-30 11:07:35.717 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:07:35.770 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:07:35.770 I/xiaobao ( 5361): 結束對話
+12-30 11:07:35.772 I/xiaobao ( 5361): 開始等名字
+12-30 11:07:41.916 I/CarHomeCmd( 5292): hello {}
+12-30 11:07:41.916 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:07:44.083 I/xiaobao ( 5361): 聽到「Hi BoBo」，用英文
+12-30 11:07:44.086 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:07:44.089 I/xiaobao ( 5361): 開始聽
+12-30 11:07:44.091 I/xiaobao ( 5361): 連線 test-live
+12-30 11:07:44.102 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:07:46.307 I/xiaobao ( 5361): 說完：4 字，聲音 3.0 秒
+12-30 11:07:49.990 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:07:53.490 I/xiaobao ( 5361): 他說中文，換小寶接：現在外面幾度
+12-30 11:07:53.491 I/xiaobao ( 5361): 連線 test-live
+12-30 11:07:53.500 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:07:53.510 I/xiaobao ( 5361): 說完：27 字，聲音 1.4 秒，中間斷了
+12-30 11:07:53.543 I/xiaobao ( 5361): 說完：49 字，聲音 1.4 秒，中間斷了
+12-30 11:07:55.498 I/xiaobao ( 5361): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-30 11:07:55.500 I/xiaobao ( 5361): get_weather 失敗：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:07:55.501 I/xiaobao ( 5361): get_news {"topic":"us"}
+12-30 11:07:55.501 I/xiaobao ( 5361): Google 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:07:55.502 I/xiaobao ( 5361): Bing 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:07:55.502 I/xiaobao ( 5361): get_news 失敗：新聞來源現在沒有回應
+12-30 11:07:55.550 I/xiaobao ( 5361): 說完：16 字，聲音 3.0 秒
+12-30 11:07:59.790 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:08:00.890 I/xiaobao ( 5361): 他說英文，換 BoBo 接：Please tell me about the news
+12-30 11:08:00.894 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:00.901 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:00.919 I/xiaobao ( 5361): 說完：23 字，聲音 1.4 秒，中間斷了
+12-30 11:08:00.962 I/xiaobao ( 5361): 說完：34 字，聲音 1.4 秒，中間斷了
+12-30 11:08:02.990 I/xiaobao ( 5361): 他說中文，換小寶接：明天會下雨嗎
+12-30 11:08:02.991 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:08:02.991 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:03.007 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:03.058 I/xiaobao ( 5361): 說完：27 字，聲音 1.4 秒，中間斷了
+12-30 11:08:03.066 I/xiaobao ( 5361): 說完：49 字，聲音 1.4 秒，中間斷了
+12-30 11:08:04.993 I/xiaobao ( 5361): 聽到自己的聲音，不理它
+12-30 11:08:04.995 I/xiaobao ( 5361): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-30 11:08:04.996 I/xiaobao ( 5361): get_weather 失敗：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:04.996 I/xiaobao ( 5361): get_news {"topic":"us"}
+12-30 11:08:04.996 I/xiaobao ( 5361): Google 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:04.996 I/xiaobao ( 5361): Bing 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:04.996 I/xiaobao ( 5361): get_news 失敗：新聞來源現在沒有回應
+12-30 11:08:05.015 I/xiaobao ( 5361): 說完：16 字，聲音 0.0 秒
+12-30 11:08:05.817 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:05.819 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:05.892 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:08:05.892 I/xiaobao ( 5361): 結束對話
+12-30 11:08:05.896 I/xiaobao ( 5361): 開始等名字
+12-30 11:08:12.105 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:08:12.107 I/xiaobao ( 5361): 開始聽
+12-30 11:08:12.108 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:12.176 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:14.409 I/xiaobao ( 5361): 他說英文，換 BoBo 接：Take me home please
+12-30 11:08:14.410 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:14.417 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:14.441 I/xiaobao ( 5361): 說完：21 字，聲音 1.4 秒，中間斷了
+12-30 11:08:14.481 I/xiaobao ( 5361): 說完：32 字，聲音 1.4 秒，中間斷了
+12-30 11:08:16.509 I/xiaobao ( 5361): 他說中文，換小寶接：明天會下雨嗎
+12-30 11:08:16.510 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:08:16.511 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:16.517 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:16.574 I/xiaobao ( 5361): 說完：27 字，聲音 1.4 秒，中間斷了
+12-30 11:08:16.581 I/xiaobao ( 5361): 說完：49 字，聲音 1.4 秒，中間斷了
+12-30 11:08:18.510 I/xiaobao ( 5361): 聽到自己的聲音，不理它
+12-30 11:08:18.512 I/xiaobao ( 5361): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-30 11:08:18.512 I/xiaobao ( 5361): get_weather 失敗：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:18.513 I/xiaobao ( 5361): get_news {"topic":"us"}
+12-30 11:08:18.513 I/xiaobao ( 5361): Google 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:18.513 I/xiaobao ( 5361): Bing 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:08:18.513 I/xiaobao ( 5361): get_news 失敗：新聞來源現在沒有回應
+12-30 11:08:18.530 I/xiaobao ( 5361): 說完：16 字，聲音 0.0 秒
+12-30 11:08:19.809 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:08:23.403 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:23.403 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:23.408 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:08:23.408 I/xiaobao ( 5361): 結束對話
+12-30 11:08:23.409 I/xiaobao ( 5361): 開始等名字
+12-30 11:08:29.713 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:08:29.716 I/xiaobao ( 5361): 開始聽
+12-30 11:08:29.718 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:29.728 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:31.940 I/xiaobao ( 5361): 說完：1 字，聲音 3.0 秒
+12-30 11:08:32.910 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:32.911 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:32.922 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:08:32.923 I/xiaobao ( 5361): 結束對話
+12-30 11:08:32.925 I/xiaobao ( 5361): 開始等名字
+12-30 11:08:39.227 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:08:39.229 I/xiaobao ( 5361): 開始聽
+12-30 11:08:39.230 I/xiaobao ( 5361): 連線 test-live
+12-30 11:08:39.238 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:08:41.460 I/xiaobao ( 5361): 說完：1 字，聲音 3.0 秒
+12-30 11:08:42.431 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:42.432 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:42.533 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:08:42.534 I/xiaobao ( 5361): 結束對話
+12-30 11:08:42.535 I/xiaobao ( 5361): 開始等名字
+12-30 11:08:48.622 I/xiaobao ( 5361): 小寶自己的音量：4 → 5
+12-30 11:08:48.623 I/xiaobao ( 5361): TOOL say_volume → {"result":"調好了。用新的音量只說「這樣可以嗎」（英文時說 How is this?）","_say":true}
+12-30 11:08:48.635 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:48.642 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:49.744 I/xiaobao ( 5361): 小寶自己的音量：5 → 6
+12-30 11:08:49.744 I/xiaobao ( 5361): TOOL say_volume → {"result":"調好了。用新的音量只說「這樣可以嗎」（英文時說 How is this?）","_say":true}
+12-30 11:08:49.750 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:49.751 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:50.861 I/xiaobao ( 5361): 小寶自己的音量：6 → 6
+12-30 11:08:50.862 I/xiaobao ( 5361): TOOL say_volume → {"result":"已經最大聲了，只說這句","_say":true}
+12-30 11:08:50.890 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:50.896 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:52.029 I/xiaobao ( 5361): 小寶自己的音量：6 → 5
+12-30 11:08:52.029 I/xiaobao ( 5361): TOOL say_volume → {"result":"調好了。用新的音量只說「這樣可以嗎」（英文時說 How is this?）","_say":true}
+12-30 11:08:52.049 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:52.055 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:53.174 I/xiaobao ( 5361): 小寶自己的音量：5 → 4
+12-30 11:08:53.176 I/xiaobao ( 5361): TOOL say_volume → {"result":"調好了。用新的音量只說「這樣可以嗎」（英文時說 How is this?）","_say":true}
+12-30 11:08:53.175 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:53.190 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:54.395 I/CarHomeCmd( 5292): hello {}
+12-30 11:08:54.397 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:08:54.412 I/xiaobao ( 5361): TOOL car_volume → {"result":"音量 46%"}
+12-30 11:08:55.635 I/xiaobao ( 5361): 麥克風先讓出來
+12-30 11:08:56.674 I/xiaobao ( 5361): 開始等名字
+12-30 11:08:57.174 I/xiaobao ( 5361): 麥克風先讓出來
+12-30 11:09:01.176 I/xiaobao ( 5361): 開始等名字
+12-30 11:09:04.436 I/CarHomeCmd( 5292): hello {}
+12-30 11:09:04.437 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:09:17.004 I/xiaobao ( 5361): 挑聲音：小寶 溫暖
+12-30 11:09:17.179 I/xiaobao ( 5361): 「我在」的新聲音準備好了
+12-30 11:09:22.681 I/xiaobao ( 5361): 挑聲音：BoBo 年輕
+12-30 11:09:22.754 I/xiaobao ( 5361): 「我在」的新聲音準備好了
+12-30 11:09:34.436 I/CarHomeCmd( 5292): hello {}
+12-30 11:09:34.440 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:09:43.080 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:09:43.084 I/xiaobao ( 5361): 開始聽
+12-30 11:09:43.085 I/xiaobao ( 5361): 連線 test-live
+12-30 11:09:43.092 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:09:43.312 I/CarHomeCmd( 5292): hello {}
+12-30 11:09:43.313 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:09:43.390 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:09:43.390 I/xiaobao ( 5361): 結束對話
+12-30 11:09:49.447 I/CarHomeCmd( 5292): hello {}
+12-30 11:09:49.447 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:09:59.439 I/xiaobao ( 5361): 認名字的程式準備好了（high，1123 毫秒）
+12-30 11:09:59.440 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:01.451 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:10:01.453 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:10:01.454 I/xiaobao ( 5361): 開始聽
+12-30 11:10:01.455 I/xiaobao ( 5361): 連線 test-live
+12-30 11:10:01.473 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:10:03.659 I/xiaobao ( 5361): get_weather {"place":"台北","latitude":25.04,"longitude":121.56}
+12-30 11:10:03.660 I/xiaobao ( 5361): get_weather 失敗：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:10:03.660 I/xiaobao ( 5361): get_news {"topic":"us"}
+12-30 11:10:03.660 I/xiaobao ( 5361): Google 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:10:03.660 I/xiaobao ( 5361): Bing 新聞：Unexpected char 0x5c0f at 12 in User-Agent value: XiaoBao/3.3 小車還原 (personal home assistant; Android tablet)
+12-30 11:10:03.660 I/xiaobao ( 5361): get_news 失敗：新聞來源現在沒有回應
+12-30 11:10:03.683 I/xiaobao ( 5361): 說完：16 字，聲音 3.0 秒
+12-30 11:10:04.576 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:04.576 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:07.356 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:10:15.355 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:10:15.356 I/xiaobao ( 5361): 沒人說話，收起來
+12-30 11:10:15.357 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:17.594 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:17.601 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:17.661 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:23.845 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:23.846 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:26.673 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:10:26.674 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:10:26.676 I/xiaobao ( 5361): 開始聽
+12-30 11:10:26.678 I/xiaobao ( 5361): 連線 test-live
+12-30 11:10:26.686 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:10:28.882 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:10:28.883 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:10:28.885 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:10:28.942 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:10:32.577 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:10:32.579 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:10:32.579 I/xiaobao ( 5361): 做好了
+12-30 11:10:32.586 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:33.533 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:33.537 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:36.395 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:10:36.396 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:10:36.398 I/xiaobao ( 5361): 開始聽
+12-30 11:10:36.398 I/xiaobao ( 5361): 連線 test-live
+12-30 11:10:36.406 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:10:38.601 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:10:38.603 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:10:38.606 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:10:38.646 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:10:42.298 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:10:42.301 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:10:42.301 I/xiaobao ( 5361): 做好了
+12-30 11:10:42.302 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:43.260 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:43.261 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:46.113 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:10:46.114 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:10:46.117 I/xiaobao ( 5361): 開始聽
+12-30 11:10:46.117 I/xiaobao ( 5361): 連線 test-live
+12-30 11:10:46.127 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:10:48.328 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:10:48.331 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:10:48.335 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:10:48.371 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:10:52.020 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:10:52.021 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:10:52.021 I/xiaobao ( 5361): 做好了
+12-30 11:10:52.022 I/xiaobao ( 5361): 開始等名字
+12-30 11:10:52.968 I/CarHomeCmd( 5292): hello {}
+12-30 11:10:52.971 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:10:55.833 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:10:55.834 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:10:55.838 I/xiaobao ( 5361): 開始聽
+12-30 11:10:55.839 I/xiaobao ( 5361): 連線 test-live
+12-30 11:10:55.868 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:10:58.042 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:10:58.044 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:10:58.047 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:10:58.097 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:01.739 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:01.750 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:01.750 I/xiaobao ( 5361): 做好了
+12-30 11:11:01.751 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:02.611 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:02.611 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:05.461 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:05.463 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:05.465 I/xiaobao ( 5361): 開始聽
+12-30 11:11:05.465 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:05.473 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:07.668 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:07.670 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:07.672 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:07.693 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:11.365 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:11.368 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:11.368 I/xiaobao ( 5361): 做好了
+12-30 11:11:11.369 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:12.366 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:12.367 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:15.178 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:15.180 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:15.183 I/xiaobao ( 5361): 開始聽
+12-30 11:11:15.183 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:15.230 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:17.386 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:17.388 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:17.391 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:17.427 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:21.083 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:21.085 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:21.085 I/xiaobao ( 5361): 做好了
+12-30 11:11:21.086 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:22.157 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:22.158 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:24.997 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:24.998 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:25.002 I/xiaobao ( 5361): 開始聽
+12-30 11:11:25.002 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:25.010 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:27.205 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:27.207 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:27.209 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:27.254 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:30.902 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:30.903 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:30.903 I/xiaobao ( 5361): 做好了
+12-30 11:11:30.904 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:31.939 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:31.950 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:34.718 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:34.720 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:34.725 I/xiaobao ( 5361): 開始聽
+12-30 11:11:34.726 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:34.734 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:36.933 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:36.934 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:36.937 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:36.983 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:40.627 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:40.637 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:40.637 I/xiaobao ( 5361): 做好了
+12-30 11:11:40.638 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:41.645 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:41.645 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:44.449 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:44.450 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:44.452 I/xiaobao ( 5361): 開始聽
+12-30 11:11:44.453 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:44.460 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:46.656 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:46.658 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:46.660 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:46.710 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:11:50.353 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:11:50.354 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:11:50.354 I/xiaobao ( 5361): 做好了
+12-30 11:11:50.355 I/xiaobao ( 5361): 開始等名字
+12-30 11:11:51.403 I/CarHomeCmd( 5292): hello {}
+12-30 11:11:51.404 I/CarHomeCmd( 5292): → true 2.7
+12-30 11:11:54.265 I/xiaobao ( 5361): 聽到「小寶小寶」
+12-30 11:11:54.266 I/xiaobao ( 5361): 音樂先讓開
+12-30 11:11:54.269 I/xiaobao ( 5361): 開始聽
+12-30 11:11:54.269 I/xiaobao ( 5361): 連線 test-live
+12-30 11:11:54.277 I/xiaobao ( 5361): 連線成功，花了 0.0 秒
+12-30 11:11:56.481 I/xiaobao ( 5361): car_clock {"mode":"clock"}
+12-30 11:11:56.483 I/CarHomeCmd( 5292): circle {"mode":"clock"}
+12-30 11:11:56.485 I/CarHomeCmd( 5292): → true 換成大時鐘了
+12-30 11:11:56.520 I/xiaobao ( 5361): 說完：2 字，聲音 3.0 秒
+12-30 11:12:00.171 I/xiaobao ( 5361): 說完了，接著聽
+12-30 11:12:00.173 I/xiaobao ( 5361): 音樂可以回來了
+12-30 11:12:00.173 I/xiaobao ( 5361): 做好了
+12-30 11:12:00.175 I/xiaobao ( 5361): 開始等名字
+--------- beginning of main
+--------- beginning of system
+--------- beginning of crash
+12-30 11:12:55.270 I/xiaobao ( 3885): 小寶車機版 3.3 小車還原 開始
+12-30 11:12:55.570 I/xiaobao ( 3885): 圓球出來了（1280x720）
+12-30 11:12:57.185 I/xiaobao ( 3885): 認名字的程式準備好了（high，1892 毫秒）
+12-30 11:12:57.185 I/xiaobao ( 3885): 開始等名字
+12-30 11:13:30.124 I/CarHomeCmd( 2617): hello {}
+12-30 11:13:30.125 I/CarHomeCmd( 2617): → true 2.7
+12-30 11:13:32.896 I/xiaobao ( 3885): 聽到「小寶小寶」
+12-30 11:13:32.897 I/xiaobao ( 3885): 音樂先讓開
+12-30 11:13:32.901 I/xiaobao ( 3885): 開始聽
+12-30 11:13:33.083 I/xiaobao ( 3885): 連線 test-live
+12-30 11:13:33.152 I/xiaobao ( 3885): 連線成功，花了 0.0 秒
