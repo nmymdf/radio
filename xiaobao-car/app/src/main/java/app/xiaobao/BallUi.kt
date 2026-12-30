@@ -183,7 +183,7 @@ class BallUi(private val c: Context, private val player: Player) {
             if (e.actionMasked == MotionEvent.ACTION_UP) {
                 val hit = boxes.firstOrNull { it.first.contains(e.x, e.y) }
                 if (hit != null) hit.second()
-                else if (e.y > height - 140 * s) { if (Core.st == St.IDLE && !Core.note.startsWith("沒聽到您說話")) { Core.note = ""; Core.cards = emptyList(); Core.changed() } else CarService.send(c, CarService.TAP) }
+                else if (e.y > height - 140 * s) { if (Core.st == St.IDLE && !Core.note.startsWith("沒聽到您說話") && !Core.note.endsWith("請按圓球")) { Core.note = ""; Core.cards = emptyList(); Core.changed() } else CarService.send(c, CarService.TAP) }
             }
             return true
         }

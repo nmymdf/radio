@@ -99,9 +99,9 @@ br "0b,1z,2x,3z,4b,5x,6z,7b,8z"; app; sleep 3; row "測試麥克風"; wait_ "請
 say "== D2 有聲音但聽不懂、自己醒來"
 fresh; br ""; touch hold; mark; app --es wav /data/local/tmp/talk.wav --ez bg true; home; tap $BALL; wait_ "聽不懂.*下次換「一般」" 100 && pass "聽不懂就換收音方式" || { fail "沒有換"; log | tail -6 | cut -c1-200 >> $R; }
 rm -f hold; app --es cmd stop --ez bg true; sleep 5; fresh; br ""; touch hold
-for r in 1 2; do mark; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; sleep 3; done; log | tail -n +$MARK | grep -q "休息 3 分鐘" && pass "醒來兩次都沒人說話：先休息三分鐘" || { fail "沒有休息"; log | tail -8 >> $R; }
+for r in 1 2; do sleep 3; mark; hear xb; wait_ "聽到「" 14 || fail "沒叫醒"; wait_ "音樂可以回來了" 40; done; NOTE=$MARK; sleep 1; rm -f hold; do_; tap 100 640; wait_ "true 換成指南針" 20 && pass "寫著「請按圓球」時按那一條就能說話" || fail "按那一條沒反應"; log | tail -n +$NOTE | grep -q "休息 3 分鐘" && pass "醒來兩次都沒人說話：先休息三分鐘" || { fail "沒有休息"; log | tail -8 >> $R; }
 pref | grep -qE 'ear" value="false"|sens">(mid|low)' && fail "自己改了設定" || pass "靈敏度和開關都沒有被改"
-rm -f hold; sleep 3; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"; sleep 4; adb shell "am force-stop $X; sed -i -E 's/>(mid|low)</>high</; /name=.ear. /d' /data/data/$X/shared_prefs/x.xml"; own
+sleep 10; do_; tap $BALL; wait_ "true 換成指南針" 20 && pass "按圓球照樣能用" || fail "按圓球不能用"; sleep 4; adb shell "am force-stop $X; sed -i -E 's/>(mid|low)</>high</; /name=.ear. /d' /data/data/$X/shared_prefs/x.xml"; own
 say "== E 聲音太小"
 fresh; br ""; mark; echo '["一二三四五"]' > heards.json; app --es quiet 0.02; sleep 2; row "測試麥克風"; app --es wav /data/local/tmp/talk.wav; wait_ "可以跟小寶說話了" 60; adb shell cat /data/data/$X/shared_prefs/x.xml | grep boost | tee -a $R | grep -q boost && pass "會自動放大" || fail "沒放大"; tapText 回設定; home; sleep 6; mark; hear xb; wait_ "聽到「小寶小寶」" 12 && pass "很小聲也叫得醒" || fail "很小聲叫不醒"; idle; app --es quiet 1 --ez bg true
 say "== E2 很慢的車機"
