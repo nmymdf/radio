@@ -5,6 +5,7 @@ say() { echo "$1" | tee -a $R; }
 svc() { adb shell am startservice -n $X/app.xiaobao.CarService -a $1 >/dev/null 2>&1; }
 app() { adb shell am start -n $X/app.xiaobao.MainActivity "$@" >/dev/null; }
 log() { adb logcat -d -v epoch -s xiaobao:I | grep -v "^---"; }
+mkjson() { python3 -c 'import json,sys; d=json.loads(sys.argv[2]); d["name"]=sys.argv[1]; print(json.dumps(d,ensure_ascii=False))' "$1" "$2"; }
 own() { adb shell "chown \$(stat -c %u:%g /data/data/$X) $P; chmod 660 $P; restorecon $P"; }
 # 改設定：停掉、拿掉同名的、加新的
 setp() { adb shell am force-stop $X; sleep 1; adb shell "sed -i -E '/name=\"$1\"/d; s#</map>#$2</map>#' $P"; own; }
@@ -12,7 +13,7 @@ up_() { app --es ws ws://10.0.2.2:8765 --ez bg true; sleep 5; }
 wav() { local n=$1; shift; python3 tests/mkspeech.py /tmp/w.wav "$@"; adb push /tmp/w.wav /data/local/tmp/$n.wav >/dev/null; adb shell chmod 666 /data/local/tmp/$n.wav; }
 # 一個情形：名字、劇本、最多等幾秒、說話段落…；SHOT="秒 秒" 拍畫面
 run() { local n=$1 c=$2 max=$3; shift 3
-  svc stop; sleep 3; echo "{\"name\":\"$n\",${c#\{}" > real.tmp; mv real.tmp real.json
+  svc stop; sleep 3; mkjson "$n" "$c" > real.tmp; mv real.tmp real.json
   wav w "$@"; app --es wav /data/local/tmp/w.wav --ez bg true; sleep 2; adb shell input keyevent 3; sleep 1
   local L=$(log | wc -l) G=$(wc -l < $OUT/gemini.txt) T0=$(date +%s); svc talk
   while [ $(( $(date +%s) - T0 )) -lt $max ]; do sleep 1
@@ -76,7 +77,7 @@ adb shell mkdir -p $D; adb push ca.pem $D/$HASH.0 >/dev/null; adb shell "chown -
 adb shell "iptables -t nat -A OUTPUT -p tcp --dport 443 -j DNAT --to-destination 10.0.2.2:8443; ip6tables -A OUTPUT -p tcp --dport 443 -j REJECT"
 adb shell am force-stop $X; adb install -r -g apks/xiaobao.apk | tail -1
 setp model '<string name="model">gemini-4-live<\/string>'; setp car ''; setp plain ''
-prod() { local n=$1 c=$2; echo "{\"name\":\"$n\",${c#\{}" > real.json; local G=$(wc -l < $OUT/gemini.txt); app --ez bg true; sleep 4; svc talk; sleep 9; svc stop; sleep 3
+prod() { local n=$1 c=$2; mkjson "$n" "$c" > real.json; local G=$(wc -l < $OUT/gemini.txt); app --ez bg true; sleep 4; svc talk; sleep 9; svc stop; sleep 3
   say "== $n"; tail -n +$((G+1)) $OUT/gemini.txt | grep -a "SETUP\|REFUSE\|READY$" >> $R; say "  設定檔裡的 plain：$(adb shell cat $P | grep plain || echo 沒有)"; }
 prod "正式版1 網路正常" '{}'
 prod "正式版2 連線時斷一次" '{"refuse":1}'
